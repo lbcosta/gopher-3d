@@ -64,7 +64,10 @@ var id: int = 0
 var gopher_name: String = ""
 var generation: int = 0
 var coat: int = Coat.CLASSIC
-var speed: int = Speed.NORMAL
+var speed: int = Speed.NORMAL:
+	set(value):
+		speed = value
+		_update_step_size()
 var metabolism: int = Metabolism.NORMAL
 var lifespan_level: int = Lifespan.MEDIUM
 # Longevidade individual em Ticks (GOP-06). Zero significa sem velhice marcada (usado em testes).
@@ -76,6 +79,10 @@ var satiety: float = MAX_SATIETY
 var position: Vector2 = Vector2.ZERO
 var direction: float = 0.0
 var alive: bool = true
+var intent: int = Mind.Intent.WANDER
+var target_plant: Plant = null
+# Ticks até a próxima reavaliação da Intenção, sorteado ao nascer para distribuir o custo (CMP-02).
+var think_in: int = 0
 var timeline: Array[Event] = []
 var hunger_reported: bool = false
 # Contadores mínimos de Passos livres até outro Gopher ou uma Planta poder encostar (DES-02).
@@ -89,6 +96,11 @@ var maturity: PackedInt32Array = PackedInt32Array()
 var stage: int = Stage.BABY
 var scale: float = SCALE_BABY
 var hit_radius: float = HIT_RADIUS * SCALE_BABY
+var step_size: float = SPEED_STEP[Speed.NORMAL]
+
+# Vetor unitário em cache para evitar trigonometria quando a direção não muda (DES-02).
+var _heading: Vector2 = Vector2.RIGHT
+var _heading_direction: float = 0.0
 
 
 static func _static_init() -> void:
@@ -113,8 +125,26 @@ func set_age(value: int) -> void:
 
 func step_length() -> float:
 	# GOP-03, GOP-18: tamanho do Passo atual, reduzido na Fase de idoso.
-	var step := _speed_steps[speed]
-	return step * ELDER_SPEED_FACTOR if stage == Stage.ELDER else step
+	return step_size
+
+
+func heading() -> Vector2:
+	if direction != _heading_direction:
+		_heading_direction = direction
+		_heading = Vector2.from_angle(deg_to_rad(direction))
+	return _heading
+
+
+func set_heading_vector(vector: Vector2) -> void:
+	# GOP-14: atualiza direção em graus [0, 360) e o cache do vetor numa só passagem.
+	var length_sq := vector.length_squared()
+	if length_sq == 0.0:
+		return
+	var unit := vector / sqrt(length_sq)
+	var deg := rad_to_deg(unit.angle())
+	direction = deg + 360.0 if deg < 0.0 else deg
+	_heading_direction = direction
+	_heading = unit
 
 
 func grow() -> bool:
@@ -128,6 +158,7 @@ func grow() -> bool:
 	if stage == Stage.ADULT:
 		if _is_elder_age():
 			stage = Stage.ELDER
+			_update_step_size()
 			return true
 		return false
 	var previous_stage := stage
@@ -154,6 +185,7 @@ func _update_derived() -> void:
 		stage = Stage.BABY
 		scale = SCALE_BABY
 		hit_radius = HIT_RADIUS * scale
+		_update_step_size()
 		return
 	var child_at := maturity[0]
 	var teen_at := maturity[1]
@@ -171,6 +203,12 @@ func _update_derived() -> void:
 		stage = Stage.BABY
 		scale = lerpf(SCALE_BABY, SCALE_CHILD, float(age) / float(child_at))
 	hit_radius = HIT_RADIUS * scale
+	_update_step_size()
+
+
+func _update_step_size() -> void:
+	var step := _speed_steps[speed]
+	step_size = step * ELDER_SPEED_FACTOR if stage == Stage.ELDER else step
 
 
 func _is_elder_age() -> bool:
