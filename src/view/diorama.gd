@@ -1,12 +1,14 @@
 class_name Diorama
 extends Node3D
-# SIM-01, SIM-06: desenha a Colônia e as Plantas da Simulação na Maquete, uma vez por Frame,
-# mantendo dicionários por entidade para sincronizar sem varrer a árvore de nós.
+# SIM-01, SIM-06, ART-08: desenha a Colônia e as Plantas da Simulação na Maquete, uma vez por Frame,
+# mantendo dicionários por entidade e acompanhando as Figurinhas que morrem até sumirem no Chão.
 
 const FIGURINE_SCENE := preload("res://scenes/gopher_figurine.tscn")
 const PLANT_SCENE := preload("res://scenes/plant_model.tscn")
 
+var _simulation: Simulation
 var _figurines: Dictionary = {}
+var _dying: Array[GopherFigurine] = []
 var _plants: Dictionary = {}
 
 # Estruturas reaproveitadas entre Frames para reduzir alocações durante a sincronização.
@@ -19,7 +21,10 @@ var _stale_plants: Array[Plant] = []
 func sync(simulation: Simulation) -> void:
 	if simulation == null:
 		return
-	_sync_gophers(simulation.colony.members)
+	if simulation != _simulation:
+		_clear()
+		_simulation = simulation
+	_sync_gophers(simulation.colony.members, simulation.tick)
 	_sync_plants(simulation.world.plants)
 
 
@@ -31,11 +36,30 @@ func figurine_count() -> int:
 	return _figurines.size()
 
 
+func dying_count() -> int:
+	return _dying.size()
+
+
 func plant_count() -> int:
 	return _plants.size()
 
 
-func _sync_gophers(members: Array[Gopher]) -> void:
+func _clear() -> void:
+	for figurine: GopherFigurine in _figurines.values():
+		remove_child(figurine)
+		figurine.queue_free()
+	_figurines.clear()
+	for figurine in _dying:
+		remove_child(figurine)
+		figurine.queue_free()
+	_dying.clear()
+	for plant_model: PlantModel in _plants.values():
+		remove_child(plant_model)
+		plant_model.queue_free()
+	_plants.clear()
+
+
+func _sync_gophers(members: Array[Gopher], tick: int) -> void:
 	_seen_gophers.clear()
 	for gopher in members:
 		if not gopher.alive:
@@ -49,6 +73,7 @@ func _sync_gophers(members: Array[Gopher]) -> void:
 			figurine.show_gopher(gopher, true)
 		else:
 			figurine.show_gopher(gopher, false)
+		figurine.animate(tick)
 
 	_stale_gophers.clear()
 	for gopher_id: int in _figurines:
@@ -57,8 +82,17 @@ func _sync_gophers(members: Array[Gopher]) -> void:
 	for gopher_id in _stale_gophers:
 		var gone: GopherFigurine = _figurines[gopher_id]
 		_figurines.erase(gopher_id)
-		remove_child(gone)
-		gone.queue_free()
+		gone.die(tick)
+		_dying.append(gone)
+
+	for i in range(_dying.size() - 1, -1, -1):
+		var figurine := _dying[i]
+		figurine.animate(tick)
+		if figurine.is_gone(tick):
+			remove_child(figurine)
+			figurine.queue_free()
+			_dying.remove_at(i)
+
 	_seen_gophers.clear()
 	_stale_gophers.clear()
 
