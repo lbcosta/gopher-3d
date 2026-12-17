@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 
 func show_for(gopher: Gopher) -> void:
 	_ensure_nodes()
-	if gopher == null or not gopher.alive:
+	if gopher == null or not gopher.is_present():
 		_set_shown(false)
 		return
 	position = Vector3(

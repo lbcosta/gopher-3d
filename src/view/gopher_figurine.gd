@@ -5,6 +5,7 @@ extends Node3D
 
 const TURN_SPEED := 6.0
 const DEATH_TICKS := 120
+const LEAVE_TICKS := 240
 
 const _WALK_PHASE_PER_CM := 2.4
 const _WALK_HOP_HEIGHT := 0.16
@@ -18,12 +19,21 @@ const _BREATH_AMP := 0.018
 const _MAX_SQUASH := 0.055
 const _DEATH_SINK_CLEARANCE := 0.25
 const _DEFAULT_HALF_WIDTH := 1.22
+const _BALLOON_HEIGHT := 4.32
+# Folga além da margem da base (7 cm) para a Figurinha inteira sair antes de descer (ART-08).
+const _LEAVE_EDGE_CLEARANCE := 1.8
+const _LEAVE_DROP_FORWARD := 2.0
+const _LEAVE_WALK_FRACTION := 0.58
+const _LEAVE_DROP_DEPTH := -8.8
+const _LEAVE_TILT := -0.22
+const _NO_IGNORED_CHAT := -1000001
 
 var gopher_id: int = 0
 
 var _model: Node3D
 var _body: MeshInstance3D
 var _face: MeshInstance3D
+var _balloon: SpeechBalloon
 var _nodes_ready: bool = false
 
 var _current_stage: int = -1
@@ -47,6 +57,15 @@ var _death_start_rot: Quaternion = Quaternion.IDENTITY
 var _death_start_scale: Vector3 = Vector3.ONE
 var _death_tip_y: float = _DEFAULT_HALF_WIDTH
 var _death_sink_y: float = -(_DEFAULT_HALF_WIDTH + _DEATH_SINK_CLEARANCE)
+
+var _leaving: bool = false
+var _leave_start_tick: int = 0
+var _leave_start_phase: float = 0.0
+var _leave_dir: Vector2 = Vector2.RIGHT
+var _leave_walk_dist: float = StageSet.MARGIN + _LEAVE_EDGE_CLEARANCE
+var _leave_start_facing: float = 0.0
+var _leave_target_facing: float = 0.0
+var _ignored_chat_age: int = _NO_IGNORED_CHAT
 
 
 func _ready() -> void:
@@ -78,11 +97,38 @@ func show_mood(mood: int) -> void:
 		_apply_face_materials()
 
 
+# SOC-05, ART-11: cria o Balão só na primeira Conversa e exibe conversa ou resultado recente.
+func show_talk(gopher: Gopher, _tick: int) -> void:
+	_ensure_nodes()
+	var desired := SpeechBalloon.Icon.NONE
+	if gopher.talking_to != 0:
+		# Marca o resultado da Conversa anterior como superado caso esta nova seja interrompida.
+		_ignored_chat_age = gopher.last_chat_age
+		desired = SpeechBalloon.Icon.TALKING
+	elif (
+		gopher.last_chat_age != _ignored_chat_age
+		and gopher.age >= gopher.last_chat_age
+		and gopher.age - gopher.last_chat_age < SpeechBalloon.RESULT_TICKS
+	):
+		desired = SpeechBalloon.Icon.HEART if gopher.last_chat_liked else SpeechBalloon.Icon.BOLT
+	if desired == SpeechBalloon.Icon.NONE and _balloon == null:
+		return
+	if _balloon == null:
+		_balloon = SpeechBalloon.new()
+		_balloon.name = "Balloon"
+		_balloon.position = Vector3(0.0, _BALLOON_HEIGHT, 0.0)
+		add_child(_balloon)
+	_balloon.set_icon(desired)
+
+
 # ART-08: atualiza a pose do Model para este Tick. Parado no mesmo Tick, nada se mexe.
 func animate(tick: int) -> void:
 	_ensure_nodes()
 	if _dying:
 		_animate_death(tick)
+		return
+	if _leaving:
+		_animate_leave(tick)
 		return
 	var current_pos := Vector2(position.x, position.z)
 	var dist := current_pos.distance_to(_last_anim_pos) if _has_anim_pos else 0.0
@@ -120,9 +166,11 @@ func animate(tick: int) -> void:
 # ART-08: inicia o tombo lateral seguido do afundamento no Chão, partindo da pose atual.
 func die(tick: int) -> void:
 	_ensure_nodes()
-	if _dying:
+	if _dying or _leaving:
 		return
 	_dying = true
+	if _balloon != null:
+		_balloon.hide_immediately()
 	_death_start_tick = tick
 	_death_side = 1.0 if (gopher_id % 2 == 0) else -1.0
 	_death_start_y = _model.position.y
@@ -134,8 +182,89 @@ func die(tick: int) -> void:
 	_animate_death(tick)
 
 
+# ART-08: saída de quem foi expulso, cruzando a margem pela borda mais próxima e descendo.
+func leave(tick: int) -> void:
+	_ensure_nodes()
+	if _dying or _leaving:
+		return
+	_leaving = true
+	if _balloon != null:
+		_balloon.hide_immediately()
+	_leave_start_tick = tick
+	_leave_start_phase = _walk_phase
+	var edge := _nearest_edge_exit(Vector2(position.x, position.z))
+	_leave_dir = edge["dir"]
+	_leave_walk_dist = float(edge["dist"]) + StageSet.MARGIN + _LEAVE_EDGE_CLEARANCE
+	_leave_start_facing = _facing_deg
+	_leave_target_facing = wrapf(rad_to_deg(_leave_dir.angle()), 0.0, 360.0)
+	_animate_leave(tick)
+
+
 func is_gone(tick: int) -> bool:
-	return _dying and (tick - _death_start_tick) >= DEATH_TICKS
+	if _dying:
+		return (tick - _death_start_tick) >= DEATH_TICKS
+	if _leaving:
+		return (tick - _leave_start_tick) >= LEAVE_TICKS
+	return false
+
+
+func _animate_leave(tick: int) -> void:
+	var elapsed := maxi(tick - _leave_start_tick, 0)
+	var progress := clampf(float(elapsed) / float(LEAVE_TICKS), 0.0, 1.0)
+	var forward_cm := 0.0
+	var y_cm := 0.0
+	var roll := 0.0
+	var pitch := 0.0
+	var sy := 1.0
+
+	var turn_t := clampf(progress / 0.20, 0.0, 1.0)
+	var turn_ease := turn_t * turn_t * (3.0 - 2.0 * turn_t)
+	var diff := wrapf(_leave_target_facing - _leave_start_facing + 180.0, 0.0, 360.0) - 180.0
+	_facing_deg = wrapf(_leave_start_facing + diff * turn_ease, 0.0, 360.0)
+	rotation.y = -deg_to_rad(_facing_deg)
+
+	if progress <= _LEAVE_WALK_FRACTION:
+		var walk_t := progress / _LEAVE_WALK_FRACTION
+		forward_cm = _leave_walk_dist * walk_t
+		var phase := _leave_start_phase + forward_cm * _WALK_PHASE_PER_CM
+		var wave := sin(phase)
+		y_cm = absf(wave) * _WALK_HOP_HEIGHT * scale.y
+		sy = 1.0 + clampf(-cos(2.0 * phase) * _WALK_SQUASH_AMP, -_MAX_SQUASH, _MAX_SQUASH)
+		roll = wave * _WALK_ROLL_AMP
+		pitch = -absf(wave) * _WALK_PITCH_AMP
+	else:
+		var drop_t := (progress - _LEAVE_WALK_FRACTION) / (1.0 - _LEAVE_WALK_FRACTION)
+		var drop_ease := drop_t * drop_t
+		forward_cm = (
+			_leave_walk_dist + _LEAVE_DROP_FORWARD * (1.0 - (1.0 - drop_t) * (1.0 - drop_t))
+		)
+		y_cm = _LEAVE_DROP_DEPTH * drop_ease
+		pitch = _LEAVE_TILT * sin(minf(drop_t * 1.4, 1.0) * PI * 0.5)
+
+	var sxz := 1.0 / sqrt(sy)
+	var world_offset := Vector3(_leave_dir.x * forward_cm, y_cm, _leave_dir.y * forward_cm)
+	_model.position = basis.inverse() * world_offset
+	_model.transform.basis = (
+		Basis.from_euler(Vector3(roll, 0.0, pitch)) * Basis.from_scale(Vector3(sxz, sy, sxz))
+	)
+
+
+static func _nearest_edge_exit(pos: Vector2) -> Dictionary:
+	var best_dist := maxf(pos.x, 0.0)
+	var best_dir := Vector2.LEFT
+	var d_right := maxf(float(World.WIDTH) - pos.x, 0.0)
+	if d_right < best_dist:
+		best_dist = d_right
+		best_dir = Vector2.RIGHT
+	var d_top := maxf(pos.y, 0.0)
+	if d_top < best_dist:
+		best_dist = d_top
+		best_dir = Vector2.UP
+	var d_bottom := maxf(float(World.DEPTH) - pos.y, 0.0)
+	if d_bottom < best_dist:
+		best_dist = d_bottom
+		best_dir = Vector2.DOWN
+	return {"dir": best_dir, "dist": best_dist}
 
 
 func _animate_death(tick: int) -> void:

@@ -24,7 +24,7 @@ func _ready() -> void:
 
 func show_for(gopher: Gopher) -> void:
 	_ensure_mesh()
-	if gopher == null or not gopher.alive:
+	if gopher == null or not gopher.is_present():
 		visible = false
 		return
 	visible = true

@@ -34,7 +34,7 @@ static func pick(colony: Colony, camera: Camera3D, screen_position: Vector2) -> 
 	var best_gopher: Gopher = null
 	var best_distance := INF
 	for gopher in colony.members:
-		if not gopher.alive:
+		if not gopher.is_present():
 			continue
 		var hit_distance := _ray_capsule_distance(origin, direction, gopher)
 		if hit_distance >= 0.0 and hit_distance < best_distance:

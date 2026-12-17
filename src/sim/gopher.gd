@@ -282,6 +282,10 @@ func eat(value: float) -> void:
 		hunger_reported = false
 
 
+func is_present() -> bool:
+	return alive and not left
+
+
 func is_hungry() -> bool:
 	return satiety <= HUNGRY_AT
 
