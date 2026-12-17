@@ -92,6 +92,8 @@ var loneliness: float = 0.0
 var position: Vector2 = Vector2.ZERO
 var direction: float = 0.0
 var alive: bool = true
+var exiled: bool = false
+var left: bool = false
 var intent: int = Mind.Intent.WANDER
 var target_plant: Plant = null
 # Dica de Planta pronta recebida numa Conversa; vale null se a Planta sumiu (SOC-07).
@@ -127,6 +129,8 @@ var hit_radius: float = HIT_RADIUS * SCALE_BABY
 var step_size: float = SPEED_STEP[Speed.NORMAL]
 var _satiety_step: float = SATIETY_LOSS
 var _loneliness_step: float = 0.0
+# Quantidade de Conhecidos odiados, mantida em O(1) para o Humor bravo evitar buscas (CMP-09).
+var _hated_count: int = 0
 
 # Vetor unitário em cache para evitar trigonometria quando a direção não muda (DES-02).
 var _heading: Vector2 = Vector2.RIGHT
@@ -226,8 +230,28 @@ func affinity_for(other_id: int) -> float:
 
 func change_affinity(other_id: int, delta: float) -> void:
 	# SOC-01: cria a entrada no primeiro contato e mantém a Afinidade em [-100, 100].
-	var next_value := clampf(float(affinity.get(other_id, 0.0)) + delta, MIN_AFFINITY, MAX_AFFINITY)
+	var previous := float(affinity.get(other_id, 0.0))
+	var was_hated := previous <= Social.HATE_AT
+	var next_value := clampf(previous + delta, MIN_AFFINITY, MAX_AFFINITY)
 	affinity[other_id] = next_value
+	var is_hated := next_value <= Social.HATE_AT
+	if is_hated and not was_hated:
+		_hated_count += 1
+	elif was_hated and not is_hated:
+		_hated_count -= 1
+
+
+func forget_affinity(other_id: int) -> void:
+	# SOC-15: apaga a Afinidade por quem saiu mantendo o contador de odiados coerente.
+	if not affinity.has(other_id):
+		return
+	if float(affinity[other_id]) <= Social.HATE_AT:
+		_hated_count -= 1
+	affinity.erase(other_id)
+
+
+func has_hated() -> bool:
+	return _hated_count > 0
 
 
 func loves(other_id: int) -> bool:
@@ -245,7 +269,10 @@ func drift_affinity() -> void:
 	for known_id: int in affinity:
 		var current: float = affinity[known_id]
 		if current != 0.0:
-			affinity[known_id] = move_toward(current, 0.0, 1.0)
+			var next_value := move_toward(current, 0.0, 1.0)
+			affinity[known_id] = next_value
+			if current <= Social.HATE_AT and next_value > Social.HATE_AT:
+				_hated_count -= 1
 
 
 func eat(value: float) -> void:

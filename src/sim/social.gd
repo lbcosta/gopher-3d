@@ -1,7 +1,7 @@
 class_name Social
 extends RefCounted
-# SOC-01..SOC-10, SOC-12, SOC-15, SIM-09, SIM-10:
-# parâmetros sociais, Conversas ativas, Dicas, Doações, intervalos por par e limpeza de Afinidades.
+# SOC-01..SOC-10, SOC-12..SOC-15, SIM-09, SIM-10:
+# parâmetros sociais, Conversas, Dicas, Doações, Expulsões, intervalos e limpeza de Afinidades.
 
 # Espelhos dos enums de Gopher para as chaves das tabelas de parâmetros da spec.
 enum Neediness {
@@ -79,6 +79,8 @@ var _gift_cooldowns: Dictionary = {}
 var _finished_buffer: Array[Conversation] = []
 var _rethink_buffer: Array[Gopher] = []
 var _cleanup_ids: Array[int] = []
+var _judge_counts: Dictionary = {}
+var _hate_counts: Dictionary = {}
 
 
 static func _static_init() -> void:
@@ -107,18 +109,23 @@ static func gift_chance(giver: Gopher, _receiver: Gopher) -> float:
 
 
 func try_gift(giver: Gopher, receiver: Gopher) -> bool:
-	# SOC-10, SOC-01: confere condições, toque e intervalo direcionado, marca a tentativa e sorteia.
+	# SOC-10, SOC-14, SOC-01: confere condições, toque, intervalo direcionado e sorteia.
 	if giver == null or receiver == null or giver == receiver:
 		return false
 	if (
 		not giver.alive
+		or giver.left
+		or giver.exiled
 		or not receiver.alive
+		or receiver.left
+		or receiver.exiled
 		or not giver.can_gift()
 		or giver.satiety < GIFT_MIN_SATIETY
 		or not receiver.is_hungry()
 	):
 		return false
-	var reach := giver.hit_radius + receiver.hit_radius + giver.step_size
+	# Usa o maior dos dois Passos para cobrir um faminto rápido encostando num doador lento.
+	var reach := giver.hit_radius + receiver.hit_radius + maxf(giver.step_size, receiver.step_size)
 	if (
 		giver.position.distance_squared_to(receiver.position) > reach * reach
 		or _on_gift_cooldown(giver.id, receiver.id)
@@ -149,10 +156,10 @@ func on_cooldown(a_id: int, b_id: int) -> bool:
 
 
 func can_talk(a: Gopher, b: Gopher) -> bool:
-	# SOC-04, SOC-08: ambos vivos, falam, estão fora de Conversa e fora do intervalo do par.
+	# SOC-04, SOC-08, SOC-14, CMP-03: vivos, falam, sem Expulsão, livres e fora do intervalo.
 	if a == null or b == null or a == b:
 		return false
-	if not a.alive or not b.alive:
+	if not a.alive or a.left or a.exiled or not b.alive or b.left or b.exiled:
 		return false
 	if not a.can_speak() or not b.can_speak():
 		return false
@@ -162,9 +169,13 @@ func can_talk(a: Gopher, b: Gopher) -> bool:
 
 
 func start_conversation(a: Gopher, b: Gopher) -> void:
-	# SOC-05: trava os dois em TALK, virados um para o outro, pelo tempo da Conversa.
+	# SOC-05, SOC-12: avisa a Mente antes de apagar target_plant e trava os dois em TALK.
 	if a == null or b == null or a == b:
 		return
+	var colony := _colony()
+	if colony != null:
+		colony.mind.check_rival(a, colony)
+		colony.mind.check_rival(b, colony)
 	a.talking_to = b.id
 	b.talking_to = a.id
 	a.intent = Mind.Intent.TALK
@@ -253,6 +264,41 @@ func finish_conversations() -> void:
 	_finished_buffer.clear()
 
 
+func judge(colony: Colony = null) -> void:
+	# SOC-13, SIM-09 (item 5): a cada EXILE_CHECK_TICKS, avalia adolescentes, adultos e idosos.
+	var now := _current_tick()
+	if now <= 0 or now % EXILE_CHECK_TICKS != 0:
+		return
+	var target_colony := colony if colony != null else _colony()
+	if target_colony == null:
+		return
+	_judge_counts.clear()
+	_hate_counts.clear()
+	for member in target_colony.members:
+		if not member.alive or member.left or member.stage < Gopher.Stage.ADULT:
+			continue
+		if member.affinity.is_empty():
+			continue
+		var member_id := member.id
+		for target_id: int in member.affinity:
+			if target_id == member_id:
+				continue
+			_judge_counts[target_id] = int(_judge_counts.get(target_id, 0)) + 1
+			if float(member.affinity[target_id]) <= HATE_AT:
+				_hate_counts[target_id] = int(_hate_counts.get(target_id, 0)) + 1
+	if _hate_counts.is_empty():
+		return
+	for gopher in target_colony.members:
+		if not gopher.alive or gopher.left or gopher.exiled or gopher.stage < Gopher.Stage.TEEN:
+			continue
+		var haters: int = _hate_counts.get(gopher.id, 0)
+		if haters == 0:
+			continue
+		var judges: int = _judge_counts.get(gopher.id, 0)
+		if judges >= EXILE_MIN_JUDGES and haters * 2 > judges:
+			_begin_exile(gopher, target_colony)
+
+
 func forget(gopher_id: int) -> void:
 	# SOC-15, GOP-31: apaga as Afinidades dos outros e os intervalos do par (Conversa e Doação).
 	if _cooldowns.has(gopher_id):
@@ -277,8 +323,23 @@ func forget(gopher_id: int) -> void:
 	if colony == null:
 		return
 	for member in colony.members:
-		if member.alive:
-			member.affinity.erase(gopher_id)
+		if member.alive and not member.left:
+			member.forget_affinity(gopher_id)
+
+
+func _begin_exile(gopher: Gopher, colony: Colony) -> void:
+	# SOC-12..SOC-14, CMP-08, GOP-32: avisa Rivalidade, inicia Expulsão e registra Evento.
+	colony.mind.check_rival(gopher, colony)
+	gopher.exiled = true
+	if gopher.talking_to != 0:
+		cancel_conversation(gopher)
+	gopher.intent = Mind.Intent.LEAVE
+	gopher.target_plant = null
+	gopher.target_gopher = 0
+	gopher.clear_steps = 0
+	gopher.plant_clear_steps = 0
+	Mind.orient_to_edge(gopher)
+	colony.record_event(Event.Type.EXILED, gopher)
 
 
 func _share_tip(listener: Gopher, speaker: Gopher, mind: Mind) -> void:

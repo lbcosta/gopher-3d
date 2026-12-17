@@ -137,7 +137,7 @@ func new_gopher() -> Gopher:
 
 func by_id(id: int) -> Gopher:
 	var gopher: Gopher = _by_id.get(id, null)
-	if gopher != null and gopher.alive:
+	if gopher != null and gopher.alive and not gopher.left:
 		return gopher
 	return null
 
@@ -163,7 +163,7 @@ func deliver_events() -> void:
 func act(gopher: Gopher) -> void:
 	# SIM-09 (item 2): crescer, atualizar Saciedade e Solidão, checar mortes/Eventos,
 	# esquecer Afinidades, empurrar da borda, atualizar a Mente, conversar/andar e comer.
-	if not gopher.alive:
+	if not gopher.alive or gopher.left:
 		return
 	var stage_changed := gopher.grow()
 	if (
@@ -174,11 +174,11 @@ func act(gopher: Gopher) -> void:
 		_check_death(gopher)
 		return
 	if stage_changed:
-		_record_event(Event.Type.STAGE_CHANGED, gopher, gopher.stage)
+		record_event(Event.Type.STAGE_CHANGED, gopher, gopher.stage)
 	if gopher.satiety <= Gopher.HUNGRY_AT:
 		if not gopher.hunger_reported:
 			gopher.hunger_reported = true
-			_record_event(Event.Type.HUNGRY, gopher)
+			record_event(Event.Type.HUNGRY, gopher)
 	else:
 		gopher.hunger_reported = false
 	# SOC-03: esquecimento espalhado pelos Ticks pela Idade individual.
@@ -202,28 +202,36 @@ func act(gopher: Gopher) -> void:
 		)
 	# SOC-05, SOC-10, GOP-13: em Conversa fica parado, mas pode receber Doação se tiver Fome.
 	if gopher.talking_to != 0:
-		if gopher.satiety <= Gopher.HUNGRY_AT:
-			var partner := by_id(gopher.talking_to)
-			if partner != null and partner.satiety >= Social.GIFT_MIN_SATIETY:
-				social.try_gift(partner, gopher)
-		return
+		if gopher.exiled:
+			social.cancel_conversation(gopher)
+		else:
+			if gopher.satiety <= Gopher.HUNGRY_AT:
+				var partner := by_id(gopher.talking_to)
+				if partner != null and partner.satiety >= Social.GIFT_MIN_SATIETY:
+					social.try_gift(partner, gopher)
+			return
 	mind.update(gopher, self)
-	# SOC-04: verifica chegada ao alvo de Conversar antes do Passo, porque o Passo quicaria.
-	if gopher.intent == Mind.Intent.TALK and _try_start_targeted_chat(gopher):
-		return
-	# GOP-15: só na Intenção Vagar o Gopher sorteia giro antes do Passo.
-	if gopher.intent == Mind.Intent.WANDER and _rng.randf() < Gopher.TURN_CHANCE:
-		var turn := _rng.randi_range(-Gopher.MAX_TURN, Gopher.MAX_TURN)
-		if turn != 0:
-			var next_dir := gopher.direction + float(turn)
-			if next_dir < 0.0:
-				next_dir += 360.0
-			elif next_dir >= 360.0:
-				next_dir -= 360.0
-			gopher.direction = next_dir
-	try_step(gopher)
-	if gopher.talking_to != 0:
-		return
+	# SOC-14, CMP-08, PLA-07: em Expulsão anda até a borda sem comer/conversar/doar, mas pisoteia.
+	if gopher.exiled:
+		if _act_exiled(gopher):
+			return
+	else:
+		# SOC-04: verifica chegada ao alvo de Conversar antes do Passo, porque o Passo quicaria.
+		if gopher.intent == Mind.Intent.TALK and _try_start_targeted_chat(gopher):
+			return
+		# GOP-15: só na Intenção Vagar o Gopher sorteia giro antes do Passo.
+		if gopher.intent == Mind.Intent.WANDER and _rng.randf() < Gopher.TURN_CHANCE:
+			var turn := _rng.randi_range(-Gopher.MAX_TURN, Gopher.MAX_TURN)
+			if turn != 0:
+				var next_dir := gopher.direction + float(turn)
+				if next_dir < 0.0:
+					next_dir += 360.0
+				elif next_dir >= 360.0:
+					next_dir -= 360.0
+				gopher.direction = next_dir
+		try_step(gopher)
+		if gopher.talking_to != 0:
+			return
 	if gopher.plant_clear_steps > 0:
 		gopher.plant_clear_steps -= 1
 	else:
@@ -298,7 +306,9 @@ func feed(gopher: Gopher) -> void:
 			var plant_stage := plant.stage()
 			if plant_stage == World.PlantStage.GROWING:
 				world.remove_plant(plant)
-			elif plant_stage == World.PlantStage.READY and not gopher.is_full():
+			elif (
+				plant_stage == World.PlantStage.READY and not gopher.is_full() and not gopher.exiled
+			):
 				gopher.eat(_kind_satiety[plant.kind])
 				plant.eaten_by = gopher.id
 				world.remove_plant(plant)
@@ -324,13 +334,13 @@ func feed(gopher: Gopher) -> void:
 
 
 func remove_dead() -> void:
-	# GOP-31, SIM-09, SOC-15: tira mortos mantendo a ordem de nascimento e apaga Afinidades.
+	# GOP-31, SIM-09, SOC-14, SOC-15: tira mortos e expulsos que saíram e apaga Afinidades.
 	_dead_ids.clear()
 	var write := 0
 	var count := members.size()
 	for read in count:
 		var gopher := members[read]
-		if gopher.alive:
+		if gopher.alive and not gopher.left:
 			if write != read:
 				members[write] = gopher
 			write += 1
@@ -353,6 +363,12 @@ func remove_dead() -> void:
 func query_sight(center: Vector2, out: Array) -> void:
 	# Peneira grossa da grade de Visão para quem já vai medir distância no laço (DES-02, DES-04).
 	_sight_grid.query(center, Mind.SIGHT_RADIUS, out)
+
+
+func query_nearby(center: Vector2, radius: float, out: Array) -> void:
+	# Peneira grossa sem tocar nos buffers da Simulação; segura para o desenho (CMP-09).
+	var grid := _sight_grid if radius > _COLLISION_CELL else _grid
+	grid.query(center, radius, out)
 
 
 func gophers_near(center: Vector2, radius: float, out: Array) -> void:
@@ -387,7 +403,7 @@ func _bounce_off_neighbors(gopher: Gopher, step: Vector2, my_step: float = -1.0)
 	var check_sq := check_r * check_r
 	_grid.query(pos, max_touch + _LOOKAHEAD, _query_buffer)
 	for other: Gopher in _query_buffer:
-		if other == gopher or not other.alive:
+		if other == gopher or not other.alive or other.left:
 			continue
 		var apart := other.position - pos
 		var dist_sq := apart.length_squared()
@@ -469,7 +485,30 @@ func _check_death(gopher: Gopher) -> bool:
 func _die(gopher: Gopher, event_type: int) -> void:
 	gopher.alive = false
 	social.cancel_conversation(gopher)
-	_record_event(event_type, gopher)
+	record_event(event_type, gopher)
+
+
+func _act_exiled(gopher: Gopher) -> bool:
+	if _touches_edge(gopher):
+		gopher.left = true
+		return true
+	try_step(gopher)
+	if _touches_edge(gopher):
+		gopher.left = true
+		return true
+	return false
+
+
+func _touches_edge(gopher: Gopher) -> bool:
+	# SOC-14: toca a borda quando o Raio de colisão a alcança, com folga de um Passo.
+	var reach := gopher.hit_radius + gopher.step_size
+	var pos := gopher.position
+	return (
+		pos.x <= reach
+		or pos.x >= World.WIDTH - reach
+		or pos.y <= reach
+		or pos.y >= World.DEPTH - reach
+	)
 
 
 func _try_gift_pair(a: Gopher, b: Gopher) -> void:
@@ -504,7 +543,7 @@ func _invalidate_clear_steps() -> void:
 		member.clear_steps = 0
 
 
-func _record_event(event_type: int, gopher: Gopher, detail: int = 0) -> void:
+func record_event(event_type: int, gopher: Gopher, detail: int = 0) -> void:
 	var event_tick := world.tick if world != null else 0
 	var event := Event.new(event_type, event_tick, gopher.id, gopher.gopher_name, detail)
 	events.append(event)

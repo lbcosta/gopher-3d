@@ -1,9 +1,9 @@
 class_name Mind
 extends RefCounted
-# CMP-01..CMP-06, CMP-09, GOP-16, SOC-07, SOC-12:
-# percepção, Intenção com histerese, Dica, Rivalidade, orientação ao alvo e Humor.
+# CMP-01..CMP-06, CMP-08, CMP-09, GOP-16, SOC-07, SOC-12, SOC-14:
+# percepção, Intenção com histerese, saída de Expulsão, Dica, Rivalidade, orientação e Humor.
 
-enum Intent { EAT, TALK, WANDER }
+enum Intent { LEAVE, EAT, TALK, WANDER }
 enum Mood { EXILED, ANGRY, HUNGRY, LONELY, IN_LOVE, HAPPY, SLEEPY, NEUTRAL }
 
 const SIGHT_RADIUS := 15.0
@@ -18,6 +18,7 @@ const LONELY_AT := 7.0
 const HAPPY_TICKS := 600
 
 const _SIGHT_RADIUS_SQ := SIGHT_RADIUS * SIGHT_RADIUS
+const _ANGER_RADIUS_SQ := ANGER_RADIUS * ANGER_RADIUS
 const _EMPTY_DICT := {}
 
 var _world: World
@@ -25,6 +26,8 @@ var _colony_ref: WeakRef
 # Listas reaproveitadas nas consultas às grades para não alocar durante o Tick (DES-05).
 var _plant_buffer: Array = []
 var _gopher_buffer: Array = []
+# Buffer próprio de mood_of para o desenho nunca interferir nas listas da Simulação (CMP-09).
+var _mood_buffer: Array = []
 
 
 func _init(world: World, colony: Colony = null) -> void:
@@ -52,14 +55,45 @@ static func need_to_talk(gopher: Gopher) -> float:
 
 func mood_of(gopher: Gopher) -> int:
 	# CMP-09: Humor calculado do estado do Gopher pela primeira linha verdadeira da tabela.
-	# Exilado, bravo, solitário e apaixonado entram na E4/E5; aqui valem as linhas da E3.
+	# Apaixonado entra na E5; aqui valem todas as linhas da E3 e da E4.
+	if gopher.exiled:
+		return Mood.EXILED
+	if _sees_hated(gopher):
+		return Mood.ANGRY
 	if gopher.is_hungry():
 		return Mood.HUNGRY
+	if gopher.loneliness >= LONELY_AT:
+		return Mood.LONELY
 	if gopher.age - gopher.last_joy_age < HAPPY_TICKS:
 		return Mood.HAPPY
-	if gopher.stage == Gopher.Stage.ELDER:
-		return Mood.SLEEPY
-	return Mood.NEUTRAL
+	return Mood.SLEEPY if gopher.stage == Gopher.Stage.ELDER else Mood.NEUTRAL
+
+
+static func orient_to_edge(gopher: Gopher) -> void:
+	# CMP-08, SOC-14: aponta para o ponto mais próximo da borda da Maquete.
+	var pos := gopher.position
+	var best := pos.x
+	var dir := Vector2.LEFT
+	var d_right := float(World.WIDTH) - pos.x
+	if d_right < best:
+		best = d_right
+		dir = Vector2.RIGHT
+	if pos.y < best:
+		best = pos.y
+		dir = Vector2.UP
+	var d_bottom := float(World.DEPTH) - pos.y
+	if d_bottom < best:
+		dir = Vector2.DOWN
+	gopher.set_heading_vector(dir)
+
+
+func check_rival(gopher: Gopher, colony_hint: Colony = null) -> void:
+	# SOC-12: registra Rivalidade se o alvo de Comer já sumiu antes de trocar de Intenção.
+	var plant := gopher.target_plant
+	if plant == null or not plant.gone:
+		return
+	var colony := colony_hint if colony_hint != null else _colony()
+	_notice_rival(gopher, plant, colony)
 
 
 func rethink(gopher: Gopher, colony_hint: Colony = null) -> void:
@@ -71,6 +105,14 @@ func rethink(gopher: Gopher, colony_hint: Colony = null) -> void:
 
 
 func update(gopher: Gopher, colony_hint: Colony = null) -> void:
+	# CMP-08, SOC-12, SOC-14: em Expulsão, Sair vence todas as outras e aponta para a borda.
+	if gopher.exiled:
+		check_rival(gopher, colony_hint)
+		gopher.intent = Intent.LEAVE
+		gopher.target_plant = null
+		gopher.target_gopher = 0
+		orient_to_edge(gopher)
+		return
 	# SOC-05: quem está em Conversa mantém TALK e não reavalia até o fim.
 	if gopher.talking_to != 0:
 		return
@@ -110,6 +152,7 @@ func update(gopher: Gopher, colony_hint: Colony = null) -> void:
 			talk_target = colony.by_id(gopher.target_gopher)
 			impossible = (
 				talk_target == null
+				or talk_target.exiled
 				or talk_target.talking_to != 0
 				or talk_target.stage < Gopher.Stage.TEEN
 				or gopher.position.distance_squared_to(talk_target.position) > _SIGHT_RADIUS_SQ
@@ -145,6 +188,27 @@ func nearest_ready_plant(center: Vector2) -> Plant:
 	return nearest
 
 
+func _sees_hated(gopher: Gopher) -> bool:
+	# CMP-09: usa a grade espacial só quando o Gopher odeia alguém, sem mudar a Simulação.
+	if not gopher.has_hated():
+		return false
+	var colony := _colony()
+	if colony == null:
+		return false
+	var center := gopher.position
+	colony.query_nearby(center, ANGER_RADIUS, _mood_buffer)
+	var affinities := gopher.affinity
+	for other: Gopher in _mood_buffer:
+		if other == gopher or not other.alive or other.left:
+			continue
+		if (
+			center.distance_squared_to(other.position) <= _ANGER_RADIUS_SQ
+			and float(affinities.get(other.id, 0.0)) <= Social.HATE_AT
+		):
+			return true
+	return false
+
+
 func _notice_rival(gopher: Gopher, plant: Plant, colony: Colony) -> void:
 	# SOC-12: se outro Gopher, na Visão, comeu o alvo de Comer, subtrai RIVAL_DELTA da Afinidade.
 	var eater_id := plant.eaten_by
@@ -156,7 +220,9 @@ func _notice_rival(gopher: Gopher, plant: Plant, colony: Colony) -> void:
 
 
 func _orient_to_target(gopher: Gopher, colony: Colony = null) -> void:
-	if gopher.intent == Intent.EAT and gopher.target_plant != null:
+	if gopher.intent == Intent.LEAVE:
+		orient_to_edge(gopher)
+	elif gopher.intent == Intent.EAT and gopher.target_plant != null:
 		gopher.set_heading_vector(gopher.target_plant.position - gopher.position)
 	elif gopher.intent == Intent.TALK and gopher.talking_to == 0 and gopher.target_gopher != 0:
 		var target_colony := colony if colony != null else _colony()
@@ -168,6 +234,13 @@ func _orient_to_target(gopher: Gopher, colony: Colony = null) -> void:
 
 
 func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
+	# CMP-08, SOC-12: em Expulsão, nenhuma outra Intenção pode competir com Sair.
+	if gopher.exiled:
+		check_rival(gopher, colony)
+		gopher.intent = Intent.LEAVE
+		gopher.target_plant = null
+		gopher.target_gopher = 0
+		return
 	# CMP-03..CMP-05: só consulta as grades espaciais quando a Intenção tem chance de vencer.
 	var eat_need := need_to_eat(gopher)
 	var talk_need := need_to_talk(gopher)
@@ -248,6 +321,8 @@ func _best_talk_target(gopher: Gopher, colony_hint: Colony = null) -> Gopher:
 	if (
 		colony == null
 		or not gopher.alive
+		or gopher.left
+		or gopher.exiled
 		or gopher.stage < Gopher.Stage.TEEN
 		or gopher.talking_to != 0
 	):
@@ -266,6 +341,8 @@ func _best_talk_target(gopher: Gopher, colony_hint: Colony = null) -> Gopher:
 	for candidate: Gopher in _gopher_buffer:
 		if (
 			candidate.talking_to != 0
+			or candidate.exiled
+			or candidate.left
 			or candidate.stage < Gopher.Stage.TEEN
 			or not candidate.alive
 			or candidate == gopher
