@@ -1,0 +1,7 @@
+# Só o que difere do padrão do gdlint (veja `gdlint -d`).
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  addons: null
+# Uma suíte de testes é uma lista de métodos públicos, e a do Gopher é longa.
+max-public-methods: 60

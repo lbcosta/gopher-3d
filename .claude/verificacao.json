@@ -1,6 +1,6 @@
 {
-  "testes_da_issue": null,
-  "todos_os_testes": null,
-  "lint": null,
-  "formatacao": null
+  "testes_da_issue": "tools\\testes.cmd {-a testes}",
+  "todos_os_testes": "tools\\testes.cmd",
+  "lint": "tools\\lint.cmd",
+  "formatacao": "tools\\formato.cmd"
 }

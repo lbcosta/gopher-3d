@@ -1,2 +1,6 @@
 # LF também no Windows: o gdformat escreve LF, e o CRLF do git viraria diferença falsa.
 * text=auto eol=lf
+# O cmd.exe se perde com LF em arquivos com rótulos.
+*.cmd text eol=crlf
+# O gdUnit4 é de terceiros: entra como veio.
+addons/** -text
