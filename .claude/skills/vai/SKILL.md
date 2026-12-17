@@ -10,7 +10,7 @@ Você é o orquestrador e verificador. O AGY implementa. O mantenedor não está
 ## 0. Antes de tudo
 
 1. Leia `CLAUDE.md`, `docs/etapas.md`, `docs/processo/*.md` e os ADRs.
-2. Confira o ambiente (PowerShell, no Windows): `git status` limpo no `develop` atualizado; `agy --version` e uma chamada mínima de teste autenticada; o Godot no caminho anotado no `CLAUDE.md` (a E0 o anota; antes dela, instale ou localize). Se algo falhar duas vezes, pule para o passo 4 e escreva o Relatório explicando.
+2. Confira o ambiente (PowerShell, no Windows): `git status` limpo no `develop` atualizado; `gh auth status` com login; `agy --version` e uma chamada mínima de teste autenticada; o Godot no caminho anotado no `CLAUDE.md` (a E0 o anota; antes dela, instale ou localize). Se algo falhar duas vezes, pule para o passo 4 e escreva o Relatório explicando.
 3. Descubra a Etapa atual: a primeira de `docs/etapas.md` cujo milestone não existe ou tem issues abertas sem `needs-info`.
 
 ## 1. Para cada Etapa
@@ -24,7 +24,7 @@ Você é o orquestrador e verificador. O AGY implementa. O mantenedor não está
 1. Rótulo `em-andamento`. Branch `feature/<n>-<slug>` a partir do `develop`, worktree em `.claude/worktrees/<n>-<slug>`.
 2. Escreva os testes da issue (gdUnit4, com o ID da regra num comentário acima de cada teste), rode e confirme que **falham pelo motivo certo**. Commit `test: ...`.
 3. Escreva `.agy/tarefa.md` com a issue inteira e chame o AGY como em `docs/processo/agy.md`.
-4. Verifique com os 8 passos de `docs/processo/verificacao.md`.
+4. Verifique com os 8 passos de `docs/processo/verificacao.md`, pela skill `verificar-entrega`, que chama os subagentes `revisor-spec` e `critico-de-arte`.
 5. Falhou: escreva `.agy/feedback-<tentativa>.md` e chame de novo com `--conversation`. Na terceira falha, comente na issue o histórico das tentativas, troque `em-andamento` por `needs-info` e volte ao passo 1.2.
 6. Passou: commit do código (`feat:`/`fix:`... citando os IDs), push, PR para o `develop` com as respostas da verificação, merge com merge commit, feche a issue, apague a worktree.
 7. Spec ambígua em qualquer ponto: decida, escreva o ADR curto `decisao-autonoma` no mesmo PR, atualize a spec junto e siga.

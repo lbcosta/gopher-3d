@@ -22,6 +22,15 @@ O mantenedor dá um único comando, `/vai`, e o Claude segue sozinho até a últ
 
 Durante um `/vai`, não pare para perguntar. Ambiguidade vira decisão sua, registrada num ADR curto e listada no relatório. Falha repetida vira `needs-info` e o trabalho segue nas issues independentes.
 
+## Automações do Claude Code
+
+- **`guarda-git`** (hook): barra force-push, push na `main` ou no `develop`, `gh pr merge --admin` e `--dangerously-skip-permissions`. Se ele barrar, mude o caminho, não o contorne. Ao mexer nele, rode `.claude/hooks/guarda-git.testes.ps1`.
+- **`formata-gdscript`** (hook): roda o `gdformat` em cada `.gd` que você edita.
+- **`verificar-entrega`** (skill): use a cada entrega do AGY. Os comandos que ela roda ficam em `.claude/verificacao.json`.
+- **`revisor-spec`** e **`critico-de-arte`** (subagentes): só leem e opinam; a decisão é sua.
+
+Os hooks só veem o que o Claude faz, não o que o AGY roda. Scripts `.ps1` com acentos são salvos em UTF-8 com BOM, senão o PowerShell 5.1 estraga o texto.
+
 ## Comandos
 
 Ficam definidos na etapa E0 e são anotados aqui pela issue que os criar:
