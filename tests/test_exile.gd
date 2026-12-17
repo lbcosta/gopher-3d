@@ -1,0 +1,140 @@
+extends GdUnitTestSuite
+
+const CENTER := Vector2(50, 30)
+
+var _simulation: Simulation
+var _hated: Gopher
+
+
+func before_test() -> void:
+	_simulation = Simulation.new(1, 0)
+	for plant in _simulation.world.plants.duplicate():
+		_simulation.world.remove_plant(plant)
+	_hated = _add(Vector2(50, 50))
+
+
+func _add(at: Vector2) -> Gopher:
+	var gopher := _simulation.colony.new_gopher()
+	gopher.maturity = PackedInt32Array([1000, 2000, 3000])
+	gopher.lifespan = 0
+	gopher.speed = Gopher.Speed.FAST
+	gopher.set_age(5001)
+	gopher.satiety = 10.0
+	gopher.position = at
+	gopher.think_in = 0
+	_simulation.colony.add(gopher)
+	return gopher
+
+
+func _judges(opinions: Array) -> Array[Gopher]:
+	var judges: Array[Gopher] = []
+	for i in opinions.size():
+		var judge := _add(Vector2(8 + i * 10, 8))
+		judge.change_affinity(_hated.id, opinions[i])
+		judges.append(judge)
+	return judges
+
+
+# SOC-13
+func test_more_than_half_of_at_least_four_judges_must_hate(
+	opinions: Array,
+	expected: bool,
+	_test_parameters := [
+		[[-90, -90, -90], false],
+		[[-90, -90, 0, 0], false],
+		[[-90, -90, -90, 50], true],
+		[[-90, -90, -90, 0, 0], true],
+		[[-50, -50, -50, -50], false],
+	]
+) -> void:
+	_judges(opinions)
+	_simulation.advance(Social.EXILE_CHECK_TICKS)
+	assert_bool(_hated.exiled or _hated.left).is_equal(expected)
+
+
+# SOC-13: adolescentes não julgam, e crianças não são julgadas.
+func test_only_adults_judge_and_children_are_spared() -> void:
+	for judge in _judges([-90, -90, -90, -90]):
+		judge.maturity = PackedInt32Array([1000, 2000, 30000])
+		judge.set_age(5001)
+	_simulation.advance(Social.EXILE_CHECK_TICKS)
+	assert_bool(_hated.exiled).is_false()
+	before_test()
+	_judges([-90, -90, -90, -90])
+	_hated.set_age(1100)
+	_simulation.advance(Social.EXILE_CHECK_TICKS)
+	assert_bool(_hated.exiled).is_false()
+
+
+# SOC-14, CMP-08
+func test_the_exiled_walks_straight_to_the_nearest_edge_and_leaves() -> void:
+	_judges([-90, -90, -90, -90])
+	var id := _hated.id
+	_simulation.colony.put(_hated, Vector2(50, 45))
+	_hated.exiled = true
+	_hated.satiety = 3.5
+	_simulation.world.add_plant(World.Kind.GRASS, Vector2(50, 38), 9999)
+	_simulation.advance()
+	assert_int(_hated.intent).is_equal(Mind.Intent.LEAVE)
+	assert_float(_hated.position.x).is_equal_approx(50.0, 0.001)
+	assert_float(_hated.position.y).is_greater(45.0)
+	# Faltam 13.4 cm, a 0.05 por Tick: 268 Ticks.
+	_simulation.advance(300)
+	assert_bool(_hated.left).is_true()
+	assert_bool(_hated.alive).is_true()
+	assert_object(_simulation.colony.by_id(id)).is_null()
+	for judge in _simulation.colony.members:
+		assert_bool(judge.affinity.has(id)).is_false()
+
+
+# SOC-14: sem comer.
+func test_the_exiled_does_not_eat_on_the_way() -> void:
+	_hated.exiled = true
+	_hated.satiety = 5.0
+	_hated.think_in = 0
+	var plant := _simulation.world.add_plant(World.Kind.GRASS, Vector2(50, 53), 9999)
+	_simulation.advance(80)
+	assert_bool(plant.gone).is_false()
+	assert_float(_hated.satiety).is_less(5.0)
+
+
+# SOC-14, CMP-03: nem conversa.
+func test_nobody_talks_to_the_exiled() -> void:
+	var lonely := _add(Vector2(50, 40))
+	lonely.loneliness = 8.0
+	_hated.exiled = true
+	assert_bool(_simulation.colony.social.can_talk(lonely, _hated)).is_false()
+	_simulation.advance()
+	assert_int(lonely.target_gopher).is_equal(0)
+
+
+# GOP-32, GOP-33
+func test_exile_is_told_once_as_a_loss() -> void:
+	_judges([-90, -90, -90, -90])
+	_simulation.advance(Social.EXILE_CHECK_TICKS * 2)
+	var told := 0
+	for event in _simulation.log_events:
+		if event.type == Event.Type.EXILED:
+			told += 1
+			assert_int(event.severity()).is_equal(Event.Severity.LOSS)
+			assert_str(event.message()).is_equal("A Colônia expulsou %s" % _hated.gopher_name)
+	assert_int(told).is_equal(1)
+
+
+# CMP-09
+func test_social_moods_follow_the_table() -> void:
+	var mind := _simulation.colony.mind
+	var gopher := _add(CENTER)
+	var rival := _add(CENTER + Vector2(4.9, 0))
+	gopher.satiety = 6.0
+	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.NEUTRAL)
+	gopher.loneliness = 7.0
+	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.LONELY)
+	gopher.satiety = 2.0
+	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.HUNGRY)
+	gopher.change_affinity(rival.id, -90.0)
+	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.ANGRY)
+	_simulation.colony.put(rival, CENTER + Vector2(5.5, 0))
+	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.HUNGRY)
+	gopher.exiled = true
+	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.EXILED)
