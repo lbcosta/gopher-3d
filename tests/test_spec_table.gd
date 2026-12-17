@@ -1,6 +1,9 @@
 extends GdUnitTestSuite
 # O leitor das tabelas "## Parâmetros" da spec (docs/spec/README.md).
 
+enum Speed { SLOW, FAST }
+enum Stage { BABY, CHILD }
+
 const TABLE := """# Gophers
 
 Um texto com `Gopher.FORA` | 99 | que não é tabela.
@@ -19,9 +22,6 @@ Um texto com `Gopher.FORA` | 99 | que não é tabela.
 
 | `Gopher.TARDE` | 7 | Fora da seção |
 """
-
-enum Speed { SLOW, FAST }
-enum Stage { BABY, CHILD }
 
 const CONSTANTS := {
 	"Speed": {"SLOW": 0, "FAST": 1},
@@ -77,10 +77,9 @@ func test_parse_reads_a_section_that_ends_the_file() -> void:
 	assert_dict(result["values"]).is_equal({"A.B": 1.0})
 
 
-@warning_ignore("unused_parameter")
 func test_parse_reports_malformed_rows(
 	row: String,
-	test_parameters := [
+	_test_parameters := [
 		["| Gopher.SEM_CRASE | 1 | x |"],
 		["| `Gopher.VIRGULA` | 0,5 | x |"],
 		["| `Gopher.TEXTO` | dez | x |"],
@@ -101,11 +100,10 @@ func test_parse_reports_a_repeated_name_and_keeps_the_first() -> void:
 	assert_dict(result["values"]).is_equal({"Gopher.A": 1.0})
 
 
-@warning_ignore("unused_parameter")
 func test_lookup_finds_constants(
 	parameter: String,
 	expected: float,
-	test_parameters := [
+	_test_parameters := [
 		["Gopher.MAX_SATIETY", 10.0],
 		["Gopher.SPEED_STEP[Speed.SLOW]", 0.0125],
 		["Gopher.SPEED_STEP[Speed.FAST]", 0.05],
@@ -116,10 +114,9 @@ func test_lookup_finds_constants(
 	assert_float(float(SpecTable.lookup(CONSTANTS, parameter))).is_equal(expected)
 
 
-@warning_ignore("unused_parameter")
 func test_lookup_returns_null_when_any_part_is_missing(
 	parameter: String,
-	test_parameters := [
+	_test_parameters := [
 		["Gopher.NADA"],
 		["Gopher.SPEED_STEP[Speed.TURBO]"],
 		["Gopher.SPEED_STEP[Ritmo.SLOW]"],
