@@ -20,7 +20,7 @@ var enabled: bool = true
 var _attributes: CameraAttributesPractical = CameraAttributesPractical.new()
 
 
-func update(camera: CameraRig, sun: DirectionalLight3D = null) -> void:
+func update(camera: CameraRig, sun: DirectionalLight3D = null, target: Gopher = null) -> void:
 	if camera == null:
 		return
 	if sun != null:
@@ -31,7 +31,7 @@ func update(camera: CameraRig, sun: DirectionalLight3D = null) -> void:
 		_attributes.dof_blur_near_enabled = false
 		_attributes.dof_blur_far_enabled = false
 		return
-	var focus_distance := camera.distance
+	var focus_distance := _focus_distance(camera, target)
 	var zoom_t := clampf(
 		(focus_distance - View.ZOOM_MIN) / (View.ZOOM_MAX - View.ZOOM_MIN), 0.0, 1.0
 	)
@@ -42,6 +42,16 @@ func update(camera: CameraRig, sun: DirectionalLight3D = null) -> void:
 	_attributes.dof_blur_near_transition = focus_distance * _NEAR_TRANSITION_RATIO
 	_attributes.dof_blur_far_transition = focus_distance * _FAR_TRANSITION_RATIO
 	_attributes.dof_blur_amount = lerpf(_BLUR_AMOUNT_NEAR, _BLUR_AMOUNT_FAR, zoom_t)
+
+
+# ART-04: com um Gopher selecionado vivo, o foco acompanha ele mesmo fora do centro da vista.
+static func _focus_distance(camera: CameraRig, target: Gopher) -> float:
+	if target != null and target.alive:
+		var spot := Vector3(target.position.x, target.hit_radius, target.position.y)
+		var depth := (spot - camera.global_position).dot(-camera.global_basis.z)
+		if depth > 1.0:
+			return depth
+	return camera.distance
 
 
 static func _update_shadow_reach(camera: CameraRig, sun: DirectionalLight3D) -> void:

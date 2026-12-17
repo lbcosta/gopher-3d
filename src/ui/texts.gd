@@ -16,13 +16,6 @@ const SPEED_NAMES: Array[String] = [
 	"rápido",
 ]
 
-# Cores legíveis sobre fundo escuro, indexadas por Event.Severity (UI-10).
-const SEVERITY_COLORS: Array[String] = [
-	"EAE6DF",
-	"F6C358",
-	"F07167",
-]
-
 const DEPARTURE_CAUSES := {
 	Event.Type.STARVED: "Morreu de fome",
 }
@@ -87,5 +80,5 @@ static func event_bbcode(event: Event) -> String:
 				+ link
 				+ message.substr(name_pos + event.subject_name.length())
 			)
-	var color := SEVERITY_COLORS[event.severity()]
+	var color := UiColors.SEVERITY[event.severity()].to_html(false)
 	return "[color=#%s]%s %s[/color]" % [color, clock(event.tick), message]

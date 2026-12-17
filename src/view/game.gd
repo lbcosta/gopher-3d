@@ -38,7 +38,7 @@ func _ready() -> void:
 	simulation = Simulation.new(actual_seed, initial_gophers)
 	selection.changed.connect(_on_selection_changed)
 	_hud.name_clicked.connect(_on_hud_name_clicked)
-	lens.update(_camera, _sun)
+	lens.update(_camera, _sun, selection.selected)
 
 
 func _notification(what: int) -> void:
@@ -68,7 +68,7 @@ func _process(_delta: float) -> void:
 	if simulation == null:
 		return
 	_diorama.sync(simulation)
-	lens.update(_camera, _sun)
+	lens.update(_camera, _sun, selection.selected)
 	_update_hover()
 	_name_tag.show_for(selection.hovered)
 	_selection_ring.show_for(selection.selected)
