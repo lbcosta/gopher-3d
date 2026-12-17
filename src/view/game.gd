@@ -16,19 +16,31 @@ var rng_seed: int = 0
 var initial_gophers: int = Simulation.INITIAL_GOPHERS
 var time_scale: int = 1
 var simulation: Simulation
+var selection: Selection = Selection.new()
 var tick_samples: PackedFloat64Array = PackedFloat64Array()
 var measuring: bool = false
 
 var _last_speed: int = 1
 var _window_mode_before_fullscreen: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_MAXIMIZED
+var _mouse_inside: bool = true
 
 @onready var _camera: CameraRig = $Camera
 @onready var _diorama: Diorama = $Diorama
+@onready var _selection_ring: SelectionRing = $SelectionRing
+@onready var _name_tag: NameTag = $NameTag
 
 
 func _ready() -> void:
 	var actual_seed := rng_seed if rng_seed != 0 else _draw_seed()
 	simulation = Simulation.new(actual_seed, initial_gophers)
+	selection.changed.connect(_on_selection_changed)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		_mouse_inside = false
+	elif what == NOTIFICATION_WM_MOUSE_ENTER:
+		_mouse_inside = true
 
 
 # SIM-01, SIM-03: todo estado muda em Ticks fixos; time_scale define quantos Ticks por Tick real.
@@ -46,14 +58,29 @@ func _physics_process(_delta: float) -> void:
 		simulation.advance(time_scale)
 
 
-# SIM-01: o Frame só lê o estado atual da Simulação e atualiza o desenho da Maquete.
+# SIM-01, UI-05, UI-06: o Frame só lê o estado atual da Simulação e atualiza Maquete, Hover e Anel.
 func _process(_delta: float) -> void:
-	if simulation != null:
-		_diorama.sync(simulation)
+	if simulation == null:
+		return
+	_diorama.sync(simulation)
+	_update_hover()
+	_name_tag.show_for(selection.hovered)
+	_selection_ring.show_for(selection.selected)
 
 
-# UI-01, UI-12: atalhos de Velocidade de jogo e tela cheia; Esc não faz nada.
+# UI-01, UI-06, UI-12: clique esquerdo seleciona; teclas mudam Velocidade de jogo e tela cheia.
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_inside = true
+		return
+	if event is InputEventMouseButton:
+		var button_event := event as InputEventMouseButton
+		if button_event.button_index == MOUSE_BUTTON_LEFT and button_event.pressed:
+			if simulation != null:
+				var picked := Selection.pick(simulation.colony, _camera, button_event.position)
+				selection.click(picked)
+				_mark_input_handled()
+		return
 	if not event is InputEventKey:
 		return
 	var key_event := event as InputEventKey
@@ -77,6 +104,15 @@ func look_at_ground(focus: Vector2, distance: float) -> void:
 	_camera.distance = distance
 
 
+# UI-04, UI-06: seleciona o Gopher na posição dada da Colônia, se existir.
+func select_by_index(index: int) -> void:
+	if simulation == null or index < 0 or index >= simulation.colony.members.size():
+		return
+	var gopher := simulation.colony.members[index]
+	selection.select(gopher)
+	_camera.following = gopher
+
+
 # SIM-03, UI-12: pausa ou retoma na última Velocidade de jogo usada.
 func toggle_pause() -> void:
 	if time_scale > 0:
@@ -92,6 +128,22 @@ func set_speed(multiplier: int) -> void:
 		return
 	_last_speed = multiplier
 	time_scale = multiplier
+
+
+func _on_selection_changed(gopher: Gopher) -> void:
+	_camera.following = gopher
+
+
+func _update_hover() -> void:
+	var viewport := get_viewport()
+	if viewport == null or not _mouse_inside or viewport.gui_get_hovered_control() != null:
+		selection.hovered = null
+		return
+	var mouse_pos := viewport.get_mouse_position()
+	if not viewport.get_visible_rect().has_point(mouse_pos):
+		selection.hovered = null
+		return
+	selection.hovered = Selection.pick(simulation.colony, _camera, mouse_pos)
 
 
 func _toggle_fullscreen() -> void:
