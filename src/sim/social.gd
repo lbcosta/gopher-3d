@@ -1,7 +1,7 @@
 class_name Social
 extends RefCounted
-# SOC-01..SOC-06, SOC-08, SOC-09, SOC-15, SIM-09, SIM-10:
-# parâmetros sociais, Conversas ativas, intervalos por par e limpeza de Afinidades.
+# SOC-01..SOC-10, SOC-12, SOC-15, SIM-09, SIM-10:
+# parâmetros sociais, Conversas ativas, Dicas, Doações, intervalos por par e limpeza de Afinidades.
 
 # Espelhos dos enums de Gopher para as chaves das tabelas de parâmetros da spec.
 enum Neediness {
@@ -49,6 +49,9 @@ const RIVAL_DELTA := 5.0
 const EXILE_CHECK_TICKS := 600
 const EXILE_MIN_JUDGES := 4
 
+# Tabela densa derivada de GENEROSITY para evitar busca em dicionário no Tick (DES-02).
+static var _generosity_chance: PackedFloat64Array = PackedFloat64Array()
+
 
 # Guarda só os ids e o Tick de término, nunca referências a Gophers, para não criar ciclos.
 class Conversation:
@@ -70,8 +73,18 @@ var _world: World
 var _colony_ref: WeakRef
 # Mapa simétrico id -> { outro_id: tick_em_que_libera } para consulta O(1) e remoção em SOC-15.
 var _cooldowns: Dictionary = {}
-# Lista reaproveitada em finish_conversations para evitar alocações no Tick (DES-05).
+# Mapa direcionado doador -> { recebedor: tick_em_que_libera } separado das Conversas (SOC-10).
+var _gift_cooldowns: Dictionary = {}
+# Listas reaproveitadas para evitar alocações no Tick (DES-05).
 var _finished_buffer: Array[Conversation] = []
+var _rethink_buffer: Array[Gopher] = []
+var _cleanup_ids: Array[int] = []
+
+
+static func _static_init() -> void:
+	_generosity_chance.resize(Gopher.Generosity.size())
+	for level: int in Gopher.Generosity.values():
+		_generosity_chance[level] = float(GENEROSITY[level])
 
 
 func _init(rng: RandomNumberGenerator, colony: Colony = null) -> void:
@@ -84,6 +97,55 @@ func _init(rng: RandomNumberGenerator, colony: Colony = null) -> void:
 static func like_chance(affinity: float) -> float:
 	# SOC-06: chance base ajustada pela Afinidade atual e limitada ao intervalo permitido.
 	return clampf(LIKE_BASE + affinity / LIKE_DIVISOR, LIKE_MIN, LIKE_MAX)
+
+
+static func gift_chance(giver: Gopher, _receiver: Gopher) -> float:
+	# SOC-10: chance de Doação dada pela Generosidade de quem doa.
+	if giver == null:
+		return 0.0
+	return _generosity_chance[giver.generosity]
+
+
+func try_gift(giver: Gopher, receiver: Gopher) -> bool:
+	# SOC-10, SOC-01: confere condições, toque e intervalo direcionado, marca a tentativa e sorteia.
+	if giver == null or receiver == null or giver == receiver:
+		return false
+	if (
+		not giver.alive
+		or not receiver.alive
+		or not giver.can_gift()
+		or giver.satiety < GIFT_MIN_SATIETY
+		or not receiver.is_hungry()
+	):
+		return false
+	var reach := giver.hit_radius + receiver.hit_radius + giver.step_size
+	if (
+		giver.position.distance_squared_to(receiver.position) > reach * reach
+		or _on_gift_cooldown(giver.id, receiver.id)
+	):
+		return false
+	_set_gift_cooldown(giver.id, receiver.id)
+	if _rng.randf() >= gift_chance(giver, receiver):
+		return false
+	giver.satiety = maxf(0.0, giver.satiety - GIFT_AMOUNT)
+	receiver.eat(GIFT_AMOUNT)
+	receiver.change_affinity(giver.id, GIFT_GRATITUDE)
+	giver.change_affinity(receiver.id, GIFT_WARMTH)
+	return true
+
+
+func cooldown_table(gopher_id: int) -> Variant:
+	return _cooldowns.get(gopher_id, null)
+
+
+func on_cooldown(a_id: int, b_id: int) -> bool:
+	if _cooldowns.is_empty():
+		return false
+	var table: Variant = _cooldowns.get(a_id, null)
+	if table == null:
+		return false
+	var until: int = table.get(b_id, -1)
+	return until > (_world.tick if _world != null else 0)
 
 
 func can_talk(a: Gopher, b: Gopher) -> bool:
@@ -163,33 +225,36 @@ func finish_conversations() -> void:
 			write += 1
 	if write < count:
 		conversations.resize(write)
+	# Solta todos os pares do Tick antes de qualquer um reavaliar, para se verem livres.
+	_rethink_buffer.clear()
 	for conv in _finished_buffer:
 		var a := colony.by_id(conv.a_id)
 		var b := colony.by_id(conv.b_id)
 		if a == null or b == null:
 			if a != null and a.talking_to == conv.b_id:
-				_release_talker(a, colony)
+				_free_talker(a)
+				_rethink_buffer.append(a)
 			if b != null and b.talking_to == conv.a_id:
-				_release_talker(b, colony)
+				_free_talker(b)
+				_rethink_buffer.append(b)
 			continue
-		a.talking_to = 0
-		b.talking_to = 0
-		a.target_gopher = 0
-		b.target_gopher = 0
-		a.clear_steps = 0
-		b.clear_steps = 0
-		a.plant_clear_steps = 0
-		b.plant_clear_steps = 0
+		_free_talker(a)
+		_free_talker(b)
 		_apply_chat_result(a, b)
 		_apply_chat_result(b, a)
+		_share_tip(a, b, colony.mind)
+		_share_tip(b, a, colony.mind)
 		_set_cooldown(a.id, b.id)
-		colony.mind.rethink(a)
-		colony.mind.rethink(b)
+		_rethink_buffer.append(a)
+		_rethink_buffer.append(b)
+	for gopher in _rethink_buffer:
+		colony.mind.rethink(gopher, colony)
+	_rethink_buffer.clear()
 	_finished_buffer.clear()
 
 
 func forget(gopher_id: int) -> void:
-	# SOC-15, GOP-31: apaga as Afinidades dos outros e as duas pontas dos intervalos do par.
+	# SOC-15, GOP-31: apaga as Afinidades dos outros e os intervalos do par (Conversa e Doação).
 	if _cooldowns.has(gopher_id):
 		var partners: Dictionary = _cooldowns[gopher_id]
 		for partner_id: int in partners:
@@ -199,12 +264,30 @@ func forget(gopher_id: int) -> void:
 				if other_table.is_empty():
 					_cooldowns.erase(partner_id)
 		_cooldowns.erase(gopher_id)
+	_gift_cooldowns.erase(gopher_id)
+	_cleanup_ids.clear()
+	for giver_id: int in _gift_cooldowns:
+		var receivers: Dictionary = _gift_cooldowns[giver_id]
+		if receivers.erase(gopher_id) and receivers.is_empty():
+			_cleanup_ids.append(giver_id)
+	for empty_id in _cleanup_ids:
+		_gift_cooldowns.erase(empty_id)
+	_cleanup_ids.clear()
 	var colony := _colony()
 	if colony == null:
 		return
 	for member in colony.members:
 		if member.alive:
 			member.affinity.erase(gopher_id)
+
+
+func _share_tip(listener: Gopher, speaker: Gopher, mind: Mind) -> void:
+	# SOC-07: quem tem Fome recebe a Planta pronta mais próxima na Visão do outro.
+	if not listener.is_hungry():
+		return
+	var plant := mind.nearest_ready_plant(speaker.position)
+	if plant != null:
+		listener.tip = plant
 
 
 func _apply_chat_result(gopher: Gopher, other: Gopher) -> void:
@@ -219,12 +302,16 @@ func _apply_chat_result(gopher: Gopher, other: Gopher) -> void:
 		gopher.last_joy_age = gopher.age
 
 
-func _release_talker(gopher: Gopher, colony: Colony) -> void:
+func _free_talker(gopher: Gopher) -> void:
 	gopher.talking_to = 0
 	gopher.target_gopher = 0
 	gopher.clear_steps = 0
 	gopher.plant_clear_steps = 0
-	colony.mind.rethink(gopher)
+
+
+func _release_talker(gopher: Gopher, colony: Colony) -> void:
+	_free_talker(gopher)
+	colony.mind.rethink(gopher, colony)
 
 
 func _remove_conversations_of(gopher_id: int) -> void:
@@ -259,6 +346,21 @@ func _set_half_cooldown(from_id: int, to_id: int, until: int) -> void:
 	if not _cooldowns.has(from_id):
 		_cooldowns[from_id] = {}
 	(_cooldowns[from_id] as Dictionary)[to_id] = until
+
+
+func _on_gift_cooldown(giver_id: int, receiver_id: int) -> bool:
+	var table: Variant = _gift_cooldowns.get(giver_id, null)
+	if table == null:
+		return false
+	var until: int = (table as Dictionary).get(receiver_id, -1)
+	return until > _current_tick()
+
+
+func _set_gift_cooldown(giver_id: int, receiver_id: int) -> void:
+	var until := _current_tick() + PAIR_COOLDOWN_TICKS
+	if not _gift_cooldowns.has(giver_id):
+		_gift_cooldowns[giver_id] = {}
+	(_gift_cooldowns[giver_id] as Dictionary)[receiver_id] = until
 
 
 func _current_tick() -> int:

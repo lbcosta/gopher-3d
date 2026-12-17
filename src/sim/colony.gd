@@ -7,6 +7,8 @@ extends RefCounted
 const MAX_GOPHERS := 200
 # Célula fina para Colisões reduzir os candidatos e o número de células por consulta (DES-02).
 const _COLLISION_CELL := 5.0
+const _INV_COLLISION_CELL := 1.0 / _COLLISION_CELL
+const _INV_SIGHT_CELL := 1.0 / Mind.SIGHT_RADIUS
 # Margem em cm além do alcance de toque usada para calcular quantos Passos livres faltam (DES-02).
 const _LOOKAHEAD := 1.8
 const _PLANT_LOOKAHEAD := 1.5
@@ -27,6 +29,7 @@ var _by_id: Dictionary = {}
 var _event_subjects: Array[Gopher] = []
 var _max_step: float = 0.0
 var _growth_rate: float = 0.0
+var _max_other_rate: float = 0.0
 var _seed_safe_ticks: int = 0
 var _kind_satiety: PackedFloat64Array = PackedFloat64Array()
 # Listas reaproveitadas para não alocar durante o Tick (DES-05).
@@ -62,6 +65,7 @@ func _init(rng: RandomNumberGenerator, colony_world: World) -> void:
 		)
 	)
 	_growth_rate = Gopher.HIT_RADIUS * max_scale_rate * (1.0 + sqrt(2.0))
+	_max_other_rate = _max_step + _growth_rate
 	_seed_safe_ticks = int(World.PLANT_MATURITY[World.PlantStage.GROWING]["min"]) - 1
 	_kind_satiety.resize(World.Kind.size())
 	for kind: int in World.Kind.values():
@@ -162,7 +166,12 @@ func act(gopher: Gopher) -> void:
 	if not gopher.alive:
 		return
 	var stage_changed := gopher.grow()
-	if _check_death(gopher):
+	if (
+		gopher.satiety <= 0.0
+		or (gopher.lifespan > 0 and gopher.age >= gopher.lifespan)
+		or gopher.loneliness >= Gopher.MAX_LONELINESS
+	):
+		_check_death(gopher)
 		return
 	if stage_changed:
 		_record_event(Event.Type.STAGE_CHANGED, gopher, gopher.stage)
@@ -191,10 +200,14 @@ func act(gopher: Gopher) -> void:
 				clampf(pos.y, radius, World.DEPTH - radius)
 			)
 		)
-	# SOC-05, GOP-13: em Conversa o Gopher fica parado, não reavalia, não anda nem come.
+	# SOC-05, SOC-10, GOP-13: em Conversa fica parado, mas pode receber Doação se tiver Fome.
 	if gopher.talking_to != 0:
+		if gopher.satiety <= Gopher.HUNGRY_AT:
+			var partner := by_id(gopher.talking_to)
+			if partner != null and partner.satiety >= Social.GIFT_MIN_SATIETY:
+				social.try_gift(partner, gopher)
 		return
-	mind.update(gopher)
+	mind.update(gopher, self)
 	# SOC-04: verifica chegada ao alvo de Conversar antes do Passo, porque o Passo quicaria.
 	if gopher.intent == Mind.Intent.TALK and _try_start_targeted_chat(gopher):
 		return
@@ -240,13 +253,13 @@ func try_step(gopher: Gopher) -> void:
 		if bounced:
 			gopher.set_heading_vector(step)
 		if (
-			floori(pos.x / _COLLISION_CELL) != floori(next.x / _COLLISION_CELL)
-			or floori(pos.y / _COLLISION_CELL) != floori(next.y / _COLLISION_CELL)
+			floori(pos.x * _INV_COLLISION_CELL) != floori(next.x * _INV_COLLISION_CELL)
+			or floori(pos.y * _INV_COLLISION_CELL) != floori(next.y * _INV_COLLISION_CELL)
 		):
 			_grid.move(gopher, pos, next)
 		if (
-			floori(pos.x / Mind.SIGHT_RADIUS) != floori(next.x / Mind.SIGHT_RADIUS)
-			or floori(pos.y / Mind.SIGHT_RADIUS) != floori(next.y / Mind.SIGHT_RADIUS)
+			floori(pos.x * _INV_SIGHT_CELL) != floori(next.x * _INV_SIGHT_CELL)
+			or floori(pos.y * _INV_SIGHT_CELL) != floori(next.y * _INV_SIGHT_CELL)
 		):
 			_sight_grid.move(gopher, pos, next)
 		gopher.position = next
@@ -287,6 +300,7 @@ func feed(gopher: Gopher) -> void:
 				world.remove_plant(plant)
 			elif plant_stage == World.PlantStage.READY and not gopher.is_full():
 				gopher.eat(_kind_satiety[plant.kind])
+				plant.eaten_by = gopher.id
 				world.remove_plant(plant)
 			elif plant_stage == World.PlantStage.SEED:
 				var wait_ticks := maxi(0, plant.growing_at - plant.age - 1)
@@ -336,6 +350,11 @@ func remove_dead() -> void:
 		_dead_ids.clear()
 
 
+func query_sight(center: Vector2, out: Array) -> void:
+	# Peneira grossa da grade de Visão para quem já vai medir distância no laço (DES-02, DES-04).
+	_sight_grid.query(center, Mind.SIGHT_RADIUS, out)
+
+
 func gophers_near(center: Vector2, radius: float, out: Array) -> void:
 	out.clear()
 	if radius < 0.0:
@@ -354,8 +373,7 @@ func _bounce_off_neighbors(gopher: Gopher, step: Vector2, my_step: float = -1.0)
 	var pos := gopher.position
 	var my_radius := gopher.hit_radius
 	var my_rate := my_step + (_growth_rate if gopher.stage < Gopher.Stage.ADULT else 0.0)
-	var max_other_rate := _max_step + _growth_rate
-	var worst_rate := my_rate + max_other_rate
+	var worst_rate := my_rate + _max_other_rate
 	var max_touch := my_radius + Gopher.HIT_RADIUS
 	# Limite para qualquer Gopher desconhecido fora da busca (adulto e na velocidade máxima).
 	var max_steps := maxi(0, floori((_LOOKAHEAD - _CLEAR_EPS) / worst_rate) - 1)
@@ -381,6 +399,8 @@ func _bounce_off_neighbors(gopher: Gopher, step: Vector2, my_step: float = -1.0)
 			if dist_sq <= collide_r * collide_r:
 				var next_sq := (apart - step).length_squared()
 				if next_sq < min_dist * min_dist and next_sq < dist_sq:
+					# SOC-10: quem toca um Gopher com Fome na Colisão tenta uma Doação.
+					_try_gift_pair(gopher, other)
 					# SOC-04: dois que Vagam e colidem podem começar uma Conversa casual.
 					if (
 						gopher.intent == Mind.Intent.WANDER
@@ -420,13 +440,13 @@ func _move_to(gopher: Gopher, position: Vector2) -> void:
 	var from := gopher.position
 	# Evita entrar na grade quando o Passo permanece na mesma célula (DES-02).
 	if (
-		floori(from.x / _COLLISION_CELL) != floori(position.x / _COLLISION_CELL)
-		or floori(from.y / _COLLISION_CELL) != floori(position.y / _COLLISION_CELL)
+		floori(from.x * _INV_COLLISION_CELL) != floori(position.x * _INV_COLLISION_CELL)
+		or floori(from.y * _INV_COLLISION_CELL) != floori(position.y * _INV_COLLISION_CELL)
 	):
 		_grid.move(gopher, from, position)
 	if (
-		floori(from.x / Mind.SIGHT_RADIUS) != floori(position.x / Mind.SIGHT_RADIUS)
-		or floori(from.y / Mind.SIGHT_RADIUS) != floori(position.y / Mind.SIGHT_RADIUS)
+		floori(from.x * _INV_SIGHT_CELL) != floori(position.x * _INV_SIGHT_CELL)
+		or floori(from.y * _INV_SIGHT_CELL) != floori(position.y * _INV_SIGHT_CELL)
 	):
 		_sight_grid.move(gopher, from, position)
 	gopher.position = position
@@ -452,12 +472,23 @@ func _die(gopher: Gopher, event_type: int) -> void:
 	_record_event(event_type, gopher)
 
 
+func _try_gift_pair(a: Gopher, b: Gopher) -> void:
+	if b.satiety <= Gopher.HUNGRY_AT and a.satiety >= Social.GIFT_MIN_SATIETY:
+		social.try_gift(a, b)
+	elif a.satiety <= Gopher.HUNGRY_AT and b.satiety >= Social.GIFT_MIN_SATIETY:
+		social.try_gift(b, a)
+
+
 func _try_start_targeted_chat(gopher: Gopher) -> bool:
 	var target := by_id(gopher.target_gopher)
-	if target == null or not social.can_talk(gopher, target):
+	if target == null:
 		return false
 	var reach := gopher.hit_radius + target.hit_radius + gopher.step_size
 	if gopher.position.distance_squared_to(target.position) > reach * reach:
+		return false
+	# SOC-10: ao chegar para uma Conversa, quem toca um Gopher com Fome tenta uma Doação.
+	_try_gift_pair(gopher, target)
+	if not social.can_talk(gopher, target):
 		return false
 	if target.hates(gopher.id):
 		# SOC-04, ADR-0008: alvo que odeia quem chegou recusa e entra no intervalo do par.
