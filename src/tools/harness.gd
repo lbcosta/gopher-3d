@@ -6,6 +6,7 @@ const MAIN_SCENE := preload("res://scenes/main.tscn")
 const DEFAULT_SEED := 1
 const DEFAULT_SIZE := Vector2i(1600, 900)
 const SHOT_SETTLE_FRAMES := 30
+const WINDOW_RESIZE_MAX_FRAMES := 10
 const MEASURE_WARMUP_SECONDS := 1.0
 
 
@@ -33,7 +34,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	var options := parse_options(OS.get_cmdline_user_args())
-	_configure_window(options["size"])
+	await _configure_window(options["size"])
 
 	var game: Game = MAIN_SCENE.instantiate()
 	game.rng_seed = options["seed"]
@@ -45,6 +46,9 @@ func _run() -> void:
 	if options["camera"] != null:
 		var cam: Vector3 = options["camera"]
 		game.look_at_ground(Vector2(cam.x, cam.y), cam.z)
+	else:
+		var camera: CameraRig = game.get_node("Camera")
+		camera.frame_diorama()
 
 	var shot_path: String = options["shot"]
 	if not shot_path.is_empty():
@@ -83,6 +87,12 @@ func _configure_window(size: Vector2i) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(size)
+	get_window().size = size
+	# Espera o tamanho da janela chegar ao viewport antes de enquadrar a câmera.
+	for _i in WINDOW_RESIZE_MAX_FRAMES:
+		if Vector2i(get_viewport().get_visible_rect().size) == size:
+			break
+		await get_tree().process_frame
 
 
 func _save_screenshot(shot_path: String) -> bool:

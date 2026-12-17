@@ -1,11 +1,16 @@
 class_name Game
 extends Node3D
 
-# UI-02 (provisório) e SIM-06: câmera inicial enquadrando a Maquete de 100 x 60 cm.
-const CAMERA_FOV := 30.0
-const CAMERA_PITCH_DEG := 55.0
-const GROUND_CENTER := Vector2(50.0, 30.0)
-const INITIAL_CAMERA_DISTANCE := 140.0
+# SIM-03, UI-01, UI-12: velocidades permitidas e atalhos de teclado.
+const _SPEED_MULTIPLIERS := [1, 2, 4]
+const _SPEED_KEYS := {
+	KEY_1: 1,
+	KEY_KP_1: 1,
+	KEY_2: 2,
+	KEY_KP_2: 2,
+	KEY_3: 4,
+	KEY_KP_3: 4,
+}
 
 var rng_seed: int = 0
 var initial_gophers: int = Simulation.INITIAL_GOPHERS
@@ -14,15 +19,16 @@ var simulation: Simulation
 var tick_samples: PackedFloat64Array = PackedFloat64Array()
 var measuring: bool = false
 
-@onready var _camera: Camera3D = $Camera
+var _last_speed: int = 1
+var _window_mode_before_fullscreen: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_MAXIMIZED
+
+@onready var _camera: CameraRig = $Camera
 @onready var _diorama: Diorama = $Diorama
 
 
 func _ready() -> void:
 	var actual_seed := rng_seed if rng_seed != 0 else _draw_seed()
 	simulation = Simulation.new(actual_seed, initial_gophers)
-	_camera.fov = CAMERA_FOV
-	look_at_ground(GROUND_CENTER, INITIAL_CAMERA_DISTANCE)
 
 
 # SIM-01, SIM-03: todo estado muda em Ticks fixos; time_scale define quantos Ticks por Tick real.
@@ -46,14 +52,65 @@ func _process(_delta: float) -> void:
 		_diorama.sync(simulation)
 
 
-# UI-02: posiciona a câmera a distance cm do ponto do Chão, vinda do lado do z crescente.
+# UI-01, UI-12: atalhos de Velocidade de jogo e tela cheia; Esc não faz nada.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	var key := key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+	if key == KEY_SPACE:
+		toggle_pause()
+		_mark_input_handled()
+	elif _SPEED_KEYS.has(key):
+		set_speed(_SPEED_KEYS[key])
+		_mark_input_handled()
+	elif key == KEY_F11:
+		_toggle_fullscreen()
+		_mark_input_handled()
+
+
+# UI-02: repassa o enquadramento manual para o CameraRig.
 func look_at_ground(focus: Vector2, distance: float) -> void:
-	var pitch := deg_to_rad(CAMERA_PITCH_DEG)
-	var target := Vector3(focus.x, 0.0, focus.y)
-	var offset := Vector3(0.0, sin(pitch), cos(pitch)) * distance
-	_camera.fov = CAMERA_FOV
-	_camera.global_position = target + offset
-	_camera.look_at(target, Vector3.UP)
+	_camera.focus = focus
+	_camera.distance = distance
+
+
+# SIM-03, UI-12: pausa ou retoma na última Velocidade de jogo usada.
+func toggle_pause() -> void:
+	if time_scale > 0:
+		_last_speed = time_scale
+		time_scale = 0
+	else:
+		time_scale = _last_speed
+
+
+# SIM-03, UI-12: escolhe 1x, 2x ou 4x; se estava pausado, retoma nela.
+func set_speed(multiplier: int) -> void:
+	if multiplier not in _SPEED_MULTIPLIERS:
+		return
+	_last_speed = multiplier
+	time_scale = multiplier
+
+
+func _toggle_fullscreen() -> void:
+	# UI-01: alterna entre tela cheia e o modo de janela em que o jogo estava.
+	var current := DisplayServer.window_get_mode()
+	if (
+		current == DisplayServer.WINDOW_MODE_FULLSCREEN
+		or current == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	):
+		DisplayServer.window_set_mode(_window_mode_before_fullscreen)
+	else:
+		_window_mode_before_fullscreen = current
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _mark_input_handled() -> void:
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
 
 
 static func _draw_seed() -> int:

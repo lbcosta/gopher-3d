@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/view/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://src/view/diorama.gd" id="2_diorama"]
+[ext_resource type="Script" path="res://src/view/camera_rig.gd" id="3_camera"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.55, 0.72, 0.88, 1)
@@ -43,4 +44,5 @@ mesh = SubResource("BoxMesh_ground")
 script = ExtResource("2_diorama")
 
 [node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("3_camera")
 fov = 30.0
