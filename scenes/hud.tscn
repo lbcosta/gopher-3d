@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://src/ui/status_bar.gd" id="2_status_bar"]
+[ext_resource type="Script" path="res://src/ui/event_log.gd" id="3_event_log"]
+[ext_resource type="Script" path="res://src/ui/profile_panel.gd" id="4_profile_panel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.1, 0.12, 0.15, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.92, 0.86, 0.2)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.22, 0.24, 0.28, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.42, 0.76, 0.44, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="StatusBar" type="PanelContainer" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 176.0
+offset_bottom = 80.0
+focus_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("2_status_bar")
+
+[node name="Content" type="VBoxContainer" parent="StatusBar"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Clock" type="Label" parent="StatusBar/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.95, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Population" type="Label" parent="StatusBar/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.85, 0.88, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="EventLog" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(430, 0)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -60.0
+offset_right = 446.0
+offset_bottom = -16.0
+grow_vertical = 0
+focus_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("3_event_log")
+
+[node name="Content" type="VBoxContainer" parent="EventLog"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="EventLog/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.76, 1)
+theme_override_font_sizes/font_size = 12
+text = "Log"
+
+[node name="Lines" type="RichTextLabel" parent="EventLog/Content"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="ProfilePanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -356.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("4_profile_panel")
+
+[node name="Content" type="VBoxContainer" parent="ProfilePanel"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="GopherName" type="Label" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.96, 0.92, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="Summary" type="Label" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.89, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Traits" type="Label" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.86, 0.89, 1)
+theme_override_font_sizes/font_size = 14
+
+[node name="Departure" type="Label" parent="ProfilePanel/Content"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.44, 0.4, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="TopSeparator" type="HSeparator" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="SatietyLabel" type="Label" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.76, 1)
+theme_override_font_sizes/font_size = 12
+text = "Saciedade"
+
+[node name="Satiety" type="ProgressBar" parent="ProfilePanel/Content"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.98, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+max_value = 10.0
+step = 0.01
+
+[node name="BottomSeparator" type="HSeparator" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="TimelineLabel" type="Label" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.76, 1)
+theme_override_font_sizes/font_size = 12
+text = "Linha do tempo"
+
+[node name="TimelineLines" type="RichTextLabel" parent="ProfilePanel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+autowrap_mode = 3

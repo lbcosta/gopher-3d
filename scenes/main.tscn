@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/view/camera_rig.gd" id="3_camera"]
 [ext_resource type="Script" path="res://src/view/selection_ring.gd" id="4_selection_ring"]
 [ext_resource type="Script" path="res://src/view/name_tag.gd" id="5_name_tag"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="6_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.55, 0.72, 0.88, 1)
@@ -54,3 +55,5 @@ script = ExtResource("4_selection_ring")
 
 [node name="NameTag" type="Node3D" parent="."]
 script = ExtResource("5_name_tag")
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]

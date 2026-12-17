@@ -28,12 +28,14 @@ var _mouse_inside: bool = true
 @onready var _diorama: Diorama = $Diorama
 @onready var _selection_ring: SelectionRing = $SelectionRing
 @onready var _name_tag: NameTag = $NameTag
+@onready var _hud: Hud = $Hud
 
 
 func _ready() -> void:
 	var actual_seed := rng_seed if rng_seed != 0 else _draw_seed()
 	simulation = Simulation.new(actual_seed, initial_gophers)
 	selection.changed.connect(_on_selection_changed)
+	_hud.name_clicked.connect(_on_hud_name_clicked)
 
 
 func _notification(what: int) -> void:
@@ -66,6 +68,7 @@ func _process(_delta: float) -> void:
 	_update_hover()
 	_name_tag.show_for(selection.hovered)
 	_selection_ring.show_for(selection.selected)
+	_hud.sync(self)
 
 
 # UI-01, UI-06, UI-12: clique esquerdo seleciona; teclas mudam Velocidade de jogo e tela cheia.
@@ -131,6 +134,17 @@ func set_speed(multiplier: int) -> void:
 
 
 func _on_selection_changed(gopher: Gopher) -> void:
+	_camera.following = gopher
+
+
+# UI-04, UI-08, UI-10: clicar num nome seleciona quem ainda está na Colônia e retoma o seguir.
+func _on_hud_name_clicked(gopher_id: int) -> void:
+	if simulation == null:
+		return
+	var gopher := simulation.colony.by_id(gopher_id)
+	if gopher == null:
+		return
+	selection.select(gopher)
 	_camera.following = gopher
 
 
