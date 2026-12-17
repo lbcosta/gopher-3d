@@ -129,6 +129,12 @@ layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
 
+[node name="Mood" type="Label" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+autowrap_mode = 3
+
 [node name="SatietyLabel" type="Label" parent="ProfilePanel/Content"]
 layout_mode = 2
 focus_mode = 0
@@ -143,6 +149,12 @@ focus_mode = 0
 mouse_filter = 2
 max_value = 10.0
 step = 0.01
+
+[node name="Intent" type="Label" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+autowrap_mode = 3
 
 [node name="BottomSeparator" type="HSeparator" parent="ProfilePanel/Content"]
 layout_mode = 2

@@ -1,8 +1,9 @@
 class_name Mind
 extends RefCounted
-# CMP-01..CMP-06, GOP-16: percepção, escolha de Intenção com histerese e orientação ao alvo.
+# CMP-01..CMP-06, CMP-09, GOP-16: percepção, Intenção com histerese, orientação ao alvo e Humor.
 
 enum Intent { EAT, WANDER }
+enum Mood { EXILED, ANGRY, HUNGRY, LONELY, IN_LOVE, HAPPY, SLEEPY, NEUTRAL }
 
 const SIGHT_RADIUS := 15.0
 const THINK_EVERY_TICKS := 30
@@ -34,6 +35,18 @@ static func need_to_eat(gopher: Gopher) -> float:
 	if gopher.is_hungry():
 		need *= HUNGER_URGENCY
 	return minf(1.0, need)
+
+
+func mood_of(gopher: Gopher) -> int:
+	# CMP-09: Humor calculado do estado do Gopher pela primeira linha verdadeira da tabela.
+	# Exilado, bravo, solitário e apaixonado entram na E4/E5; aqui valem as linhas da E3.
+	if gopher.is_hungry():
+		return Mood.HUNGRY
+	if gopher.age - gopher.last_joy_age < HAPPY_TICKS:
+		return Mood.HAPPY
+	if gopher.stage == Gopher.Stage.ELDER:
+		return Mood.SLEEPY
+	return Mood.NEUTRAL
 
 
 func update(gopher: Gopher) -> void:

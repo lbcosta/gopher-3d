@@ -28,6 +28,7 @@ var _nodes_ready: bool = false
 
 var _current_stage: int = -1
 var _current_coat: int = -1
+var _current_mood: int = Mind.Mood.NEUTRAL
 var _facing_deg: float = 0.0
 
 var _has_anim_pos: bool = false
@@ -64,6 +65,17 @@ func show_gopher(gopher: Gopher, snap: bool = false) -> void:
 		_has_anim_pos = true
 		_walk_blend = 0.0
 		_phase_offset = fmod(float(gopher.id) * 1.6180339887, 1.0) * TAU
+
+
+# ART-06, CMP-10: troca a malha do rosto quando o Humor muda, reaproveitando o cache.
+func show_mood(mood: int) -> void:
+	_ensure_nodes()
+	if mood == _current_mood and _face.mesh != null:
+		return
+	_current_mood = mood
+	if _current_stage >= 0:
+		_face.mesh = GopherShapes.face(_current_stage, _current_mood)
+		_apply_face_materials()
 
 
 # ART-08: atualiza a pose do Model para este Tick. Parado no mesmo Tick, nada se mexe.
@@ -143,12 +155,24 @@ func _animate_death(tick: int) -> void:
 
 
 func _apply_appearance(stage: int, coat: int) -> void:
-	if stage != _current_stage or coat != _current_coat:
+	var stage_changed := stage != _current_stage
+	var coat_changed := coat != _current_coat
+	if stage_changed or coat_changed:
 		_body.mesh = GopherShapes.body(stage, coat)
-	if stage != _current_stage:
-		_face.mesh = GopherShapes.face(stage)
+	if stage_changed:
+		_face.mesh = GopherShapes.face(stage, _current_mood)
 	_current_stage = stage
 	_current_coat = coat
+	if stage_changed or coat_changed:
+		_apply_face_materials()
+
+
+func _apply_face_materials() -> void:
+	if _face.mesh == null:
+		return
+	_face.set_surface_override_material(0, GopherShapes.material())
+	if _face.mesh.get_surface_count() > 1 and _current_coat >= 0:
+		_face.set_surface_override_material(1, GopherShapes.eyelid_material(_current_coat))
 
 
 func _update_facing(target_deg: float, snap: bool) -> void:
@@ -185,4 +209,5 @@ func _ensure_nodes() -> void:
 		_model.add_child(_face)
 	var shared_material := GopherShapes.material()
 	_body.material_override = shared_material
-	_face.material_override = shared_material
+	# O rosto usa material por superfície para colorir pálpebras na Cor do Gopher.
+	_face.material_override = null
