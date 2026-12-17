@@ -9,7 +9,11 @@ const _FAR_TRANSITION_RATIO := 0.18
 const _BLUR_AMOUNT_NEAR := 0.095
 const _BLUR_AMOUNT_FAR := 0.075
 const _SHADOW_FADE_START := 0.94
-const _SHADOW_PADDING := 4.0
+const _SHADOW_PADDING := 8.0
+const _SHADOW_BIAS_NEAR := 0.05
+const _SHADOW_BIAS_FAR := 0.14
+const _SHADOW_NORMAL_BIAS_NEAR := 1.7
+const _SHADOW_NORMAL_BIAS_FAR := 2.8
 
 var enabled: bool = true
 
@@ -54,3 +58,6 @@ static func _update_shadow_reach(camera: CameraRig, sun: DirectionalLight3D) -> 
 	var visible_far := (camera_height / sin(top_angle)) * cos(half_fov)
 	sun.directional_shadow_fade_start = _SHADOW_FADE_START
 	sun.directional_shadow_max_distance = visible_far / _SHADOW_FADE_START + _SHADOW_PADDING
+	# Escala os vieses com a distância para evitar pontilhado em peças finas de perto e acne de longe.
+	sun.shadow_bias = lerpf(_SHADOW_BIAS_NEAR, _SHADOW_BIAS_FAR, zoom_t)
+	sun.shadow_normal_bias = lerpf(_SHADOW_NORMAL_BIAS_NEAR, _SHADOW_NORMAL_BIAS_FAR, zoom_t)
