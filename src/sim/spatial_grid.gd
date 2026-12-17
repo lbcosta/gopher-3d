@@ -41,23 +41,20 @@ func query(center: Vector2, radius: float, out: Array) -> void:
 	out.clear()
 	if radius < 0.0:
 		return
-	var min_x := _cell_x(center.x - radius)
-	var max_x := _cell_x(center.x + radius)
-	var min_y := _cell_y(center.y - radius)
-	var max_y := _cell_y(center.y + radius)
+	var min_x := clampi(floori((center.x - radius) / _cell_size), 0, _cols - 1)
+	var max_x := clampi(floori((center.x + radius) / _cell_size), 0, _cols - 1)
+	var min_y := clampi(floori((center.y - radius) / _cell_size), 0, _rows - 1)
+	var max_y := clampi(floori((center.y + radius) / _cell_size), 0, _rows - 1)
+	if min_x == max_x and min_y == max_y:
+		out.append_array(_cells[min_y * _cols + min_x])
+		return
 	for y in range(min_y, max_y + 1):
 		var row_offset := y * _cols
 		for x in range(min_x, max_x + 1):
 			out.append_array(_cells[row_offset + x])
 
 
-func _cell_x(x: float) -> int:
-	return clampi(floori(x / _cell_size), 0, _cols - 1)
-
-
-func _cell_y(y: float) -> int:
-	return clampi(floori(y / _cell_size), 0, _rows - 1)
-
-
 func _cell_index(position: Vector2) -> int:
-	return _cell_y(position.y) * _cols + _cell_x(position.x)
+	var cx := clampi(floori(position.x / _cell_size), 0, _cols - 1)
+	var cy := clampi(floori(position.y / _cell_size), 0, _rows - 1)
+	return cy * _cols + cx

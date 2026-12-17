@@ -84,11 +84,12 @@ func remove_plant(plant: Plant) -> void:
 
 func plants_near(center: Vector2, radius: float, out: Array) -> void:
 	out.clear()
-	if radius < 0.0:
+	if radius < 0.0 or plants.is_empty():
 		return
+	var radius_sq := radius * radius
 	_grid.query(center, radius, _query_buffer)
 	for plant: Plant in _query_buffer:
-		if plant.position.distance_to(center) <= radius:
+		if plant.position.distance_squared_to(center) <= radius_sq:
 			out.append(plant)
 
 
@@ -98,9 +99,10 @@ func is_free_for_plant(position: Vector2) -> bool:
 		return false
 	if position.y < _MIN_POS.y or position.y > _MAX_POS.y:
 		return false
+	var spacing_sq := PLANT_SPACING * PLANT_SPACING
 	_grid.query(position, PLANT_SPACING, _query_buffer)
 	for other: Plant in _query_buffer:
-		if other.position.distance_to(position) < PLANT_SPACING:
+		if other.position.distance_squared_to(position) < spacing_sq:
 			return false
 	return true
 

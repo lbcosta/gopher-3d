@@ -1,0 +1,57 @@
+class_name Event
+extends RefCounted
+# GOP-32, GOP-33: registro de acontecimentos da Colônia para o Log e Linhas do tempo.
+# Guarda só o id e o nome do Gopher, nunca a referência, para não criar ciclos em RefCounted.
+
+enum Type { STAGE_CHANGED, HUNGRY, STARVED }
+enum Severity { INFO, WARNING, LOSS }
+
+const _SEVERITY := {
+	Type.STAGE_CHANGED: Severity.INFO,
+	Type.HUNGRY: Severity.WARNING,
+	Type.STARVED: Severity.LOSS,
+}
+const _STAGE_LABELS := {
+	Gopher.Stage.BABY: "bebê",
+	Gopher.Stage.CHILD: "criança",
+	Gopher.Stage.TEEN: "adolescente",
+	Gopher.Stage.ADULT: "adulto",
+	Gopher.Stage.ELDER: "idoso",
+}
+const _MESSAGE_TEMPLATES := {
+	Type.HUNGRY: "%s está com Fome",
+	Type.STARVED: "%s morreu de fome",
+}
+
+var type: int = Type.STAGE_CHANGED
+var tick: int = 0
+var subject_id: int = 0
+var subject_name: String = ""
+var detail: int = 0
+
+
+func _init(
+	event_type: int = Type.STAGE_CHANGED,
+	event_tick: int = 0,
+	id: int = 0,
+	gopher_name: String = "",
+	event_detail: int = 0
+) -> void:
+	type = event_type
+	tick = event_tick
+	subject_id = id
+	subject_name = gopher_name
+	detail = event_detail
+
+
+func severity() -> int:
+	return _SEVERITY.get(type, Severity.INFO)
+
+
+func message() -> String:
+	if type == Type.STAGE_CHANGED:
+		return "%s virou %s" % [subject_name, _STAGE_LABELS.get(detail, "")]
+	var template: String = _MESSAGE_TEMPLATES.get(type, "")
+	if template.is_empty():
+		return ""
+	return template % subject_name
