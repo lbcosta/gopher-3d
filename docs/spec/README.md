@@ -37,7 +37,7 @@ Os arquivos com regras terminam numa seção `## Parâmetros`. Um teste (criado 
 |---|---|---|
 | `Gopher.MAX_SATIETY` | 10 | Teto da Saciedade |
 
-- **Parâmetro:** a constante GDScript, entre crases, com a classe na frente. Elemento de tabela usa índice: `Gopher.SPEED_STEP[Speed.FAST]`.
+- **Parâmetro:** a constante GDScript, entre crases, com a classe na frente. Elemento de tabela usa índice: `Gopher.SPEED_STEP[Speed.FAST]`. Um intervalo usa também um campo: `Gopher.MATURITY[Stage.CHILD].min`.
 - **Valor:** só o número, na unidade do código (Ticks, centímetros, graus ou pontos), com ponto decimal.
 - **Significado:** texto livre, que pode trazer a conversão para segundos.
 

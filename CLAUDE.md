@@ -72,3 +72,7 @@ Versões fixadas na E0:
 - **Godot 4.8-stable**, do winget (`GodotEngine.GodotEngine`), em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe`. Confirmado em Forward+ na GTX 1650 Ti (4 GB).
 - **gdUnit4 6.2.3**, copiado em `addons/gdUnit4` sem os testes dele. Ele não lista o Godot 4.8 como suportado, mas funciona.
 - **gdtoolkit 4.8.0**, instalado pelo `uv tool`, em `%USERPROFILE%\.local\bin` (fora do `PATH`; os scripts de `tools` o acham).
+
+O AGY roda com `--model gemini-4-neon-high`. A documentação não diz qual modelo é o mais capaz; este é o primeiro da lista do `agy models`, e entregou bem na issue #5. A saída JSON chega inteira fora de um terminal, e `--mode auto` aprova sozinho as edições e os comandos dos testes, sem regra extra em `settings.json`.
+
+Nos testes parametrizados do gdUnit4, o argumento se chama `_test_parameters`, com sublinhado, senão o gdlint reprova.
