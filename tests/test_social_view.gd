@@ -89,6 +89,40 @@ func test_the_exiled_goes_over_the_edge_and_down() -> void:
 	assert_int(_diorama.dying_count()).is_equal(0)
 
 
+# ART-11: se a Conversa nova é interrompida, o resultado da anterior não reaparece.
+func test_an_interrupted_talk_does_not_show_the_old_result_again() -> void:
+	var simulation := _game.simulation
+	simulation.colony.social.start_conversation(_a, _b)
+	simulation.advance(Social.CONVERSATION_TICKS + 1)
+	_diorama.sync(simulation)
+	assert_int(_icon_of(_a)).is_not_equal(SpeechBalloon.Icon.NONE)
+	var other := _add(_a.position + Vector2(0, 5))
+	simulation.colony.social.start_conversation(_a, other)
+	_diorama.sync(simulation)
+	assert_int(_icon_of(_a)).is_equal(SpeechBalloon.Icon.TALKING)
+	simulation.colony.social.cancel_conversation(other)
+	_diorama.sync(simulation)
+	assert_int(_icon_of(_a)).is_equal(SpeechBalloon.Icon.NONE)
+
+
+# ART-08: quem chega à borda de lado também passa da margem de 7 cm antes de descer.
+func test_the_exiled_clears_the_base_even_at_an_angle() -> void:
+	_game.simulation.colony.put(_a, Vector2(50, 58))
+	_a.direction = 26.0
+	_diorama.sync(_game.simulation)
+	var figurine := _diorama.figurine_of(_a.id)
+	_a.left = true
+	_diorama.sync(_game.simulation)
+	var body: Node3D = figurine.get_node("Model")
+	for i in GopherFigurine.LEAVE_TICKS - 1:
+		_game.simulation.advance()
+		_diorama.sync(_game.simulation)
+		if body.global_position.y < -0.5:
+			break
+	assert_float(body.global_position.y).is_less(-0.5)
+	assert_float(body.global_position.z).is_greater(World.DEPTH + 7.0)
+
+
 # UI-08
 func test_panel_shows_loneliness_and_bonds() -> void:
 	_a.loneliness = 4.0
