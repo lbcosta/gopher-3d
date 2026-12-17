@@ -1,7 +1,7 @@
 class_name Colony
 extends RefCounted
-# SIM-07..SIM-10, GOP-01, GOP-02, GOP-04, GOP-10..GOP-15, GOP-17, GOP-19..GOP-21,
-# GOP-25, GOP-29, GOP-31, GOP-32, PLA-07, PLA-08:
+# SIM-07..SIM-10, GOP-01, GOP-02, GOP-04, GOP-06..GOP-15, GOP-17..GOP-21,
+# GOP-25, GOP-29..GOP-32, PLA-07, PLA-08:
 # Colônia de Gophers vivos, geração inicial, movimento, alimentação, Eventos e consulta espacial.
 
 const MAX_GOPHERS := 200
@@ -21,7 +21,6 @@ var _next_id: int = 1
 var _by_id: Dictionary = {}
 var _event_subjects: Array[Gopher] = []
 var _max_step: float = 0.0
-var _speed_steps: PackedFloat64Array = PackedFloat64Array()
 var _kind_satiety: PackedFloat64Array = PackedFloat64Array()
 # Listas reaproveitadas para não alocar durante consultas espaciais (DES-05).
 var _query_buffer: Array = []
@@ -33,10 +32,8 @@ func _init(rng: RandomNumberGenerator, colony_world: World) -> void:
 	world = colony_world
 	_names = NameBook.new()
 	_grid = SpatialGrid.new(Vector2(World.WIDTH, World.DEPTH), World.GRID_CELL)
-	_speed_steps.resize(Gopher.Speed.size())
 	for speed_level: int in Gopher.Speed.values():
 		var step_value := float(Gopher.SPEED_STEP[speed_level])
-		_speed_steps[speed_level] = step_value
 		if step_value > _max_step:
 			_max_step = step_value
 	_kind_satiety.resize(World.Kind.size())
@@ -52,8 +49,6 @@ func populate(count: int) -> void:
 	var palette: Array[int] = []
 	for coat: int in Gopher.Coat.values():
 		palette.append(coat)
-	# Longevidade individual só entra na E3; até lá usa metade da média para todos (SIM-07).
-	var max_initial_age := int(Gopher.LIFESPAN[Gopher.Lifespan.MEDIUM] / 2)
 	for i in target:
 		var palette_index := i % palette.size()
 		if palette_index == 0:
@@ -61,7 +56,7 @@ func populate(count: int) -> void:
 		var gopher := new_gopher()
 		gopher.coat = palette[palette_index]
 		gopher.generation = 0
-		gopher.set_age(_rng.randi_range(0, max_initial_age))
+		gopher.set_age(_rng.randi_range(0, floori(gopher.lifespan * 0.5)))
 		gopher.satiety = _rng.randf_range(float(Simulation.INITIAL_SATIETY_MIN), Gopher.MAX_SATIETY)
 		gopher.position = _find_spawn_position(gopher.hit_radius)
 		add(gopher)
@@ -82,10 +77,16 @@ func add(gopher: Gopher) -> void:
 
 
 func new_gopher() -> Gopher:
-	# GOP-01, GOP-02, GOP-10, GOP-11: nasce bebê, satisfeito, com Traços e direção sorteados.
+	# GOP-01, GOP-02, GOP-06..GOP-11: nasce bebê, satisfeito, com Traços e direção sorteados.
 	var gopher := Gopher.new()
 	gopher.coat = _rng.randi_range(0, Gopher.Coat.size() - 1)
 	gopher.speed = _rng.randi_range(0, Gopher.Speed.size() - 1)
+	gopher.metabolism = _rng.randi_range(0, Gopher.Metabolism.size() - 1)
+	gopher.lifespan_level = _rng.randi_range(0, Gopher.Lifespan.size() - 1)
+	var lifespan_factor := _rng.randf_range(Gopher.LIFESPAN_JITTER_MIN, Gopher.LIFESPAN_JITTER_MAX)
+	gopher.lifespan = roundi(float(Gopher.LIFESPAN[gopher.lifespan_level]) * lifespan_factor)
+	gopher.generosity = _rng.randi_range(0, Gopher.Generosity.size() - 1)
+	gopher.neediness = _rng.randi_range(0, Gopher.Neediness.size() - 1)
 	gopher.maturity = PackedInt32Array(
 		[
 			_draw_maturity(Gopher.Stage.CHILD),
@@ -137,6 +138,11 @@ func act(gopher: Gopher) -> void:
 		gopher.alive = false
 		_record_event(Event.Type.STARVED, gopher)
 		return
+	if gopher.lifespan > 0 and gopher.age >= gopher.lifespan:
+		# GOP-30, GOP-31, SIM-10: morre de velhice, para na hora e gera só OLD_AGE no Tick.
+		gopher.alive = false
+		_record_event(Event.Type.OLD_AGE, gopher)
+		return
 	if stage_changed:
 		_record_event(Event.Type.STAGE_CHANGED, gopher, gopher.stage)
 	if gopher.is_hungry():
@@ -176,7 +182,7 @@ func act(gopher: Gopher) -> void:
 func try_step(gopher: Gopher) -> void:
 	# GOP-13, GOP-14, GOP-17, GOP-19..GOP-21:
 	# calcula o Passo, resolve Colisões na ordem da grade, depois borda, depois anda.
-	var step := Vector2.from_angle(deg_to_rad(gopher.direction)) * _speed_steps[gopher.speed]
+	var step := Vector2.from_angle(deg_to_rad(gopher.direction)) * gopher.step_length()
 	var original := step
 	if gopher.clear_steps > 0:
 		gopher.clear_steps -= 1

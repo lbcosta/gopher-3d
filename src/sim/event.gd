@@ -3,13 +3,14 @@ extends RefCounted
 # GOP-32, GOP-33: registro de acontecimentos da Colônia para o Log e Linhas do tempo.
 # Guarda só o id e o nome do Gopher, nunca a referência, para não criar ciclos em RefCounted.
 
-enum Type { STAGE_CHANGED, HUNGRY, STARVED }
+enum Type { STAGE_CHANGED, HUNGRY, STARVED, OLD_AGE }
 enum Severity { INFO, WARNING, LOSS }
 
 const _SEVERITY := {
 	Type.STAGE_CHANGED: Severity.INFO,
 	Type.HUNGRY: Severity.WARNING,
 	Type.STARVED: Severity.LOSS,
+	Type.OLD_AGE: Severity.LOSS,
 }
 const _STAGE_LABELS := {
 	Gopher.Stage.BABY: "bebê",
@@ -21,6 +22,7 @@ const _STAGE_LABELS := {
 const _MESSAGE_TEMPLATES := {
 	Type.HUNGRY: "%s está com Fome",
 	Type.STARVED: "%s morreu de fome",
+	Type.OLD_AGE: "%s morreu de velhice",
 }
 
 var type: int = Type.STAGE_CHANGED
