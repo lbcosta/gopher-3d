@@ -138,3 +138,32 @@ func test_social_moods_follow_the_table() -> void:
 	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.HUNGRY)
 	gopher.exiled = true
 	assert_int(mind.mood_of(gopher)).is_equal(Mind.Mood.EXILED)
+
+
+# SOC-14, PLA-07: sem comer, mas pisoteando o que cresce no caminho, como todos.
+func test_the_exiled_still_tramples_growing_plants() -> void:
+	_hated.exiled = true
+	_hated.satiety = 5.0
+	var plant := _simulation.world.add_plant(World.Kind.GRASS, Vector2(50, 54))
+	plant.age = plant.growing_at
+	_simulation.advance(80)
+	assert_bool(plant.gone).is_true()
+	assert_float(_hated.satiety).is_less(5.0)
+
+
+# SOC-12: a Expulsão não apaga um rancor do mesmo Tick.
+func test_exile_does_not_erase_the_rivalry_of_the_same_tick() -> void:
+	_judges([-90, -90, -90, -90])
+	_simulation.advance(Social.EXILE_CHECK_TICKS - 1)
+	var rival := _add(_hated.position + Vector2(6, 0))
+	var plant := _simulation.world.add_plant(World.Kind.GRASS, rival.position, 9999)
+	_hated.satiety = 5.0
+	_hated.intent = Mind.Intent.EAT
+	_hated.target_plant = plant
+	_hated.think_in = 20
+	rival.satiety = 5.0
+	rival.plant_clear_steps = 0
+	_simulation.advance()
+	assert_bool(_hated.exiled).is_true()
+	assert_bool(plant.gone).is_true()
+	assert_float(_hated.affinity_for(rival.id)).is_equal(-float(Social.RIVAL_DELTA))
