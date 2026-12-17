@@ -6,12 +6,16 @@
 [ext_resource type="Script" path="res://src/view/selection_ring.gd" id="4_selection_ring"]
 [ext_resource type="Script" path="res://src/view/name_tag.gd" id="5_name_tag"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://src/view/stage_set.gd" id="7_stage_set"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
-sky_top_color = Color(0.55, 0.72, 0.88, 1)
-sky_horizon_color = Color(0.78, 0.83, 0.86, 1)
-ground_bottom_color = Color(0.28, 0.26, 0.24, 1)
-ground_horizon_color = Color(0.55, 0.53, 0.5, 1)
+sky_top_color = Color(0.56, 0.66, 0.86, 1)
+sky_horizon_color = Color(1, 0.85, 0.63, 1)
+sky_curve = 0.24
+ground_bottom_color = Color(0.5, 0.39, 0.28, 1)
+ground_horizon_color = Color(0.88, 0.74, 0.55, 1)
+ground_curve = 0.16
+sun_angle_max = 35.0
 
 [sub_resource type="Sky" id="Sky_env"]
 sky_material = SubResource("ProceduralSkyMaterial_sky")
@@ -19,15 +23,32 @@ sky_material = SubResource("ProceduralSkyMaterial_sky")
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 2
 sky = SubResource("Sky_env")
-tonemap_mode = 2
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.32, 0.56, 0.28, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_ground"]
-material = SubResource("StandardMaterial3D_ground")
-size = Vector3(100, 2, 60)
+ambient_light_source = 3
+ambient_light_sky_contribution = 1.0
+ambient_light_energy = 1.15
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.16
+ssao_enabled = true
+ssao_radius = 1.15
+ssao_intensity = 2.4
+ssao_power = 1.8
+ssao_detail = 0.85
+ssao_horizon = 0.06
+ssao_sharpness = 0.98
+ssao_light_affect = 0.45
+ssil_enabled = true
+ssil_radius = 6.0
+ssil_intensity = 0.35
+ssil_sharpness = 0.98
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.35
+glow_strength = 0.75
+glow_bloom = 0.0
+glow_blend_mode = 1
+glow_hdr_threshold = 1.25
+glow_hdr_scale = 2.0
 
 [node name="Game" type="Node3D"]
 script = ExtResource("1_game")
@@ -36,12 +57,20 @@ script = ExtResource("1_game")
 environment = SubResource("Environment_main")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.8660254, -0.3830222, 0.3213938, 0, 0.6427876, 0.7660444, -0.5, -0.6634139, 0.5566704, 0, 0, 0)
+transform = Transform3D(-0.4907, 0.4362, -0.7543, 0, 0.8656, 0.5006, 0.8713, 0.2456, -0.4248, 0, 0, 0)
+light_color = Color(1, 0.82, 0.54, 1)
+light_energy = 2.4
+light_angular_distance = 1.2
 shadow_enabled = true
+shadow_bias = 0.14
+shadow_normal_bias = 2.4
+shadow_blur = 1.5
+directional_shadow_mode = 0
+directional_shadow_fade_start = 0.9
+directional_shadow_max_distance = 240.0
 
-[node name="Ground" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -1, 30)
-mesh = SubResource("BoxMesh_ground")
+[node name="StageSet" type="Node3D" parent="."]
+script = ExtResource("7_stage_set")
 
 [node name="Diorama" type="Node3D" parent="."]
 script = ExtResource("2_diorama")

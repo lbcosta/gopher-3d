@@ -2,7 +2,7 @@ class_name CameraRig
 extends Camera3D
 # UI-02, UI-03, UI-04: câmera de perspectiva com ângulo fixo, zoom limitado, arrasto e seguir.
 
-const FRAME_MARGIN := 0.05
+const FRAME_MARGIN := 0.04
 const ZOOM_STEP_FACTOR := 0.9
 const FOLLOW_RATE := 8.0
 const _DRAG_BUTTON_MASK := MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE
@@ -54,22 +54,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			_mark_input_handled()
 
 
-# UI-02: enquadra o Chão inteiro com 5% de folga na proporção atual da janela.
+# UI-02, ART-05: enquadra a base inteira da Maquete com folga e centralização em perspectiva.
 func frame_diorama() -> void:
-	var center := Vector2(World.WIDTH * 0.5, World.DEPTH * 0.5)
 	var view_size := _viewport_size()
 	var aspect := view_size.x / view_size.y
 	var pitch := deg_to_rad(View.PITCH)
+	var sin_pitch := sin(pitch)
+	var cos_pitch := cos(pitch)
 	var tan_half_y := tan(deg_to_rad(View.FOV) * 0.5)
 	var tan_half_x := tan_half_y * aspect
 	var usable_fraction := 1.0 - 2.0 * FRAME_MARGIN
-	var half_width := World.WIDTH * 0.5
-	var half_depth := World.DEPTH * 0.5
-	# Os cantos mais próximos da câmera (+half_depth em z) definem o limite mais apertado.
-	var near_offset := half_depth * cos(pitch)
-	var needed_x := near_offset + half_width / (usable_fraction * tan_half_x)
-	var needed_y := near_offset + (half_depth * sin(pitch)) / (usable_fraction * tan_half_y)
-	focus = center
+	var half_width := World.WIDTH * 0.5 + StageSet.MARGIN
+	var half_depth := World.DEPTH * 0.5 + StageSet.MARGIN
+	var vertical_slope := usable_fraction * tan_half_y
+	var needed_y := (
+		half_depth
+		* (sin_pitch * sin_pitch - vertical_slope * vertical_slope * cos_pitch * cos_pitch)
+		/ (vertical_slope * sin_pitch)
+	)
+	var needed_x := half_depth * cos_pitch + half_width / (usable_fraction * tan_half_x)
+	var target_distance := clampf(maxf(needed_x, needed_y), View.ZOOM_MIN, View.ZOOM_MAX)
+	# Deslocamento em Z que iguala as margens projetadas superior e inferior da base.
+	var depth_shift := (
+		(
+			-target_distance
+			+ sqrt(
+				(
+					target_distance * target_distance
+					+ 4.0 * half_depth * half_depth * cos_pitch * cos_pitch
+				)
+			)
+		)
+		/ (2.0 * cos_pitch)
+	)
+	# Recalcula a distância horizontal considerando a borda frontal mais próxima do foco deslocado.
+	var front_depth := half_depth - depth_shift
+	needed_x = front_depth * cos_pitch + half_width / (usable_fraction * tan_half_x)
+	focus = Vector2(World.WIDTH * 0.5, World.DEPTH * 0.5 + depth_shift)
 	distance = maxf(needed_x, needed_y)
 
 
