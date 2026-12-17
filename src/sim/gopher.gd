@@ -54,6 +54,7 @@ const HIT_RADIUS := 1.6
 const SCALE_BABY := 0.35
 const SCALE_CHILD := 0.55
 const SCALE_TEEN := 0.8
+const _NO_JOY_AGE := -1000000
 
 # Tabelas densas derivadas das constantes para evitar busca em dicionário no Tick.
 static var _metabolism_count: int = 0
@@ -85,6 +86,8 @@ var target_plant: Plant = null
 var think_in: int = 0
 var timeline: Array[Event] = []
 var hunger_reported: bool = false
+# Idade em que comeu (ou gostou de uma Conversa na E4) pela última vez (CMP-09).
+var last_joy_age: int = _NO_JOY_AGE
 # Contadores mínimos de Passos livres até outro Gopher ou uma Planta poder encostar (DES-02).
 var clear_steps: int = 0
 var plant_clear_steps: int = 0
@@ -168,6 +171,7 @@ func grow() -> bool:
 
 func eat(value: float) -> void:
 	satiety = minf(MAX_SATIETY, satiety + value)
+	last_joy_age = age
 	if not is_hungry():
 		hunger_reported = false
 

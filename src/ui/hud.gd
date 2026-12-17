@@ -19,7 +19,11 @@ func sync(game: Game) -> void:
 		return
 	_status_bar.sync(game.simulation.tick, game.time_scale, game.simulation.population())
 	_event_log.sync(game.simulation.log_events)
-	_profile_panel.sync(game.selection.selected)
+	var selected := game.selection.selected
+	var mood := (
+		game.simulation.colony.mind.mood_of(selected) if selected != null else Mind.Mood.NEUTRAL
+	)
+	_profile_panel.sync(selected, mood)
 
 
 func _on_name_clicked(gopher_id: int) -> void:

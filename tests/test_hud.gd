@@ -39,6 +39,11 @@ func test_panel_appears_only_with_a_selection() -> void:
 	var gopher := _game.simulation.colony.members[0]
 	gopher.coat = Gopher.Coat.CHERRY
 	gopher.speed = Gopher.Speed.FAST
+	gopher.metabolism = Gopher.Metabolism.SLOW
+	gopher.lifespan_level = Gopher.Lifespan.LONG
+	gopher.generosity = Gopher.Generosity.HIGH
+	gopher.neediness = Gopher.Neediness.LOW
+	gopher.lifespan = 0
 	gopher.maturity = PackedInt32Array([600, 1500, 2700])
 	gopher.set_age(12000)
 	gopher.satiety = 4.5
@@ -47,7 +52,24 @@ func test_panel_appears_only_with_a_selection() -> void:
 	assert_bool(panel.visible).is_true()
 	assert_str(_find("GopherName").text).is_equal(gopher.gopher_name)
 	assert_str(_find("Summary").text).is_equal("Geração 0 · adulto · 3:20")
-	assert_str(_find("Traits").text).is_equal("Cereja · rápido")
+	(
+		assert_str(_find("Traits").text)
+		. is_equal(
+			(
+				"\n"
+				. join(
+					[
+						"Cor: Cereja",
+						"Velocidade: rápido",
+						"Metabolismo: lento",
+						"Longevidade: longa",
+						"Generosidade: alta",
+						"Carência: baixa",
+					]
+				)
+			)
+		)
+	)
 	assert_float((_find("Satiety") as ProgressBar).value).is_equal_approx(4.5, 0.05)
 	assert_float((_find("Satiety") as ProgressBar).max_value).is_equal(10.0)
 	assert_bool(_find("Departure").visible).is_false()
@@ -102,4 +124,50 @@ func test_no_control_takes_the_keyboard() -> void:
 			assert_int(control.focus_mode)
 			. override_failure_message("%s pega o foco do teclado" % control.name)
 			. is_equal(Control.FOCUS_NONE)
+		)
+
+
+# UI-07, GOP-30
+func test_panel_says_when_the_cause_was_old_age() -> void:
+	var gopher := _game.simulation.colony.members[0]
+	gopher.maturity = PackedInt32Array([600, 1500, 2700])
+	gopher.lifespan = 15000
+	gopher.set_age(14999)
+	_game.select_by_index(0)
+	_game.simulation.advance()
+	_hud.sync(_game)
+	assert_str(_find("Departure").text).is_equal("Morreu de velhice aos 4:10")
+
+
+# UI-08, CMP-09, CMP-10
+func test_panel_shows_the_mood_and_the_intent() -> void:
+	var gopher := _game.simulation.colony.members[0]
+	gopher.satiety = 1.0
+	_game.select_by_index(0)
+	_hud.sync(_game)
+	assert_str(_find("Mood").text).is_equal("Humor: faminto")
+	assert_str(_find("Intent").text).is_equal("Quer: vagar")
+	gopher.alive = false
+	_hud.sync(_game)
+	assert_bool(_find("Mood").visible).is_false()
+	assert_bool(_find("Intent").visible).is_false()
+
+
+# UI-08: uma Linha do tempo maior que o Painel rola, e mostra a barra.
+func test_a_long_timeline_scrolls() -> void:
+	var gopher := _game.simulation.colony.members[0]
+	for i in 60:
+		gopher.timeline.append(
+			Event.new(Event.Type.HUNGRY, i * 60, gopher.id, gopher.gopher_name, 0)
+		)
+	_game.select_by_index(0)
+	var lines: RichTextLabel = _find("TimelineLines")
+	for round in 3:
+		_hud.sync(_game)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_bool(lines.get_v_scroll_bar().visible).is_true()
+		assert_float(float(lines.get_content_height())).is_greater(lines.size.y)
+		gopher.timeline.append(
+			Event.new(Event.Type.HUNGRY, 4000 + round, gopher.id, gopher.gopher_name, 0)
 		)

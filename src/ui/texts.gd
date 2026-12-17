@@ -1,6 +1,6 @@
 class_name Texts
 extends RefCounted
-# UI-07..UI-12: formatação de textos da interface e tabelas indexadas pelos enums da Simulação.
+# UI-07..UI-12, CMP-09, CMP-10: formatação de textos da interface e tabelas indexadas por enum.
 
 const STAGE_NAMES: Array[String] = [
 	"bebê",
@@ -16,8 +16,43 @@ const SPEED_NAMES: Array[String] = [
 	"rápido",
 ]
 
+const METABOLISM_NAMES: Array[String] = [
+	"lento",
+	"normal",
+	"acelerado",
+]
+
+const LIFESPAN_NAMES: Array[String] = [
+	"curta",
+	"média",
+	"longa",
+]
+
+const LEVEL_NAMES: Array[String] = [
+	"baixa",
+	"média",
+	"alta",
+]
+
+const MOOD_NAMES: Array[String] = [
+	"exilado",
+	"bravo",
+	"faminto",
+	"solitário",
+	"apaixonado",
+	"feliz",
+	"sonolento",
+	"neutro",
+]
+
+const INTENT_NAMES: Array[String] = [
+	"comer",
+	"vagar",
+]
+
 const DEPARTURE_CAUSES := {
 	Event.Type.STARVED: "Morreu de fome",
+	Event.Type.OLD_AGE: "Morreu de velhice",
 }
 
 
@@ -52,9 +87,31 @@ static func summary_text(gopher: Gopher) -> String:
 	)
 
 
-# UI-08: linha de cor e Traços do Gopher (na E1, apenas Velocidade).
+# UI-08: lista de Cor e todos os Traços do Gopher, um por linha.
 static func traits_text(gopher: Gopher) -> String:
-	return "%s · %s" % [Palette.COAT_NAMES[gopher.coat], SPEED_NAMES[gopher.speed]]
+	return (
+		"\n"
+		. join(
+			[
+				"Cor: %s" % Palette.COAT_NAMES[gopher.coat],
+				"Velocidade: %s" % SPEED_NAMES[gopher.speed],
+				"Metabolismo: %s" % METABOLISM_NAMES[gopher.metabolism],
+				"Longevidade: %s" % LIFESPAN_NAMES[gopher.lifespan_level],
+				"Generosidade: %s" % LEVEL_NAMES[gopher.generosity],
+				"Carência: %s" % LEVEL_NAMES[gopher.neediness],
+			]
+		)
+	)
+
+
+# UI-08, CMP-10: rótulo do Humor atual do Gopher.
+static func mood_text(mood: int) -> String:
+	return "Humor: %s" % MOOD_NAMES[mood]
+
+
+# UI-08: rótulo da Intenção atual do Gopher.
+static func intent_text(intent: int) -> String:
+	return "Quer: %s" % INTENT_NAMES[intent]
 
 
 # UI-07: causa e Idade da saída de um Gopher que deixou a Colônia.

@@ -24,7 +24,7 @@ func sync(simulation: Simulation) -> void:
 	if simulation != _simulation:
 		_clear()
 		_simulation = simulation
-	_sync_gophers(simulation.colony.members, simulation.tick)
+	_sync_gophers(simulation.colony.members, simulation.colony.mind, simulation.tick)
 	_sync_plants(simulation.world.plants)
 
 
@@ -59,7 +59,7 @@ func _clear() -> void:
 	_plants.clear()
 
 
-func _sync_gophers(members: Array[Gopher], tick: int) -> void:
+func _sync_gophers(members: Array[Gopher], mind: Mind, tick: int) -> void:
 	_seen_gophers.clear()
 	for gopher in members:
 		if not gopher.alive:
@@ -73,6 +73,7 @@ func _sync_gophers(members: Array[Gopher], tick: int) -> void:
 			figurine.show_gopher(gopher, true)
 		else:
 			figurine.show_gopher(gopher, false)
+		figurine.show_mood(mind.mood_of(gopher))
 		figurine.animate(tick)
 
 	_stale_gophers.clear()
