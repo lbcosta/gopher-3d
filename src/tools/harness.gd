@@ -53,6 +53,8 @@ func _run() -> void:
 		game.select_by_index(options["select"])
 		if game.selection.selected != null:
 			camera.focus = game.selection.selected.position
+	game.lens.enabled = options["dof"]
+	game.lens.update(camera, game.get_node("Sun"))
 
 	var shot_path: String = options["shot"]
 	if not shot_path.is_empty():

@@ -17,6 +17,7 @@ var initial_gophers: int = Simulation.INITIAL_GOPHERS
 var time_scale: int = 1
 var simulation: Simulation
 var selection: Selection = Selection.new()
+var lens: Lens = Lens.new()
 var tick_samples: PackedFloat64Array = PackedFloat64Array()
 var measuring: bool = false
 
@@ -25,6 +26,7 @@ var _window_mode_before_fullscreen: DisplayServer.WindowMode = DisplayServer.WIN
 var _mouse_inside: bool = true
 
 @onready var _camera: CameraRig = $Camera
+@onready var _sun: DirectionalLight3D = $Sun
 @onready var _diorama: Diorama = $Diorama
 @onready var _selection_ring: SelectionRing = $SelectionRing
 @onready var _name_tag: NameTag = $NameTag
@@ -36,6 +38,7 @@ func _ready() -> void:
 	simulation = Simulation.new(actual_seed, initial_gophers)
 	selection.changed.connect(_on_selection_changed)
 	_hud.name_clicked.connect(_on_hud_name_clicked)
+	lens.update(_camera, _sun)
 
 
 func _notification(what: int) -> void:
@@ -65,6 +68,7 @@ func _process(_delta: float) -> void:
 	if simulation == null:
 		return
 	_diorama.sync(simulation)
+	lens.update(_camera, _sun)
 	_update_hover()
 	_name_tag.show_for(selection.hovered)
 	_selection_ring.show_for(selection.selected)
