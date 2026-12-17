@@ -29,16 +29,16 @@ Etapa: E1.
 | `World.KIND_SATIETY[Kind.GRASS]` | 1 | Saciedade do capim |
 | `World.KIND_SATIETY[Kind.CLOVER]` | 1 | Saciedade do trevo |
 | `World.KIND_SATIETY[Kind.ALFALFA]` | 1 | Saciedade da alfafa |
-| `World.PLANT_MATURITY[PlantStage.GROWING].min` | 960 | Idade mínima para começar a crescer, em Ticks (16 s) |
-| `World.PLANT_MATURITY[PlantStage.GROWING].max` | 1800 | Idade máxima para começar a crescer, em Ticks (30 s) |
-| `World.PLANT_MATURITY[PlantStage.READY].min` | 2400 | Idade mínima para ficar pronta, em Ticks (40 s) |
-| `World.PLANT_MATURITY[PlantStage.READY].max` | 4200 | Idade máxima para ficar pronta, em Ticks (70 s) |
+| `World.PLANT_MATURITY[PlantStage.GROWING].min` | 1800 | Idade mínima para começar a crescer, em Ticks (30 s) (*a calibrar*) |
+| `World.PLANT_MATURITY[PlantStage.GROWING].max` | 2280 | Idade máxima para começar a crescer, em Ticks (38 s) (*a calibrar*) |
+| `World.PLANT_MATURITY[PlantStage.READY].min` | 2400 | Idade mínima para ficar pronta, em Ticks (40 s) (*a calibrar*) |
+| `World.PLANT_MATURITY[PlantStage.READY].max` | 3000 | Idade máxima para ficar pronta, em Ticks (50 s) (*a calibrar*) |
 | `World.PLANT_RADIUS` | 0.9 | Raio de uma Planta, em cm |
 | `World.PLANT_SPACING` | 1.8 | Distância mínima entre os centros de duas Plantas, em cm |
 | `World.INITIAL_PLANTS` | 100 | Plantas no início (*a calibrar*) |
 | `World.INITIAL_AGE_FACTOR` | 1.5 | Limite da Idade inicial, em múltiplos da Idade em que a Planta fica pronta |
 | `World.PLANT_CAPACITY` | 150 | Capacidade da Maquete (*a calibrar*; ~150 Plantas sustentam cerca de 60 Gophers) |
-| `World.SPREAD_EVERY_TICKS` | 30 | Ticks entre duas sementes (0,5 s) |
-| `World.SPREAD_RADIUS` | 8 | Distância máxima da semente até a Planta de origem, em cm |
+| `World.SPREAD_EVERY_TICKS` | 15 | Ticks entre duas sementes (0,25 s) (*a calibrar*) |
+| `World.SPREAD_RADIUS` | 25 | Distância máxima da semente até a Planta de origem, em cm (*a calibrar*) |
 | `World.SAME_KIND_CHANCE` | 0.8 | Chance de a semente ser do tipo da Planta de origem |
 | `World.SPAWN_ATTEMPTS` | 20 | Lugares tentados para cada semente |

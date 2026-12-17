@@ -36,17 +36,17 @@ Etapa: E4.
 
 | Parâmetro | Valor | Significado |
 |---|---|---|
-| `Social.LOVE_AT` | 60 | Afinidade a partir da qual o Gopher ama |
-| `Social.HATE_AT` | -60 | Afinidade até a qual o Gopher odeia |
-| `Social.DRIFT_EVERY_TICKS` | 600 | Ticks entre dois passos de esquecimento (10 s) |
-| `Social.CASUAL_CHAT_CHANCE` | 0.5 | Chance de uma Colisão entre dois que Vagam virar Conversa |
+| `Social.LOVE_AT` | 50 | Afinidade a partir da qual o Gopher ama (*a calibrar*) |
+| `Social.HATE_AT` | -30 | Afinidade até a qual o Gopher odeia (*a calibrar*) |
+| `Social.DRIFT_EVERY_TICKS` | 3600 | Ticks entre dois passos de esquecimento (60 s) (*a calibrar*) |
+| `Social.CASUAL_CHAT_CHANCE` | 0.15 | Chance de uma Colisão entre dois que Vagam virar Conversa (*a calibrar*) |
 | `Social.CONVERSATION_TICKS` | 180 | Duração de uma Conversa (3 s) |
 | `Social.LIKE_BASE` | 0.6 | Chance base de gostar de uma Conversa (*a calibrar*) |
 | `Social.LIKE_DIVISOR` | 500 | Quanto a Afinidade atual pesa na chance de gostar |
 | `Social.LIKE_MIN` | 0.1 | Menor chance de gostar |
 | `Social.LIKE_MAX` | 0.9 | Maior chance de gostar |
-| `Social.LIKE_DELTA` | 12 | Afinidade somada por quem gostou |
-| `Social.DISLIKE_DELTA` | 10 | Afinidade subtraída por quem não gostou |
+| `Social.LIKE_DELTA` | 30 | Afinidade somada por quem gostou (*a calibrar*) |
+| `Social.DISLIKE_DELTA` | 30 | Afinidade subtraída por quem não gostou (*a calibrar*) |
 | `Social.CONVERSATION_RELIEF` | 4 | Solidão reduzida por uma Conversa |
 | `Social.PAIR_COOLDOWN_TICKS` | 1200 | Ticks até o mesmo par conversar ou doar de novo (20 s) |
 | `Social.LONELINESS_TICKS[Neediness.LOW]` | 2400 | Ticks para a Solidão subir 1 com Carência baixa (40 s) |

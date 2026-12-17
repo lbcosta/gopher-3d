@@ -34,9 +34,9 @@ const METABOLISM_FACTOR := {
 	Metabolism.FAST: 1.25,
 }
 const LIFESPAN := {
-	Lifespan.SHORT: 21600,
-	Lifespan.MEDIUM: 28800,
-	Lifespan.LONG: 36000,
+	Lifespan.SHORT: 32400,
+	Lifespan.MEDIUM: 43200,
+	Lifespan.LONG: 54000,
 }
 
 const LIFESPAN_JITTER_MIN := 0.9
@@ -50,7 +50,7 @@ const MATURITY := {
 	Stage.ADULT: {"min": 2700, "max": 3600},
 }
 
-const TURN_CHANCE := 0.15
+const TURN_CHANCE := 0.03
 const MAX_TURN := 90
 const SPAWN_ATTEMPTS := 100
 const HIT_RADIUS := 1.6
