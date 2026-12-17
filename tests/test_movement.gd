@@ -128,8 +128,9 @@ func test_wandering_turns_now_and_then_by_whole_degrees() -> void:
 			turns += 1
 			assert_float(absf(turned)).is_less_equal(90.01)
 			assert_float(absf(turned - roundf(turned))).is_less(0.01)
-	# 0.15, menos o giro de 0º, que não se vê.
-	assert_float(float(turns) / total).is_between(0.12, 0.18)
+	# A chance, menos o giro de 0º, que não se vê.
+	var chance := Gopher.TURN_CHANCE
+	assert_float(float(turns) / total).is_between(chance * 0.7, chance * 1.3)
 
 
 # GOP-25

@@ -43,7 +43,7 @@ func test_reach_is_the_sum_of_the_two_radii() -> void:
 # PLA-07
 func test_seeds_are_ignored_and_growing_plants_are_trampled() -> void:
 	var seedling := _plant(World.Kind.GRASS, 0.0, 0)
-	_plant(World.Kind.GRASS, 2.0, 2000)
+	_plant(World.Kind.GRASS, 2.0, 2300)
 	_colony.feed(_gopher)
 	assert_array(_colony.world.plants).has_size(1)
 	assert_object(_colony.world.plants[0]).is_same(seedling)
@@ -54,7 +54,7 @@ func test_seeds_are_ignored_and_growing_plants_are_trampled() -> void:
 func test_a_full_gopher_leaves_ready_plants_but_still_tramples() -> void:
 	_gopher.satiety = 10.0
 	var ready := _plant(World.Kind.POTATO, 0.0, 9999)
-	_plant(World.Kind.POTATO, 2.0, 2000)
+	_plant(World.Kind.POTATO, 2.0, 2300)
 	_colony.feed(_gopher)
 	assert_array(_colony.world.plants).has_size(1)
 	assert_object(_colony.world.plants[0]).is_same(ready)

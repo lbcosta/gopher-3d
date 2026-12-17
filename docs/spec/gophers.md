@@ -78,9 +78,9 @@
 | `Gopher.METABOLISM_FACTOR[Metabolism.SLOW]` | 0.8 | Multiplicador do Metabolismo lento |
 | `Gopher.METABOLISM_FACTOR[Metabolism.NORMAL]` | 1.0 | Multiplicador do Metabolismo normal |
 | `Gopher.METABOLISM_FACTOR[Metabolism.FAST]` | 1.25 | Multiplicador do Metabolismo acelerado |
-| `Gopher.LIFESPAN[Lifespan.SHORT]` | 21600 | Longevidade curta, em Ticks (6 min) (*a calibrar*) |
-| `Gopher.LIFESPAN[Lifespan.MEDIUM]` | 28800 | Longevidade média, em Ticks (8 min) (*a calibrar*) |
-| `Gopher.LIFESPAN[Lifespan.LONG]` | 36000 | Longevidade longa, em Ticks (10 min) (*a calibrar*) |
+| `Gopher.LIFESPAN[Lifespan.SHORT]` | 32400 | Longevidade curta, em Ticks (9 min) (*a calibrar*) |
+| `Gopher.LIFESPAN[Lifespan.MEDIUM]` | 43200 | Longevidade média, em Ticks (12 min) (*a calibrar*) |
+| `Gopher.LIFESPAN[Lifespan.LONG]` | 54000 | Longevidade longa, em Ticks (15 min) (*a calibrar*) |
 | `Gopher.LIFESPAN_JITTER_MIN` | 0.9 | Menor fator sorteado sobre a Longevidade |
 | `Gopher.LIFESPAN_JITTER_MAX` | 1.1 | Maior fator sorteado sobre a Longevidade |
 | `Gopher.ELDER_AT` | 0.8 | Fração da Longevidade em que o Gopher vira idoso |
@@ -91,7 +91,7 @@
 | `Gopher.MATURITY[Stage.TEEN].max` | 2400 | Idade máxima para virar adolescente, em Ticks (40 s) |
 | `Gopher.MATURITY[Stage.ADULT].min` | 2700 | Idade mínima para virar adulto, em Ticks (45 s) |
 | `Gopher.MATURITY[Stage.ADULT].max` | 3600 | Idade máxima para virar adulto, em Ticks (60 s) |
-| `Gopher.TURN_CHANCE` | 0.15 | Chance de girar antes de um Passo, ao Vagar |
+| `Gopher.TURN_CHANCE` | 0.03 | Chance de girar antes de um Passo, ao Vagar (*a calibrar*) |
 | `Gopher.MAX_TURN` | 90 | Maior giro para cada lado, em graus |
 | `Gopher.SPAWN_ATTEMPTS` | 100 | Posições tentadas ao espalhar um Gopher |
 | `Gopher.HIT_RADIUS` | 1.6 | Raio de colisão do adulto, em cm |

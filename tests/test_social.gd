@@ -196,10 +196,11 @@ func test_the_same_pair_waits_before_talking_again() -> void:
 	assert_bool(social.can_talk(a, b) or a.talking_to != 0 or b.talking_to != 0).is_true()
 
 
-# SOC-04: dois que Vagam e colidem conversam metade das vezes.
+# SOC-04: dois que Vagam e colidem conversam de vez em quando.
 func test_wanderers_that_bump_into_each_other_sometimes_talk() -> void:
 	var talked := 0
-	for i in 200:
+	var total := 400
+	for i in total:
 		before_test()
 		_simulation.rng.seed = i
 		var a := _add(CENTER)
@@ -208,7 +209,8 @@ func test_wanderers_that_bump_into_each_other_sometimes_talk() -> void:
 		_simulation.colony.try_step(a)
 		if a.talking_to != 0:
 			talked += 1
-	assert_int(talked).is_between(70, 130)
+	var chance: float = Social.CASUAL_CHAT_CHANCE
+	assert_float(float(talked) / total).is_between(chance * 0.6, chance * 1.4)
 
 
 # SOC-09

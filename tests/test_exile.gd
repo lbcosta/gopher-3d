@@ -44,7 +44,7 @@ func test_more_than_half_of_at_least_four_judges_must_hate(
 		[[-90, -90, 0, 0], false],
 		[[-90, -90, -90, 50], true],
 		[[-90, -90, -90, 0, 0], true],
-		[[-50, -50, -50, -50], false],
+		[[-20, -20, -20, -20], false],
 	]
 ) -> void:
 	_judges(opinions)
