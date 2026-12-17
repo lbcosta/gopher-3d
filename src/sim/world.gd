@@ -19,8 +19,8 @@ const KIND_SATIETY := {
 }
 
 const PLANT_MATURITY := {
-	PlantStage.GROWING: {"min": 960, "max": 1800},
-	PlantStage.READY: {"min": 2400, "max": 4200},
+	PlantStage.GROWING: {"min": 1800, "max": 2280},
+	PlantStage.READY: {"min": 2400, "max": 3000},
 }
 
 const PLANT_RADIUS := 0.9
@@ -28,8 +28,8 @@ const PLANT_SPACING := 1.8
 const INITIAL_PLANTS := 100
 const INITIAL_AGE_FACTOR := 1.5
 const PLANT_CAPACITY := 150
-const SPREAD_EVERY_TICKS := 30
-const SPREAD_RADIUS := 8.0
+const SPREAD_EVERY_TICKS := 15
+const SPREAD_RADIUS := 25.0
 const SAME_KIND_CHANCE := 0.8
 const SPAWN_ATTEMPTS := 20
 

@@ -41,10 +41,10 @@ func test_plant_maturity_is_drawn_inside_the_ranges() -> void:
 	var seen := {}
 	for i in 500:
 		var plant := world.add_plant(World.Kind.GRASS, Vector2(50, 30))
-		assert_int(plant.growing_at).is_between(960, 1800)
-		assert_int(plant.ready_at).is_between(2400, 4200)
+		assert_int(plant.growing_at).is_between(1800, 2280)
+		assert_int(plant.ready_at).is_between(2400, 3000)
 		seen[plant.growing_at] = true
-	assert_int(seen.size()).is_greater(300)
+	assert_int(seen.size()).is_greater(250)
 
 
 # PLA-03, PLA-04
@@ -106,13 +106,14 @@ func test_spreading_stops_at_the_capacity() -> void:
 # PLA-05
 func test_a_seed_without_room_is_not_born() -> void:
 	var world := World.new(_rng(7), false)
-	var origin := Vector2(50, 30)
+	var origin := Vector2(1, 1)
 	world.add_plant(World.Kind.GRASS, origin, 5000)
-	# Um xadrez de 1 cm não deixa, em todo o alcance da semente, um ponto a 1,8 cm de todas.
-	for x in range(40, 61):
-		for z in range(20, 41):
-			var at := Vector2(x, z)
-			if (x + z) % 2 == 0 and at != origin and at.distance_to(origin) <= 9.2:
+	# No canto, uma malha de triângulos não deixa, em todo o alcance da semente, um ponto
+	# a 1,8 cm de todas.
+	for row in 12:
+		for column in 12:
+			var at := Vector2((column + 0.5 * (row % 2)) * 3.0, row * 2.6)
+			if at.distance_to(origin) <= World.SPREAD_RADIUS + World.PLANT_SPACING:
 				world.add_plant(World.Kind.GRASS, at)
 	var count := world.plants.size()
 	assert_int(count).is_less(World.PLANT_CAPACITY)

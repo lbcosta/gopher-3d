@@ -15,17 +15,17 @@ enum Generosity {
 	HIGH = Gopher.Generosity.HIGH,
 }
 
-const LOVE_AT := 60.0
-const HATE_AT := -60.0
-const DRIFT_EVERY_TICKS := 600
-const CASUAL_CHAT_CHANCE := 0.5
+const LOVE_AT := 50.0
+const HATE_AT := -30.0
+const DRIFT_EVERY_TICKS := 3600
+const CASUAL_CHAT_CHANCE := 0.15
 const CONVERSATION_TICKS := 180
 const LIKE_BASE := 0.6
 const LIKE_DIVISOR := 500.0
 const LIKE_MIN := 0.1
 const LIKE_MAX := 0.9
-const LIKE_DELTA := 12.0
-const DISLIKE_DELTA := 10.0
+const LIKE_DELTA := 30.0
+const DISLIKE_DELTA := 30.0
 const CONVERSATION_RELIEF := 4.0
 const PAIR_COOLDOWN_TICKS := 1200
 
