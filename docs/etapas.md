@@ -10,7 +10,8 @@ Uma Etapa termina quando todas as issues dela estão fechadas (ou em `needs-info
 
 - Projeto Godot 4 na versão estável mais recente, fixada no repositório, com o renderizador Forward+.
 - Instalar o Godot para Windows, anotar o caminho e a versão no `CLAUDE.md` e provar que o Forward+ usa a GPU NVIDIA, não um renderizador de software.
-- gdUnit4 rodando sem tela; `gdtoolkit` (gdlint e gdformat) instalado e configurado.
+- gdUnit4 rodando sem tela; `gdtoolkit` (gdlint e gdformat) instalado e configurado. Ele precisa de Python, que a máquina não tem: instale pelo `uv`.
+- Os comandos de teste, lint e formatação preenchidos em `.claude/verificacao.json`, e a skill `verificar-entrega` passando com eles.
 - Teste que confere as tabelas de `## Parâmetros` da spec contra as constantes do código.
 - Harness: roda o jogo com um cenário por argumentos (semente, Gophers, Ticks a avançar, Gopher selecionado, posição da câmera), salva um screenshot e mede o Frame (p50, p99) e o Tick.
 - Runner de Simulação longa sem tela: roda N minutos de jogo com uma semente e escreve a população por minuto num CSV.

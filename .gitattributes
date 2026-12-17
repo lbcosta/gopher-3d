@@ -1,0 +1,2 @@
+# LF também no Windows: o gdformat escreve LF, e o CRLF do git viraria diferença falsa.
+* text=auto eol=lf

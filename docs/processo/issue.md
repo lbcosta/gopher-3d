@@ -24,7 +24,7 @@ Toda issue segue o modelo abaixo, em português, sem omitir seções (escreva "n
 - <o que parece relacionado e não deve ser feito>
 
 ## Arquivos
-- Pode criar ou mudar: <lista de caminhos>
+- Pode criar ou mudar: <lista de caminhos, cada um entre crases>
 - Não pode mudar: `tests/**`, `docs/**`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/**`, `.github/**`, <outros>
 
 ## Interface esperada
@@ -37,7 +37,7 @@ Toda issue segue o modelo abaixo, em português, sem omitir seções (escreva "n
 - [ ] <verificável por comando ou screenshot; cita a regra>
 
 ## Testes
-- Arquivos: <caminhos dos testes já commitados no branch>
+- Arquivos: <caminhos dos testes já commitados no branch, cada um entre crases>
 - Comando: <comando exato para rodá-los>
 
 ## Depende de
@@ -46,6 +46,8 @@ Toda issue segue o modelo abaixo, em português, sem omitir seções (escreva "n
 ## Etapa
 E<n>
 ```
+
+O script da verificação lê os caminhos entre crases de "Pode criar ou mudar" e de "Arquivos" (dos testes). Sem as crases, ele não consegue verificar a entrega.
 
 ## Rótulos
 

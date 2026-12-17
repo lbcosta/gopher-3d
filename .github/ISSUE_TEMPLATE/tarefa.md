@@ -14,7 +14,7 @@ labels: ''
 - 
 
 ## Arquivos
-- Pode criar ou mudar: 
+- Pode criar ou mudar: ``
 - Não pode mudar: `tests/**`, `docs/**`, `GLOSSARY.md`, `CLAUDE.md`, `.claude/**`, `.github/**`
 
 ## Interface esperada
@@ -27,7 +27,7 @@ labels: ''
 - [ ] 
 
 ## Testes
-- Arquivos: 
+- Arquivos: ``
 - Comando: 
 
 ## Depende de
