@@ -151,3 +151,23 @@ func test_panel_shows_the_mood_and_the_intent() -> void:
 	_hud.sync(_game)
 	assert_bool(_find("Mood").visible).is_false()
 	assert_bool(_find("Intent").visible).is_false()
+
+
+# UI-08: uma Linha do tempo maior que o Painel rola, e mostra a barra.
+func test_a_long_timeline_scrolls() -> void:
+	var gopher := _game.simulation.colony.members[0]
+	for i in 60:
+		gopher.timeline.append(
+			Event.new(Event.Type.HUNGRY, i * 60, gopher.id, gopher.gopher_name, 0)
+		)
+	_game.select_by_index(0)
+	var lines: RichTextLabel = _find("TimelineLines")
+	for round in 3:
+		_hud.sync(_game)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_bool(lines.get_v_scroll_bar().visible).is_true()
+		assert_float(float(lines.get_content_height())).is_greater(lines.size.y)
+		gopher.timeline.append(
+			Event.new(Event.Type.HUNGRY, 4000 + round, gopher.id, gopher.gopher_name, 0)
+		)
