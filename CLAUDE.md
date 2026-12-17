@@ -33,12 +33,13 @@ Os hooks só veem o que o Claude faz, não o que o AGY roda. Scripts `.ps1` com 
 
 ## Comandos
 
-Ficam definidos na etapa E0 e são anotados aqui pela issue que os criar:
+Rode da raiz do repositório ou da worktree, no PowerShell:
 
-- testes de lógica, sem tela (gdUnit4, `--headless`);
-- lint e formatação (`gdlint`, `gdformat`, do pacote `gdtoolkit`);
-- harness de screenshot e medida de FPS (precisa de GPU);
-- simulação longa sem tela, com relatório de população.
+- `tools\testes.cmd`: todos os testes, sem tela (gdUnit4). Um arquivo só: `tools\testes.cmd -a tests/test_x.gd`. Saída 100 é teste reprovado; 105, erro de script.
+- `tools\lint.cmd` e `tools\formato.cmd`: `gdlint` e `gdformat --check` em `src` e `tests`. Para formatar: `tools\formatar.cmd`.
+- `tools\godot.cmd <argumentos>`: o Godot fixado. `GODOT_BIN` troca o executável.
+
+Os testes importam o projeto antes de rodar, porque um `class_name` novo só existe depois do import. O CI (`.github/workflows/ci.yml`) roda os mesmos três comandos em cada PR.
 
 ## Convenções de código
 
@@ -64,4 +65,10 @@ Ficam definidos na etapa E0 e são anotados aqui pela issue que os criar:
 
 Tudo roda no Windows nativo do mantenedor, na pasta `C:\Users\leoba\gopher-3d`, com GPU NVIDIA: o Claude Code, o `agy` e o Godot (binário Windows, renderizador Forward+). O shell é o PowerShell. Não use o WSL para este projeto.
 
-Cuidados do PowerShell: aspas e `$` em argumentos do `agy` precisam de escape, então textos longos vão por arquivo, não pela linha de comando. A versão exata do Godot e o caminho do executável são fixados na E0 e anotados aqui.
+Cuidados do PowerShell: aspas e `$` em argumentos do `agy` precisam de escape, então textos longos vão por arquivo, não pela linha de comando.
+
+Versões fixadas na E0:
+
+- **Godot 4.8-stable**, do winget (`GodotEngine.GodotEngine`), em `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe`. Confirmado em Forward+ na GTX 1650 Ti (4 GB).
+- **gdUnit4 6.2.3**, copiado em `addons/gdUnit4` sem os testes dele. Ele não lista o Godot 4.8 como suportado, mas funciona.
+- **gdtoolkit 4.8.0**, instalado pelo `uv tool`, em `%USERPROFILE%\.local\bin` (fora do `PATH`; os scripts de `tools` o acham).
