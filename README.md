@@ -6,7 +6,7 @@ Simulação de vida artificial num diorama 3D. Gophers nascem, crescem, conversa
 
 ## Estado
 
-Só a definição existe. O código começa na etapa E0 ([docs/etapas.md](docs/etapas.md)).
+Em construção, uma Etapa de cada vez ([docs/etapas.md](docs/etapas.md)). A E0, o ambiente e o processo, está pronta.
 
 ## Onde está cada coisa
 
