@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/view/gopher_figurine.gd" id="1_figurine"]
+
+[node name="GopherFigurine" type="Node3D"]
+script = ExtResource("1_figurine")

@@ -15,6 +15,7 @@ var tick_samples: PackedFloat64Array = PackedFloat64Array()
 var measuring: bool = false
 
 @onready var _camera: Camera3D = $Camera
+@onready var _diorama: Diorama = $Diorama
 
 
 func _ready() -> void:
@@ -37,6 +38,12 @@ func _physics_process(_delta: float) -> void:
 			tick_samples.append(per_tick_ms)
 	else:
 		simulation.advance(time_scale)
+
+
+# SIM-01: o Frame só lê o estado atual da Simulação e atualiza o desenho da Maquete.
+func _process(_delta: float) -> void:
+	if simulation != null:
+		_diorama.sync(simulation)
 
 
 # UI-02: posiciona a câmera a distance cm do ponto do Chão, vinda do lado do z crescente.
