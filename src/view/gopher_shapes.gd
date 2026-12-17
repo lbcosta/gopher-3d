@@ -22,15 +22,19 @@ const _COLOR_BELLY_TINT := Color(0.96, 0.92, 0.84)
 const _COLOR_ELDER_BELLY_TINT := Color(0.84, 0.85, 0.84)
 const _COLOR_INNER_EAR_TINT := Color(0.95, 0.89, 0.80)
 
-# Pivô e inclinação suave da postura curvada do idoso sem apontar o rosto para o Chão (ART-07).
+# Pivô e inclinação suave do tronco curvado do idoso, mantendo a cabeça erguida (ART-07).
 const _ELDER_STOOP_PIVOT := Vector3(0.0, 1.35, 0.0)
-const _ELDER_STOOP_PITCH := -0.09
-const _ELDER_STOOP_SHIFT := Vector3(0.05, -0.025, 0.0)
+const _ELDER_STOOP_PITCH := -0.035
+const _ELDER_STOOP_SHIFT := Vector3(0.055, -0.02, 0.0)
+const _ELDER_HEAD_PIVOT := Vector3(0.0, 2.25, 0.0)
+const _ELDER_HEAD_PITCH := 0.085
+const _ELDER_HEAD_SHIFT := Vector3(0.075, -0.015, 0.0)
 
 # Tabelas indexadas por Mind.Mood: EXILED, ANGRY, HUNGRY, LONELY, IN_LOVE, HAPPY, SLEEPY, NEUTRAL.
-const _MOOD_PUPIL_FACTOR: Array[float] = [0.68, 0.90, 0.58, 0.90, 1.32, 1.08, 0.96, 1.0]
-const _MOOD_GAZE_PITCH: Array[float] = [0.08, 0.42, 0.56, 0.14, 0.58, 0.58, 0.28, 0.54]
-const _MOOD_GLINT_Y: Array[float] = [-0.14, -0.10, 0.42, -0.08, 0.42, 0.48, -0.10, 0.42]
+const _MOOD_PUPIL_FACTOR: Array[float] = [0.68, 0.90, 0.58, 0.90, 1.32, 1.02, 0.96, 1.0]
+const _MOOD_GAZE_PITCH: Array[float] = [0.08, 0.42, 0.56, 0.14, 0.58, 0.54, 0.28, 0.54]
+const _MOOD_GLINT_Y: Array[float] = [-0.14, -0.10, 0.36, -0.08, 0.42, 0.46, -0.10, 0.42]
+const _MOOD_GLINT_Z: Array[float] = [-0.24, -0.24, -0.26, -0.24, -0.24, -0.24, -0.24, -0.24]
 
 static var _body_cache: Dictionary = {}
 static var _face_cache: Dictionary = {}
@@ -151,6 +155,13 @@ static func _elder_stoop_xform() -> Transform3D:
 	return back * rot * to_pivot
 
 
+static func _elder_head_xform() -> Transform3D:
+	var to_pivot := Transform3D(Basis.IDENTITY, -_ELDER_HEAD_PIVOT)
+	var rot := Transform3D(Basis(Vector3.BACK, _ELDER_HEAD_PITCH), Vector3.ZERO)
+	var back := Transform3D(Basis.IDENTITY, _ELDER_HEAD_PIVOT + _ELDER_HEAD_SHIFT)
+	return back * rot * to_pivot
+
+
 static func _build_body(stage: int, coat: int) -> ArrayMesh:
 	var is_elder := stage == Gopher.Stage.ELDER
 	var coat_color := Palette.COATS[coat]
@@ -167,7 +178,7 @@ static func _build_body(stage: int, coat: int) -> ArrayMesh:
 		return Shapes.merge(parts)
 
 	var bean := _elder_bean if is_elder else _adult_bean
-	var head_xform := _elder_stoop_xform() if is_elder else Transform3D.IDENTITY
+	var head_xform := _elder_head_xform() if is_elder else Transform3D.IDENTITY
 	var snout_color := _COLOR_ELDER_SNOUT if is_elder else _COLOR_SNOUT
 	var painted_bean := _paint_bean(bean, coat_color, belly_color, false)
 	parts.append({"mesh": painted_bean, "transform": Transform3D.IDENTITY})
@@ -190,9 +201,6 @@ static func _build_body(stage: int, coat: int) -> ArrayMesh:
 
 	if stage == Gopher.Stage.ADULT or is_elder:
 		_append_limbs(parts, head_xform)
-
-	if is_elder:
-		_append_elder_brows(parts, head_xform)
 
 	return Shapes.merge(parts)
 
@@ -322,33 +330,31 @@ static func _append_elder_brows(parts: Array, head_xform: Transform3D) -> void:
 static func _build_mood_face(eye_scale: float, mood: int, is_elder: bool) -> ArrayMesh:
 	var parts: Array = []
 	var lid_parts: Array = []
-	var head_xform := _elder_stoop_xform() if is_elder else Transform3D.IDENTITY
+	var head_xform := _elder_head_xform() if is_elder else Transform3D.IDENTITY
 	var wide := mood == Mind.Mood.HUNGRY or mood == Mind.Mood.IN_LOVE
 	var scale_mult := 1.08 if wide else 1.0
 	var s := eye_scale * scale_mult
 
-	# Posição, leve avanço do topo e recuo da testa evitam o corte em "V" visto de cima a 55°.
-	var eye_x := (0.78 if eye_scale > 1.0 else 0.79) + (0.02 if wide else 0.0)
-	var eye_y := 2.46 if eye_scale > 1.0 else 2.49
-	var eye_z := 0.46 if eye_scale > 1.0 else 0.45
+	# Olhos nivelados no topo e levemente avançados para a testa não cortar o canto interno.
+	var eye_x := (0.83 if eye_scale > 1.0 else 0.82) + (0.02 if wide else 0.0)
+	var eye_y := 2.48 if eye_scale > 1.0 else 2.50
+	var eye_z := 0.47 if eye_scale > 1.0 else 0.45
 	var eye_radii := Vector3(0.72, 0.88, 0.86) * s
 	var pupil_factor := _MOOD_PUPIL_FACTOR[mood]
 	var pupil_scale := Vector3(0.48, 1.0, 1.0) * s * pupil_factor
-	var glint_scale := Vector3(0.50, 1.0, 1.0) * s
+	# Reduz o brilho proporcionalmente quando a pupila encolhe (ex.: faminto).
+	var glint_factor := minf(1.0, pupil_factor)
+	var glint_scale := Vector3(0.50, 1.0, 1.0) * s * glint_factor
 	var gaze_pitch := _MOOD_GAZE_PITCH[mood]
 
 	for side: float in [-1.0, 1.0]:
-		var eye_rot := (
-			Basis(Vector3.UP, -0.34 * side)
-			* Basis(Vector3.BACK, -0.12)
-			* Basis(Vector3.RIGHT, 0.12 * side)
-		)
+		var eye_rot := Basis(Vector3.UP, -0.26 * side) * Basis(Vector3.BACK, -0.10)
 		var eye_frame := head_xform * Transform3D(eye_rot, Vector3(eye_x, eye_y, eye_z * side))
 		var eye_xform := eye_frame * Transform3D(Basis.from_scale(eye_radii), Vector3.ZERO)
 		parts.append({"mesh": _eye_sphere, "transform": eye_xform, "color": _COLOR_EYE_WHITE})
 
 		# Pupila afastada com folga da superfície branca para não serrilhar nas bordas de perto.
-		var gaze_rot := Basis(Vector3.UP, 0.18 * side) * Basis(Vector3.BACK, gaze_pitch)
+		var gaze_rot := Basis(Vector3.UP, 0.14 * side) * Basis(Vector3.BACK, gaze_pitch)
 		var pupil_center := gaze_rot * Vector3(0.35 * s, 0.0, -0.02 * side * s)
 		var pupil_frame := eye_frame * Transform3D(gaze_rot, pupil_center)
 		var pupil_xform := pupil_frame * Transform3D(Basis.from_scale(pupil_scale), Vector3.ZERO)
@@ -357,11 +363,24 @@ static func _build_mood_face(eye_scale: float, mood: int, is_elder: bool) -> Arr
 		_append_glints(parts, pupil_frame, glint_scale, s, pupil_factor, mood)
 		_append_mood_lids(parts, lid_parts, eye_frame, eye_radii, side, mood, s, is_elder)
 
+	# Idoso só usa sobrancelhas grisalhas padrão quando o Humor não traz sobrancelha própria.
+	if is_elder and not _mood_has_brows(mood):
+		_append_elder_brows(parts, head_xform)
+
 	var built := Shapes.merge(parts)
 	if not lid_parts.is_empty():
 		var lid_mesh := Shapes.merge(lid_parts)
 		built.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, lid_mesh.surface_get_arrays(0))
 	return built
+
+
+static func _mood_has_brows(mood: int) -> bool:
+	return (
+		mood == Mind.Mood.HUNGRY
+		or mood == Mind.Mood.ANGRY
+		or mood == Mind.Mood.LONELY
+		or mood == Mind.Mood.EXILED
+	)
 
 
 static func _append_glints(
@@ -378,7 +397,7 @@ static func _append_glints(
 	var pupil_rx := 0.26 * 0.48 * eye_scale * pupil_factor
 	var pupil_r := 0.26 * eye_scale * pupil_factor
 	var ny := _MOOD_GLINT_Y[mood]
-	var nz := -0.24
+	var nz := _MOOD_GLINT_Z[mood]
 	var main_y := ny * pupil_r
 	var main_z := nz * pupil_r
 	var main_x := pupil_rx * sqrt(maxf(0.1, 1.0 - ny * ny - nz * nz)) + 0.015 * eye_scale
@@ -409,17 +428,13 @@ static func _append_mood_lids(
 	eye_scale: float,
 	is_elder: bool
 ) -> void:
-	# No idoso, compensa a leve inclinação da cabeça para a câmera a 55° enxergar a mesma abertura.
-	var elder_open := 0.10 if is_elder else 0.0
+	var brow_color := _COLOR_ELDER_BROW if is_elder else _COLOR_BROW
 
 	if mood == Mind.Mood.HAPPY:
-		# Pálpebra inferior em arco simétrico "^ ^" envolvendo também a pupila em meia-lua larga.
-		var lid_rot := (
-			Basis(Vector3.UP, 0.14 * side)
-			* Basis(Vector3.RIGHT, -0.10 * side)
-			* Basis(Vector3.BACK, 0.34 - elder_open)
-		)
-		var lid_scale := eye_radii * Vector3(1.14, 1.02, 1.02)
+		# Calota esférica envolvendo com folga toda a metade inferior da pupila, rente em Z
+		# para as duas pálpebras ficarem separadas sobre o focinho sem a pupila furar o arco.
+		var lid_rot := Basis(Vector3.UP, 0.04 * side) * Basis(Vector3.RIGHT, -0.04 * side)
+		var lid_scale := eye_radii * Vector3(1.18, 1.03, 0.87)
 		var lid_xform := (
 			eye_frame * Transform3D(lid_rot * Basis.from_scale(lid_scale), Vector3.ZERO)
 		)
@@ -436,17 +451,17 @@ static func _append_mood_lids(
 				Vector3(0.16 * eye_scale, 0.60 * eye_scale, -0.02 * side * eye_scale)
 			)
 		)
-		parts.append({"mesh": _hungry_brow_arc, "transform": brow_xform, "color": _COLOR_BROW})
+		parts.append({"mesh": _hungry_brow_arc, "transform": brow_xform, "color": brow_color})
 		return
 
 	if mood == Mind.Mood.SLEEPY:
 		# Na câmera a 55°, leve roll positivo mantém a borda horizontal e sem cara de bravo.
-		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.54 + elder_open, 0.16 * side)
+		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.56, 0.14 * side)
 		return
 
 	if mood == Mind.Mood.ANGRY:
 		# Só o bravo inclina as pálpebras e sobrancelhas para o centro, formando o "V" (ART-06).
-		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.42 + elder_open, -0.50 * side)
+		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.44, -0.48 * side)
 		var ridge_rot := Basis(Vector3.RIGHT, -0.52 * side) * Basis(Vector3.BACK, 0.20)
 		var ridge_xform := (
 			eye_frame
@@ -455,12 +470,12 @@ static func _append_mood_lids(
 				Vector3(0.26 * eye_scale, 0.49 * eye_scale, -0.04 * side * eye_scale)
 			)
 		)
-		parts.append({"mesh": _hungry_brow_arc, "transform": ridge_xform, "color": _COLOR_BROW})
+		parts.append({"mesh": _hungry_brow_arc, "transform": ridge_xform, "color": brow_color})
 		return
 
 	if mood == Mind.Mood.LONELY:
 		# Olho aberto uns 2/3, pálpebra caindo para fora, pupila baixa e sobrancelha triste.
-		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.70 + elder_open, 0.48 * side)
+		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.72, 0.46 * side)
 		var sad_rot := Basis(Vector3.RIGHT, 0.46 * side) * Basis(Vector3.BACK, 0.22)
 		var sad_xform := (
 			eye_frame
@@ -469,12 +484,12 @@ static func _append_mood_lids(
 				Vector3(0.20 * eye_scale, 0.54 * eye_scale, -0.02 * side * eye_scale)
 			)
 		)
-		parts.append({"mesh": _sad_brow_arc, "transform": sad_xform, "color": _COLOR_BROW})
+		parts.append({"mesh": _sad_brow_arc, "transform": sad_xform, "color": brow_color})
 		return
 
 	if mood == Mind.Mood.EXILED:
 		# Pálpebra pela metade, pupila pequena voltada para o Chão e sobrancelhas caídas para fora.
-		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.48 + elder_open, 0.26 * side)
+		_append_upper_lid(lid_parts, eye_frame, eye_radii, 0.50, 0.24 * side)
 		var droop_rot := Basis(Vector3.RIGHT, 0.48 * side) * Basis(Vector3.BACK, 0.20)
 		var droop_xform := (
 			eye_frame
@@ -483,14 +498,16 @@ static func _append_mood_lids(
 				Vector3(0.23 * eye_scale, 0.52 * eye_scale, -0.02 * side * eye_scale)
 			)
 		)
-		parts.append({"mesh": _sad_brow_arc, "transform": droop_xform, "color": _COLOR_BROW})
+		parts.append({"mesh": _sad_brow_arc, "transform": droop_xform, "color": brow_color})
 
 
 static func _append_upper_lid(
 	lid_parts: Array, eye_frame: Transform3D, eye_radii: Vector3, open_pitch: float, roll: float
 ) -> void:
 	var lid_rot := Basis(Vector3.RIGHT, roll) * Basis(Vector3.BACK, open_pitch)
-	var lid_xform := eye_frame * Transform3D(lid_rot * Basis.from_scale(eye_radii), Vector3.ZERO)
+	# Folga extra no eixo frontal para a pupila nunca encostar ou furar a pálpebra perto da borda.
+	var lid_scale := eye_radii * Vector3(1.09, 1.02, 1.01)
+	var lid_xform := eye_frame * Transform3D(lid_rot * Basis.from_scale(lid_scale), Vector3.ZERO)
 	lid_parts.append({"mesh": _eyelid_cap, "transform": lid_xform, "color": Color.WHITE})
 
 
@@ -541,12 +558,12 @@ static func _make_centered_brow(
 
 
 static func _make_eyelid_cap() -> ArrayMesh:
-	# Calota superior afastada da pupila e do branco com borda espessa para não serrilhar.
-	var outer_r := 0.645
+	# Calota superior com folga sobre a pupila e borda espessa para nunca furar nem serrilhar.
+	var outer_r := 0.655
 	var profile := PackedVector2Array(
 		[
 			Vector2(0.00, 0.02),
-			Vector2(0.46, 0.01),
+			Vector2(0.50, 0.01),
 			Vector2(outer_r, 0.05),
 			Vector2(outer_r * cos(0.28), outer_r * sin(0.28)),
 			Vector2(outer_r * cos(0.62), outer_r * sin(0.62)),
@@ -559,30 +576,38 @@ static func _make_eyelid_cap() -> ArrayMesh:
 
 
 static func _make_happy_lid_cap() -> ArrayMesh:
-	# Calota baixa com borda em arco simétrico "^ ^" cobrindo só o terço inferior do olho.
-	var outer_r := 0.645
-	var rim_y := -0.06
+	# Calota sobre a casca esférica de raio outer_r: o arco "^ ^" desliza pela esfera em vez de
+	# transladar em Y, mantendo o raio constante na frente para a pupila nunca furar a pálpebra.
+	var outer_r := 0.635
+	var rim_y := 0.02
 	var rim_r := sqrt(outer_r * outer_r - rim_y * rim_y)
 	var profile := PackedVector2Array(
 		[
 			Vector2(0.00, -outer_r),
-			Vector2(outer_r * cos(1.25), -outer_r * sin(1.25)),
-			Vector2(outer_r * cos(0.92), -outer_r * sin(0.92)),
-			Vector2(outer_r * cos(0.60), -outer_r * sin(0.60)),
+			Vector2(outer_r * cos(1.22), -outer_r * sin(1.22)),
+			Vector2(outer_r * cos(0.84), -outer_r * sin(0.84)),
+			Vector2(outer_r * cos(0.42), -outer_r * sin(0.42)),
 			Vector2(rim_r, rim_y),
-			Vector2(0.44, rim_y + 0.02),
-			Vector2(0.00, rim_y + 0.02),
+			Vector2(0.42, rim_y - 0.02),
+			Vector2(0.00, rim_y - 0.02),
 		]
 	)
-	var base := Shapes.lathe(profile, 22, 2)
+	var base := Shapes.lathe(profile, 24, 2)
 	return Shapes.deform(
 		base,
 		func(v: Vector3) -> Vector3:
-			var rim := smoothstep(-0.40, rim_y, v.y)
-			var front := smoothstep(-0.05, 0.45, v.x)
-			var center_arch := pow(1.0 - clampf(absf(v.z) / (outer_r * 0.96), 0.0, 1.0), 1.35)
-			var smile_lift := 0.34 * rim * front * center_arch
-			return Vector3(v.x, v.y + smile_lift, v.z)
+			var orig_r := v.length()
+			if orig_r < 0.001:
+				return v
+			# Na frente, sobe a borda em arco "^ ^" girando sobre a esfera (mantém o raio).
+			var rim := smoothstep(-0.36, rim_y, v.y)
+			var front := smoothstep(-0.10, 0.35, v.x)
+			# Parábola, de topo redondo: um arco em ponta pareceria uma mordida na pupila.
+			var across := clampf(absf(v.z) / (outer_r * 0.96), 0.0, 1.0)
+			var center_arch := 1.0 - across * across
+			var lift := (0.28 * center_arch - 0.14 * (1.0 - center_arch)) * rim * front
+			var shifted := Vector3(v.x, v.y + lift, v.z)
+			return shifted.normalized() * orig_r
 	)
 
 
@@ -642,20 +667,21 @@ static func _deform_bean_point(v: Vector3, height: float, is_baby: bool, is_elde
 		var front_factor := clampf(x / 1.15, 0.0, 1.0)
 		front_sculpt = 0.055 * front_factor * sin(t * PI * 2.0)
 		if not is_baby:
-			# Recua suavemente o centro da testa entre os olhos para não cortar o canto interno em "V".
-			var brow_y := sin(clampf((t - 0.60) / 0.36, 0.0, 1.0) * PI)
-			var brow_center := 1.0 - smoothstep(0.0, 0.62, absf(z))
-			front_sculpt -= 0.21 * front_factor * brow_y * brow_center
+			# Recua suavemente a testa entre os olhos para o topo deles ficar nivelado.
+			var brow_y := sin(clampf((t - 0.58) / 0.40, 0.0, 1.0) * PI)
+			var brow_center := 1.0 - smoothstep(0.0, 0.68, absf(z))
+			front_sculpt -= 0.25 * front_factor * brow_y * brow_center
 	var point := Vector3(x + back_arch + head_nod + back_swell + front_sculpt, v.y, z)
 	if not is_elder:
 		return point
-	# Curvatura suave das costas e inclinação moderada da parte superior (ART-07).
+	# Costas suavemente curvadas com cabeça erguida para não apontar o rosto para o Chão (ART-07).
 	var upper := smoothstep(0.28, 0.85, t)
-	var stooped := _elder_stoop_xform() * point
+	var head_blend := smoothstep(0.46, 0.82, t)
+	var stooped := (_elder_stoop_xform() * point).lerp(_elder_head_xform() * point, head_blend)
 	var blended := point.lerp(stooped, upper)
 	if v.x < 0.0:
 		var hump := clampf(-v.x / 1.15, 0.0, 1.0) * sin(clampf((t - 0.25) / 0.65, 0.0, 1.0) * PI)
-		blended.x -= 0.13 * hump
+		blended.x -= 0.16 * hump
 	return blended
 
 

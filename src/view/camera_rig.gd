@@ -29,7 +29,7 @@ func _ready() -> void:
 
 # UI-04: suavização exponencial garante o mesmo ritmo de aproximação em qualquer FPS.
 func _process(delta: float) -> void:
-	if following == null or not following.alive or delta <= 0.0:
+	if following == null or not following.is_present() or delta <= 0.0:
 		return
 	var weight := 1.0 - exp(-FOLLOW_RATE * delta)
 	focus = focus.lerp(following.position, weight)

@@ -8,6 +8,7 @@ const PLANT_SCENE := preload("res://scenes/plant_model.tscn")
 
 var _simulation: Simulation
 var _figurines: Dictionary = {}
+var _gophers: Dictionary = {}
 var _dying: Array[GopherFigurine] = []
 var _plants: Dictionary = {}
 
@@ -49,6 +50,7 @@ func _clear() -> void:
 		remove_child(figurine)
 		figurine.queue_free()
 	_figurines.clear()
+	_gophers.clear()
 	for figurine in _dying:
 		remove_child(figurine)
 		figurine.queue_free()
@@ -62,7 +64,7 @@ func _clear() -> void:
 func _sync_gophers(members: Array[Gopher], mind: Mind, tick: int) -> void:
 	_seen_gophers.clear()
 	for gopher in members:
-		if not gopher.alive:
+		if not gopher.is_present():
 			continue
 		_seen_gophers[gopher.id] = true
 		var figurine: GopherFigurine = _figurines.get(gopher.id)
@@ -70,10 +72,12 @@ func _sync_gophers(members: Array[Gopher], mind: Mind, tick: int) -> void:
 			figurine = FIGURINE_SCENE.instantiate()
 			add_child(figurine)
 			_figurines[gopher.id] = figurine
+			_gophers[gopher.id] = gopher
 			figurine.show_gopher(gopher, true)
 		else:
 			figurine.show_gopher(gopher, false)
 		figurine.show_mood(mind.mood_of(gopher))
+		figurine.show_talk(gopher, tick)
 		figurine.animate(tick)
 
 	_stale_gophers.clear()
@@ -82,8 +86,14 @@ func _sync_gophers(members: Array[Gopher], mind: Mind, tick: int) -> void:
 			_stale_gophers.append(gopher_id)
 	for gopher_id in _stale_gophers:
 		var gone: GopherFigurine = _figurines[gopher_id]
+		var gopher: Gopher = _gophers.get(gopher_id)
 		_figurines.erase(gopher_id)
-		gone.die(tick)
+		_gophers.erase(gopher_id)
+		if gopher != null and gopher.left:
+			gone.show_gopher(gopher, true)
+			gone.leave(tick)
+		else:
+			gone.die(tick)
 		_dying.append(gone)
 
 	for i in range(_dying.size() - 1, -1, -1):

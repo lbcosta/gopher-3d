@@ -87,13 +87,14 @@ offset_bottom = 260.0
 grow_horizontal = 0
 focus_mode = 0
 mouse_force_pass_scroll_events = false
+theme_type_variation = &"ProfileCard"
 script = ExtResource("4_profile_panel")
 
 [node name="Content" type="VBoxContainer" parent="ProfilePanel"]
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="GopherName" type="Label" parent="ProfilePanel/Content"]
 layout_mode = 2
@@ -106,14 +107,14 @@ autowrap_mode = 3
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
-theme_type_variation = &"SoftLabel"
+theme_type_variation = &"ProfileSoftLabel"
 autowrap_mode = 3
 
 [node name="Traits" type="Label" parent="ProfilePanel/Content"]
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
-theme_type_variation = &"SoftLabel"
+theme_type_variation = &"TraitsLabel"
 autowrap_mode = 3
 
 [node name="Departure" type="Label" parent="ProfilePanel/Content"]
@@ -135,18 +136,46 @@ focus_mode = 0
 mouse_filter = 2
 autowrap_mode = 3
 
-[node name="SatietyLabel" type="Label" parent="ProfilePanel/Content"]
+[node name="SatietyBox" type="VBoxContainer" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="SatietyLabel" type="Label" parent="ProfilePanel/Content/SatietyBox"]
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
 theme_type_variation = &"SectionLabel"
 text = "Saciedade"
 
-[node name="Satiety" type="ProgressBar" parent="ProfilePanel/Content"]
-custom_minimum_size = Vector2(0, 22)
+[node name="Satiety" type="ProgressBar" parent="ProfilePanel/Content/SatietyBox"]
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
+max_value = 10.0
+step = 0.01
+
+[node name="LonelinessBox" type="VBoxContainer" parent="ProfilePanel/Content"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="LonelinessLabel" type="Label" parent="ProfilePanel/Content/LonelinessBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_type_variation = &"SectionLabel"
+text = "Solidão"
+
+[node name="Loneliness" type="ProgressBar" parent="ProfilePanel/Content/LonelinessBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_type_variation = &"LonelinessBar"
 max_value = 10.0
 step = 0.01
 
@@ -154,6 +183,17 @@ step = 0.01
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 2
+autowrap_mode = 3
+
+[node name="Bonds" type="RichTextLabel" parent="ProfilePanel/Content"]
+visible = false
+layout_mode = 2
+focus_mode = 0
+mouse_force_pass_scroll_events = false
+theme_type_variation = &"ProfileRichText"
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 autowrap_mode = 3
 
 [node name="BottomSeparator" type="HSeparator" parent="ProfilePanel/Content"]
@@ -173,5 +213,6 @@ layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 0
 mouse_force_pass_scroll_events = false
+theme_type_variation = &"ProfileRichText"
 bbcode_enabled = true
 autowrap_mode = 3

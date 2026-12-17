@@ -55,7 +55,11 @@ const INTENT_NAMES: Array[String] = [
 const DEPARTURE_CAUSES := {
 	Event.Type.STARVED: "Morreu de fome",
 	Event.Type.OLD_AGE: "Morreu de velhice",
+	Event.Type.LONELINESS: "Morreu de solidão",
+	Event.Type.EXILED: "Expulso",
 }
+
+const MAX_BONDS_SHOWN := 4
 
 
 # UI-09, UI-11: tempo de jogo em minutos e segundos ("0:00", "1:05", "61:40").
@@ -118,13 +122,72 @@ static func intent_text(intent: int) -> String:
 
 # UI-07: causa e Idade da saída de um Gopher que deixou a Colônia.
 static func departure_text(gopher: Gopher) -> String:
-	var cause := "Saiu da Colônia"
+	var cause := "Expulso" if gopher.left else "Saiu da Colônia"
 	for i in range(gopher.timeline.size() - 1, -1, -1):
 		var event_type := gopher.timeline[i].type
 		if DEPARTURE_CAUSES.has(event_type):
 			cause = DEPARTURE_CAUSES[event_type]
 			break
 	return "%s aos %s" % [cause, clock(gopher.age)]
+
+
+# UI-08: linhas "Ama: ..." e "Odeia: ..." em BBCode, ordenadas pela Afinidade mais forte.
+static func bonds_bbcode(gopher: Gopher, colony: Colony) -> String:
+	if gopher == null or colony == null or gopher.affinity.is_empty():
+		return ""
+	var loved: Array[Dictionary] = []
+	var hated: Array[Dictionary] = []
+	for other_id: int in gopher.affinity:
+		var value := float(gopher.affinity[other_id])
+		if value < Social.LOVE_AT and value > Social.HATE_AT:
+			continue
+		var other := colony.by_id(other_id)
+		if other == null:
+			continue
+		var entry := {"id": other.id, "name": other.gopher_name, "value": value}
+		if value >= Social.LOVE_AT:
+			loved.append(entry)
+		else:
+			hated.append(entry)
+	if loved.is_empty() and hated.is_empty():
+		return ""
+	loved.sort_custom(_sort_loved)
+	hated.sort_custom(_sort_hated)
+	var lines := PackedStringArray()
+	if not loved.is_empty():
+		lines.append(_format_bond_line("Ama", loved))
+	if not hated.is_empty():
+		lines.append(_format_bond_line("Odeia", hated))
+	return "\n".join(lines)
+
+
+static func _sort_loved(a: Dictionary, b: Dictionary) -> bool:
+	var va: float = a["value"]
+	var vb: float = b["value"]
+	if not is_equal_approx(va, vb):
+		return va > vb
+	return int(a["id"]) < int(b["id"])
+
+
+static func _sort_hated(a: Dictionary, b: Dictionary) -> bool:
+	var va: float = a["value"]
+	var vb: float = b["value"]
+	if not is_equal_approx(va, vb):
+		return va < vb
+	return int(a["id"]) < int(b["id"])
+
+
+static func _format_bond_line(label: String, entries: Array[Dictionary]) -> String:
+	var limit := mini(entries.size(), MAX_BONDS_SHOWN)
+	var names := PackedStringArray()
+	for i in limit:
+		var entry := entries[i]
+		names.append("[url=%d]%s[/url]" % [int(entry["id"]), str(entry["name"])])
+	var result := "%s: %s" % [label, ", ".join(names)]
+	var extra := entries.size() - limit
+	if extra > 0:
+		result += " e mais %d" % extra
+	return result
 
 
 # UI-09, UI-10: linha de Evento em BBCode com tempo, nome clicável e cor da Gravidade.

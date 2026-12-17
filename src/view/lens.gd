@@ -44,9 +44,9 @@ func update(camera: CameraRig, sun: DirectionalLight3D = null, target: Gopher = 
 	_attributes.dof_blur_amount = lerpf(_BLUR_AMOUNT_NEAR, _BLUR_AMOUNT_FAR, zoom_t)
 
 
-# ART-04: com um Gopher selecionado vivo, o foco acompanha ele mesmo fora do centro da vista.
+# ART-04: com um Gopher selecionado presente, o foco acompanha ele mesmo fora do centro da vista.
 static func _focus_distance(camera: CameraRig, target: Gopher) -> float:
-	if target != null and target.alive:
+	if target != null and target.is_present():
 		var spot := Vector3(target.position.x, target.hit_radius, target.position.y)
 		var depth := (spot - camera.global_position).dot(-camera.global_basis.z)
 		if depth > 1.0:
