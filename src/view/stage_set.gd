@@ -394,25 +394,6 @@ static func _make_tree_mesh(seed_value: int) -> ArrayMesh:
 			)
 		)
 
-	# Frutinhos creme-dourado discretos aninhados na superfície externa da copa.
-	var bud := Shapes.pebble(Vector3(0.44, 0.40, 0.44), seed_value + 9)
-	for bud_pos in [
-		Vector3(1.45, 6.75, 1.15),
-		Vector3(-1.35, 6.45, 1.25),
-		Vector3(0.42, 8.45, 1.05),
-		Vector3(-0.85, 8.05, 0.85),
-	]:
-		(
-			parts
-			. append(
-				{
-					"mesh": bud,
-					"transform": Transform3D(Basis.IDENTITY, bud_pos),
-					"color": Color(0.96, 0.84, 0.56),
-				}
-			)
-		)
-
 	return Shapes.merge(parts)
 
 

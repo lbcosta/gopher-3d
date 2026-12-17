@@ -224,6 +224,174 @@ static func pebble(size: Vector3, seed_value: int) -> ArrayMesh:
 	return _build_mesh(vertices, normals, uvs, indices)
 
 
+# Aplica uma deformação suave a uma malha, recalculando e soldando as normais nas costuras.
+static func deform(source: ArrayMesh, transform_fn: Callable) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	if source == null or source.get_surface_count() == 0:
+		return mesh
+	var arrays := source.surface_get_arrays(0)
+	var src_verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var src_uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var src_indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	if src_verts.is_empty() or src_indices.is_empty():
+		return mesh
+
+	var vertices := PackedVector3Array()
+	vertices.resize(src_verts.size())
+	for i in src_verts.size():
+		vertices[i] = transform_fn.call(src_verts[i])
+
+	var normals := _compute_smooth_normals(vertices, src_indices)
+	normals = _weld_normals(vertices, normals)
+	return _build_mesh(vertices, normals, src_uvs, src_indices)
+
+
+# Pinta cada vértice de uma malha com uma função color_fn(pos, normal) -> Color.
+static func colorize(source: ArrayMesh, color_fn: Callable) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	if source == null or source.get_surface_count() == 0:
+		return mesh
+	var arrays := source.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	if vertices.is_empty():
+		return mesh
+	var colors := PackedColorArray()
+	colors.resize(vertices.size())
+	for i in vertices.size():
+		var normal := normals[i] if normals != null and i < normals.size() else Vector3.UP
+		colors[i] = color_fn.call(vertices[i], normal)
+	arrays[Mesh.ARRAY_COLOR] = colors
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+# Arco tubular arredondado no plano YZ (curvado em torno do centro local) com pontas semiesféricas.
+static func tube_arc(
+	arc_radius: float,
+	tube_radius: float,
+	angle_span: float,
+	arc_steps: int = 10,
+	tube_segments: int = 10
+) -> ArrayMesh:
+	var steps := maxi(arc_steps, 2)
+	var segs := maxi(tube_segments, 6)
+	var cap_rings := 3
+	var half_span := angle_span * 0.5
+
+	var vertices := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	var ring_starts: Array[int] = []
+	var ring_is_pole: Array[bool] = []
+
+	var samples: Array[Dictionary] = []
+	# Calota inicial arredondada para não deixar corte vivo na ponta do arco.
+	var start_angle := -half_span
+	var start_radial := Vector3(0.0, -cos(start_angle), sin(start_angle)).normalized()
+	var start_tangent := Vector3(0.0, sin(start_angle), cos(start_angle)).normalized()
+	var start_center := start_radial * arc_radius
+	for c in range(cap_rings, 0, -1):
+		var phi := float(c) / float(cap_rings) * (PI * 0.5)
+		(
+			samples
+			. append(
+				{
+					"center": start_center - start_tangent * (sin(phi) * tube_radius),
+					"radial": start_radial,
+					"radius": cos(phi) * tube_radius,
+				}
+			)
+		)
+
+	for i in steps + 1:
+		var t := float(i) / float(steps)
+		var angle := lerpf(-half_span, half_span, t)
+		var radial := Vector3(0.0, -cos(angle), sin(angle)).normalized()
+		(
+			samples
+			. append(
+				{
+					"center": radial * arc_radius,
+					"radial": radial,
+					"radius": tube_radius,
+				}
+			)
+		)
+
+	var end_angle := half_span
+	var end_radial := Vector3(0.0, -cos(end_angle), sin(end_angle)).normalized()
+	var end_tangent := Vector3(0.0, sin(end_angle), cos(end_angle)).normalized()
+	var end_center := end_radial * arc_radius
+	for c in range(1, cap_rings + 1):
+		var phi := float(c) / float(cap_rings) * (PI * 0.5)
+		(
+			samples
+			. append(
+				{
+					"center": end_center + end_tangent * (sin(phi) * tube_radius),
+					"radial": end_radial,
+					"radius": cos(phi) * tube_radius,
+				}
+			)
+		)
+
+	var ring_count := samples.size()
+	for j in ring_count:
+		var sample := samples[j]
+		var center: Vector3 = sample["center"]
+		var radial: Vector3 = sample["radial"]
+		var radius: float = sample["radius"]
+		var v_coord := float(j) / float(ring_count - 1)
+		ring_starts.append(vertices.size())
+		if radius <= _POLE_EPSILON:
+			ring_is_pole.append(true)
+			vertices.append(center)
+			uvs.append(Vector2(0.5, v_coord))
+		else:
+			ring_is_pole.append(false)
+			for s in segs + 1:
+				var u_coord := float(s) / float(segs)
+				var theta := u_coord * TAU if s < segs else 0.0
+				var offset := (Vector3.RIGHT * cos(theta) + radial * sin(theta)) * radius
+				vertices.append(center + offset)
+				uvs.append(Vector2(u_coord, v_coord))
+
+	for j in ring_count - 1:
+		var pole_a := ring_is_pole[j]
+		var pole_b := ring_is_pole[j + 1]
+		var start_a := ring_starts[j]
+		var start_b := ring_starts[j + 1]
+		if pole_a and pole_b:
+			continue
+		if pole_a:
+			for s in segs:
+				indices.append(start_a)
+				indices.append(start_b + s + 1)
+				indices.append(start_b + s)
+		elif pole_b:
+			for s in segs:
+				indices.append(start_a + s)
+				indices.append(start_a + s + 1)
+				indices.append(start_b)
+		else:
+			for s in segs:
+				var a0 := start_a + s
+				var a1 := start_a + s + 1
+				var b0 := start_b + s
+				var b1 := start_b + s + 1
+				indices.append(a0)
+				indices.append(a1)
+				indices.append(b0)
+				indices.append(a1)
+				indices.append(b1)
+				indices.append(b0)
+
+	var normals := _compute_smooth_normals(vertices, indices)
+	normals = _weld_normals(vertices, normals)
+	return _build_mesh(vertices, normals, uvs, indices)
+
+
 # Junta partes {mesh, transform, color} numa única superfície com cor por vértice.
 static func merge(parts: Array) -> ArrayMesh:
 	var vertices := PackedVector3Array()
@@ -247,6 +415,7 @@ static func merge(parts: Array) -> ArrayMesh:
 				continue
 			var src_normals = arrays[Mesh.ARRAY_NORMAL]
 			var src_uvs = arrays[Mesh.ARRAY_TEX_UV]
+			var src_colors = arrays[Mesh.ARRAY_COLOR]
 			var src_indices = arrays[Mesh.ARRAY_INDEX]
 			var base_offset := vertices.size()
 
@@ -260,7 +429,10 @@ static func merge(parts: Array) -> ArrayMesh:
 					uvs.append(src_uvs[i])
 				else:
 					uvs.append(Vector2.ZERO)
-				colors.append(color)
+				if src_colors != null and i < src_colors.size():
+					colors.append(src_colors[i] * color)
+				else:
+					colors.append(color)
 
 			if src_indices != null and not src_indices.is_empty():
 				for i in range(0, src_indices.size(), 3):
@@ -407,6 +579,31 @@ static func _compute_smooth_normals(
 		else:
 			normals[i] = Vector3.UP
 	return normals
+
+
+static func _weld_normals(
+	vertices: PackedVector3Array, normals: PackedVector3Array
+) -> PackedVector3Array:
+	var sums := {}
+	var keys: Array[Vector3i] = []
+	keys.resize(vertices.size())
+	for i in vertices.size():
+		var v := vertices[i]
+		var key := Vector3i(roundi(v.x * 10000.0), roundi(v.y * 10000.0), roundi(v.z * 10000.0))
+		keys[i] = key
+		if sums.has(key):
+			sums[key] = sums[key] + normals[i]
+		else:
+			sums[key] = normals[i]
+	var welded := PackedVector3Array()
+	welded.resize(normals.size())
+	for i in normals.size():
+		var total: Vector3 = sums[keys[i]]
+		if total.length_squared() > _NORMAL_MIN_SQ:
+			welded[i] = total.normalized()
+		else:
+			welded[i] = normals[i]
+	return welded
 
 
 static func _icosphere(subdivisions: int) -> Dictionary:

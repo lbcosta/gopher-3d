@@ -4,3 +4,10 @@
 
 [node name="GopherFigurine" type="Node3D"]
 script = ExtResource("1_figurine")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+
+[node name="Face" type="MeshInstance3D" parent="Model"]
+cast_shadow = 0

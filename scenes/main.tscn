@@ -63,10 +63,10 @@ light_energy = 2.4
 light_angular_distance = 1.2
 shadow_enabled = true
 shadow_bias = 0.14
-shadow_normal_bias = 2.4
-shadow_blur = 1.5
+shadow_normal_bias = 2.8
+shadow_blur = 1.0
 directional_shadow_mode = 0
-directional_shadow_fade_start = 0.9
+directional_shadow_fade_start = 0.94
 directional_shadow_max_distance = 240.0
 
 [node name="StageSet" type="Node3D" parent="."]

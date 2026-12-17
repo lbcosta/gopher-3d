@@ -8,8 +8,8 @@ const _NEAR_TRANSITION_RATIO := 0.16
 const _FAR_TRANSITION_RATIO := 0.18
 const _BLUR_AMOUNT_NEAR := 0.095
 const _BLUR_AMOUNT_FAR := 0.075
-const _SHADOW_FADE_START := 0.90
-const _SHADOW_PADDING := 10.0
+const _SHADOW_FADE_START := 0.94
+const _SHADOW_PADDING := 4.0
 
 var enabled: bool = true
 
@@ -41,12 +41,16 @@ func update(camera: CameraRig, sun: DirectionalLight3D = null) -> void:
 
 
 static func _update_shadow_reach(camera: CameraRig, sun: DirectionalLight3D) -> void:
-	# Calcula a profundidade até o topo visível da mesa para não desperdiçar resolução de perto
-	# nem deixar a borda traseira sem sombra no afastamento máximo.
+	# Calcula a profundidade até o topo visível do gramado (e da mesa no afastamento)
+	# para concentrar a resolução da sombra de perto sem cortar a borda traseira de longe.
 	var pitch := deg_to_rad(View.PITCH)
 	var half_fov := deg_to_rad(camera.fov) * 0.5
 	var top_angle := maxf(pitch - half_fov, 0.15)
-	var camera_height := camera.distance * sin(pitch) - StageSet.TABLE_Y
+	var zoom_t := clampf(
+		(camera.distance - View.ZOOM_MIN) / (View.ZOOM_MAX - View.ZOOM_MIN), 0.0, 1.0
+	)
+	var floor_y := lerpf(0.0, StageSet.TABLE_Y, smoothstep(0.35, 0.85, zoom_t))
+	var camera_height := camera.distance * sin(pitch) - floor_y
 	var visible_far := (camera_height / sin(top_angle)) * cos(half_fov)
 	sun.directional_shadow_fade_start = _SHADOW_FADE_START
 	sun.directional_shadow_max_distance = visible_far / _SHADOW_FADE_START + _SHADOW_PADDING
