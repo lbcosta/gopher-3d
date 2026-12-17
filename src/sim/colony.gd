@@ -5,13 +5,16 @@ extends RefCounted
 # Colônia de Gophers vivos, geração inicial, movimento, alimentação, Eventos e consulta espacial.
 
 const MAX_GOPHERS := 200
+# Célula fina para Colisões reduzir os candidatos e o número de células por consulta (DES-02).
+const _COLLISION_CELL := 5.0
 # Margem em cm além do alcance de toque usada para calcular quantos Passos livres faltam (DES-02).
-const _LOOKAHEAD := 1.0
-const _TOUCH_MAX := 2.0 * Gopher.HIT_RADIUS
-const _PLANT_TOUCH_MAX := Gopher.HIT_RADIUS + World.PLANT_RADIUS
+const _LOOKAHEAD := 1.8
+const _PLANT_LOOKAHEAD := 1.5
+const _CLEAR_EPS := 0.001
 
 var members: Array[Gopher] = []
 var world: World
+var mind: Mind
 var events: Array[Event] = []
 
 var _rng: RandomNumberGenerator
@@ -21,6 +24,8 @@ var _next_id: int = 1
 var _by_id: Dictionary = {}
 var _event_subjects: Array[Gopher] = []
 var _max_step: float = 0.0
+var _growth_rate: float = 0.0
+var _seed_safe_ticks: int = 0
 var _kind_satiety: PackedFloat64Array = PackedFloat64Array()
 # Listas reaproveitadas para não alocar durante consultas espaciais (DES-05).
 var _query_buffer: Array = []
@@ -30,12 +35,29 @@ var _plant_buffer: Array = []
 func _init(rng: RandomNumberGenerator, colony_world: World) -> void:
 	_rng = rng
 	world = colony_world
+	mind = Mind.new(world)
 	_names = NameBook.new()
-	_grid = SpatialGrid.new(Vector2(World.WIDTH, World.DEPTH), World.GRID_CELL)
+	_grid = SpatialGrid.new(Vector2(World.WIDTH, World.DEPTH), _COLLISION_CELL)
 	for speed_level: int in Gopher.Speed.values():
 		var step_value := float(Gopher.SPEED_STEP[speed_level])
 		if step_value > _max_step:
 			_max_step = step_value
+	# Maior aumento possível do Raio + empurrão na quina (GOP-25) por Tick enquanto cresce.
+	var child_bounds: Dictionary = Gopher.MATURITY[Gopher.Stage.CHILD]
+	var teen_bounds: Dictionary = Gopher.MATURITY[Gopher.Stage.TEEN]
+	var adult_bounds: Dictionary = Gopher.MATURITY[Gopher.Stage.ADULT]
+	var max_scale_rate := maxf(
+		(Gopher.SCALE_CHILD - Gopher.SCALE_BABY) / float(child_bounds["min"]),
+		maxf(
+			(
+				(Gopher.SCALE_TEEN - Gopher.SCALE_CHILD)
+				/ float(int(teen_bounds["min"]) - int(child_bounds["max"]))
+			),
+			(1.0 - Gopher.SCALE_TEEN) / float(int(adult_bounds["min"]) - int(teen_bounds["max"]))
+		)
+	)
+	_growth_rate = Gopher.HIT_RADIUS * max_scale_rate * (1.0 + sqrt(2.0))
+	_seed_safe_ticks = int(World.PLANT_MATURITY[World.PlantStage.GROWING]["min"]) - 1
 	_kind_satiety.resize(World.Kind.size())
 	for kind: int in World.Kind.values():
 		_kind_satiety[kind] = float(World.KIND_SATIETY[kind])
@@ -95,6 +117,7 @@ func new_gopher() -> Gopher:
 		]
 	)
 	gopher.direction = float(_rng.randi_range(0, 359))
+	gopher.think_in = _rng.randi_range(0, Mind.THINK_EVERY_TICKS - 1)
 	gopher.satiety = Gopher.MAX_SATIETY
 	gopher.generation = 0
 	gopher.alive = true
@@ -129,7 +152,7 @@ func deliver_events() -> void:
 
 func act(gopher: Gopher) -> void:
 	# SIM-09 (item 2): crescer e perder Saciedade, checar morte/Eventos, empurrar da borda,
-	# Vagar (girar e dar Passo) e comer ou pisotear Plantas.
+	# atualizar a Mente, dar Passo (girando só ao Vagar) e comer ou pisotear Plantas.
 	if not gopher.alive:
 		return
 	var stage_changed := gopher.grow()
@@ -145,7 +168,7 @@ func act(gopher: Gopher) -> void:
 		return
 	if stage_changed:
 		_record_event(Event.Type.STAGE_CHANGED, gopher, gopher.stage)
-	if gopher.is_hungry():
+	if gopher.satiety <= Gopher.HUNGRY_AT:
 		if not gopher.hunger_reported:
 			gopher.hunger_reported = true
 			_record_event(Event.Type.HUNGRY, gopher)
@@ -167,11 +190,17 @@ func act(gopher: Gopher) -> void:
 				clampf(pos.y, radius, World.DEPTH - radius)
 			)
 		)
-	# GOP-15, CMP-07: na E1 todos só Vagam e comem o que pisam.
-	if _rng.randf() < Gopher.TURN_CHANCE:
-		gopher.direction = fposmod(
-			gopher.direction + float(_rng.randi_range(-Gopher.MAX_TURN, Gopher.MAX_TURN)), 360.0
-		)
+	mind.update(gopher)
+	# GOP-15: só na Intenção Vagar o Gopher sorteia giro antes do Passo.
+	if gopher.intent == Mind.Intent.WANDER and _rng.randf() < Gopher.TURN_CHANCE:
+		var turn := _rng.randi_range(-Gopher.MAX_TURN, Gopher.MAX_TURN)
+		if turn != 0:
+			var next_dir := gopher.direction + float(turn)
+			if next_dir < 0.0:
+				next_dir += 360.0
+			elif next_dir >= 360.0:
+				next_dir -= 360.0
+			gopher.direction = next_dir
 	try_step(gopher)
 	if gopher.plant_clear_steps > 0:
 		gopher.plant_clear_steps -= 1
@@ -182,29 +211,40 @@ func act(gopher: Gopher) -> void:
 func try_step(gopher: Gopher) -> void:
 	# GOP-13, GOP-14, GOP-17, GOP-19..GOP-21:
 	# calcula o Passo, resolve Colisões na ordem da grade, depois borda, depois anda.
-	var step := Vector2.from_angle(deg_to_rad(gopher.direction)) * gopher.step_length()
+	var step_len := gopher.step_size
+	var step := gopher.heading() * step_len
 	var original := step
 	if gopher.clear_steps > 0:
 		gopher.clear_steps -= 1
 	else:
-		step = _bounce_off_neighbors(gopher, step)
+		step = _bounce_off_neighbors(gopher, step, step_len)
 
 	var pos := gopher.position
 	var radius := gopher.hit_radius
-	var min_x := radius
 	var max_x := World.WIDTH - radius
-	var min_y := radius
 	var max_y := World.DEPTH - radius
 	var next := pos + step
-	if (next.x < min_x and step.x < 0.0) or (next.x > max_x and step.x > 0.0):
+	var bounced := step != original
+	if next.x >= radius and next.x <= max_x and next.y >= radius and next.y <= max_y:
+		if bounced:
+			gopher.set_heading_vector(step)
+		if (
+			floori(pos.x / _COLLISION_CELL) != floori(next.x / _COLLISION_CELL)
+			or floori(pos.y / _COLLISION_CELL) != floori(next.y / _COLLISION_CELL)
+		):
+			_grid.move(gopher, pos, next)
+		gopher.position = next
+		return
+	if (next.x < radius and step.x < 0.0) or (next.x > max_x and step.x > 0.0):
 		step.x = -step.x
-	if (next.y < min_y and step.y < 0.0) or (next.y > max_y and step.y > 0.0):
+		bounced = true
+	if (next.y < radius and step.y < 0.0) or (next.y > max_y and step.y > 0.0):
 		step.y = -step.y
-
-	if step != original:
-		gopher.direction = fposmod(rad_to_deg(step.angle()), 360.0)
+		bounced = true
+	if bounced:
+		gopher.set_heading_vector(step)
 	var target := Vector2(
-		clampf(pos.x + step.x, min_x, max_x), clampf(pos.y + step.y, min_y, max_y)
+		clampf(pos.x + step.x, radius, max_x), clampf(pos.y + step.y, radius, max_y)
 	)
 	if target != pos:
 		_move_to(gopher, target)
@@ -217,26 +257,40 @@ func feed(gopher: Gopher) -> void:
 	var pos := gopher.position
 	var reach := gopher.hit_radius + World.PLANT_RADIUS
 	var reach_sq := reach * reach
-	var nearest_sq := (_PLANT_TOUCH_MAX + _LOOKAHEAD) * (_PLANT_TOUCH_MAX + _LOOKAHEAD)
-	world.plants_near(pos, _PLANT_TOUCH_MAX + _LOOKAHEAD, _plant_buffer)
+	var my_rate := gopher.step_size + (_growth_rate if gopher.stage < Gopher.Stage.ADULT else 0.0)
+	# A Planta não anda; só o Gopher fecha a folga (e sementes novas levam >= _seed_safe_ticks).
+	var max_steps := mini(
+		_seed_safe_ticks, maxi(0, floori((_PLANT_LOOKAHEAD - _CLEAR_EPS) / my_rate) - 1)
+	)
+	world.plants_near(pos, reach + _PLANT_LOOKAHEAD, _plant_buffer)
 	for plant: Plant in _plant_buffer:
 		var dist_sq := pos.distance_squared_to(plant.position)
-		if dist_sq > reach_sq:
-			if dist_sq < nearest_sq:
-				nearest_sq = dist_sq
+		if dist_sq <= reach_sq:
+			var plant_stage := plant.stage()
+			if plant_stage == World.PlantStage.GROWING:
+				world.remove_plant(plant)
+			elif plant_stage == World.PlantStage.READY and not gopher.is_full():
+				gopher.eat(_kind_satiety[plant.kind])
+				world.remove_plant(plant)
+			elif plant_stage == World.PlantStage.SEED:
+				var wait_ticks := maxi(0, plant.growing_at - plant.age - 1)
+				if wait_ticks < max_steps:
+					max_steps = wait_ticks
+			else:
+				max_steps = 0
 			continue
-		var plant_stage := plant.stage()
-		if plant_stage == World.PlantStage.GROWING:
-			world.remove_plant(plant)
-		elif plant_stage == World.PlantStage.READY and not gopher.is_full():
-			gopher.eat(_kind_satiety[plant.kind])
-			world.remove_plant(plant)
-		elif dist_sq < nearest_sq:
-			nearest_sq = dist_sq
-	# A Planta não anda, então cada Tick consome no máximo um Passo da folga.
-	# Usar o raio adulto cobre crescimento; sementes novas são ignoradas e levam >= 960 Ticks.
-	var nearest := sqrt(nearest_sq) - _PLANT_TOUCH_MAX
-	gopher.plant_clear_steps = maxi(0, floori(nearest / _max_step) - 1)
+		if max_steps <= 0:
+			continue
+		if plant.age < plant.growing_at:
+			var wait_ticks := plant.growing_at - plant.age - 1
+			if wait_ticks >= max_steps:
+				continue
+		var safe_dist := reach + _CLEAR_EPS + float(max_steps + 1) * my_rate
+		if dist_sq < safe_dist * safe_dist:
+			var steps := floori((sqrt(dist_sq) - reach - _CLEAR_EPS) / my_rate) - 1
+			if steps < max_steps:
+				max_steps = maxi(0, steps)
+	gopher.plant_clear_steps = max_steps
 
 
 func remove_dead() -> void:
@@ -268,33 +322,72 @@ func gophers_near(center: Vector2, radius: float, out: Array) -> void:
 			out.append(gopher)
 
 
-func _bounce_off_neighbors(gopher: Gopher, step: Vector2) -> Vector2:
+func _bounce_off_neighbors(gopher: Gopher, step: Vector2, my_step: float = -1.0) -> Vector2:
+	if my_step < 0.0:
+		my_step = gopher.step_size
 	var pos := gopher.position
-	var nearest_sq := (_TOUCH_MAX + _LOOKAHEAD) * (_TOUCH_MAX + _LOOKAHEAD)
-	var collide_limit_sq := (_TOUCH_MAX + _max_step) * (_TOUCH_MAX + _max_step)
-	_grid.query(pos, _TOUCH_MAX + _LOOKAHEAD, _query_buffer)
+	var my_radius := gopher.hit_radius
+	var my_rate := my_step + (_growth_rate if gopher.stage < Gopher.Stage.ADULT else 0.0)
+	var max_other_rate := _max_step + _growth_rate
+	var worst_rate := my_rate + max_other_rate
+	var max_touch := my_radius + Gopher.HIT_RADIUS
+	# Limite para qualquer Gopher desconhecido fora da busca (adulto e na velocidade máxima).
+	var max_steps := maxi(0, floori((_LOOKAHEAD - _CLEAR_EPS) / worst_rate) - 1)
+	var collide_bound := max_touch + my_step + _CLEAR_EPS
+	var collide_bound_sq := collide_bound * collide_bound
+	var check_r := (
+		max_touch + _CLEAR_EPS + float(max_steps + 1) * worst_rate
+		if max_steps > 0
+		else collide_bound
+	)
+	var check_sq := check_r * check_r
+	_grid.query(pos, max_touch + _LOOKAHEAD, _query_buffer)
 	for other: Gopher in _query_buffer:
 		if other == gopher or not other.alive:
 			continue
 		var apart := other.position - pos
 		var dist_sq := apart.length_squared()
-		if dist_sq < nearest_sq:
-			nearest_sq = dist_sq
-		if dist_sq == 0.0 or dist_sq > collide_limit_sq:
+		if dist_sq > check_sq:
 			continue
-		var next_sq := (apart - step).length_squared()
-		var min_dist := gopher.hit_radius + other.hit_radius
-		if next_sq < min_dist * min_dist and next_sq < dist_sq:
-			step = step.bounce(apart / sqrt(dist_sq))
-	# Dois Gophers podem andar um para o outro, gastando até dois Passos por Tick da folga.
-	# Usar _TOUCH_MAX (dois adultos) garante que o crescimento de ambos não invalide o contador.
-	var nearest := sqrt(nearest_sq) - _TOUCH_MAX
-	gopher.clear_steps = maxi(0, floori(nearest / (2.0 * _max_step)) - 1)
+		var min_dist := my_radius + other.hit_radius
+		if dist_sq > 0.0 and dist_sq <= collide_bound_sq:
+			var collide_r := min_dist + my_step + _CLEAR_EPS
+			if dist_sq <= collide_r * collide_r:
+				var next_sq := (apart - step).length_squared()
+				if next_sq < min_dist * min_dist and next_sq < dist_sq:
+					step = step.bounce(apart / sqrt(dist_sq))
+		if max_steps > 0:
+			var other_rate := (
+				other.step_size + (_growth_rate if other.stage < Gopher.Stage.ADULT else 0.0)
+			)
+			var combined_rate := my_rate + other_rate
+			var safe_dist := min_dist + _CLEAR_EPS + float(max_steps + 1) * combined_rate
+			if dist_sq < safe_dist * safe_dist:
+				var gap := sqrt(dist_sq) - min_dist - _CLEAR_EPS
+				if gap <= 0.0:
+					max_steps = 0
+					check_sq = collide_bound_sq
+				else:
+					var steps := floori(gap / combined_rate) - 1
+					if steps < max_steps:
+						max_steps = maxi(0, steps)
+						if max_steps == 0:
+							check_sq = collide_bound_sq
+						else:
+							var new_r := max_touch + _CLEAR_EPS + float(max_steps + 1) * worst_rate
+							check_sq = new_r * new_r
+	gopher.clear_steps = max_steps
 	return step
 
 
 func _move_to(gopher: Gopher, position: Vector2) -> void:
-	_grid.move(gopher, gopher.position, position)
+	var from := gopher.position
+	# Evita entrar na grade quando o Passo permanece na mesma célula (DES-02).
+	if (
+		floori(from.x / _COLLISION_CELL) != floori(position.x / _COLLISION_CELL)
+		or floori(from.y / _COLLISION_CELL) != floori(position.y / _COLLISION_CELL)
+	):
+		_grid.move(gopher, from, position)
 	gopher.position = position
 
 

@@ -78,6 +78,7 @@ func remove_plant(plant: Plant) -> void:
 	var index := plants.find(plant)
 	if index == -1:
 		return
+	plant.gone = true
 	plants.remove_at(index)
 	_grid.remove(plant, plant.position)
 

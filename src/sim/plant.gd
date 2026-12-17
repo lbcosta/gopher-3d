@@ -7,6 +7,8 @@ var position: Vector2
 var age: int
 var growing_at: int
 var ready_at: int
+# Marcada ao sair do Mundo para Gophers com alvo saberem na hora, sem procurar (CMP-02).
+var gone: bool = false
 
 
 func _init(
