@@ -1,0 +1,13 @@
+# Godot
+.godot/
+*.import
+export_presets.cfg
+/android/
+
+# Processo
+.claude/worktrees/
+.agy/
+
+# Sistema
+.DS_Store
+Thumbs.db
