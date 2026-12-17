@@ -47,6 +47,7 @@ const MOOD_NAMES: Array[String] = [
 
 const INTENT_NAMES: Array[String] = [
 	"comer",
+	"conversar",
 	"vagar",
 ]
 

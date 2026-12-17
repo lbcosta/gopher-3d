@@ -14,6 +14,9 @@ enum Coat { CLASSIC, CHERRY, TANGERINE, GOLD, BUBBLEGUM, GRAPE, COCOA }
 const MAX_SATIETY := 10.0
 const HUNGRY_AT := 3.0
 const SATIETY_LOSS := 0.001
+const MAX_LONELINESS := 10.0
+const MIN_AFFINITY := -100.0
+const MAX_AFFINITY := 100.0
 
 const SPEED_STEP := {
 	Speed.SLOW: 0.0125,
@@ -60,6 +63,7 @@ const _NO_JOY_AGE := -1000000
 static var _metabolism_count: int = 0
 static var _satiety_loss: PackedFloat64Array = PackedFloat64Array()
 static var _speed_steps: PackedFloat64Array = PackedFloat64Array()
+static var _loneliness_gain: PackedFloat64Array = PackedFloat64Array()
 
 var id: int = 0
 var gopher_name: String = ""
@@ -77,11 +81,19 @@ var generosity: int = Generosity.MEDIUM
 var neediness: int = Neediness.MEDIUM
 var age: int = 0
 var satiety: float = MAX_SATIETY
+var loneliness: float = 0.0
 var position: Vector2 = Vector2.ZERO
 var direction: float = 0.0
 var alive: bool = true
 var intent: int = Mind.Intent.WANDER
 var target_plant: Plant = null
+var target_gopher: int = 0
+var talking_to: int = 0
+# Mapa id do Conhecido -> Afinidade [-100, 100], criado no primeiro contato (SOC-01).
+var affinity: Dictionary = {}
+# Resultado da última Conversa para o Balão na camada de desenho (SOC-06).
+var last_chat_liked: bool = false
+var last_chat_age: int = _NO_JOY_AGE
 # Ticks até a próxima reavaliação da Intenção, sorteado ao nascer para distribuir o custo (CMP-02).
 var think_in: int = 0
 var timeline: Array[Event] = []
@@ -119,6 +131,9 @@ static func _static_init() -> void:
 	_speed_steps.resize(Speed.size())
 	for speed_level: int in Speed.values():
 		_speed_steps[speed_level] = float(SPEED_STEP[speed_level])
+	_loneliness_gain.resize(Neediness.size())
+	for neediness_level: int in Neediness.values():
+		_loneliness_gain[neediness_level] = 1.0 / float(Social.LONELINESS_TICKS[neediness_level])
 
 
 func set_age(value: int) -> void:
@@ -154,19 +169,59 @@ func grow() -> bool:
 	age += 1
 	var next_satiety := satiety - _satiety_loss[speed * _metabolism_count + metabolism]
 	satiety = next_satiety if next_satiety > 0.0 else 0.0
+	var stage_changed := false
 	# Idoso já atingiu escala 1 e é a última Fase (GOP-22, GOP-24).
 	if stage == Stage.ELDER:
-		return false
+		pass
 	# Adulto já atingiu escala 1, mas ainda vira idoso na fração da Longevidade (GOP-10).
-	if stage == Stage.ADULT:
+	elif stage == Stage.ADULT:
 		if _is_elder_age():
 			stage = Stage.ELDER
 			_update_step_size()
-			return true
-		return false
-	var previous_stage := stage
-	_update_derived()
-	return stage != previous_stage
+			stage_changed = true
+	else:
+		var previous_stage := stage
+		_update_derived()
+		stage_changed = stage != previous_stage
+	# SOC-09: a Solidão só cresce a partir da adolescência, até o teto 10.
+	if stage >= Stage.TEEN:
+		var next_loneliness := loneliness + _loneliness_gain[neediness]
+		loneliness = next_loneliness if next_loneliness < MAX_LONELINESS else MAX_LONELINESS
+	return stage_changed
+
+
+func can_speak() -> bool:
+	# GOP-23: adolescente, adulto e idoso falam e escutam.
+	return stage >= Stage.TEEN
+
+
+func affinity_for(other_id: int) -> float:
+	# SOC-01: retorna 0 sem cadastrar Conhecido antes do primeiro contato social.
+	return float(affinity.get(other_id, 0.0))
+
+
+func change_affinity(other_id: int, delta: float) -> void:
+	# SOC-01: cria a entrada no primeiro contato e mantém a Afinidade em [-100, 100].
+	var next_value := clampf(float(affinity.get(other_id, 0.0)) + delta, MIN_AFFINITY, MAX_AFFINITY)
+	affinity[other_id] = next_value
+
+
+func loves(other_id: int) -> bool:
+	# SOC-02: ama com Afinidade a partir de Social.LOVE_AT.
+	return float(affinity.get(other_id, 0.0)) >= Social.LOVE_AT
+
+
+func hates(other_id: int) -> bool:
+	# SOC-02: odeia com Afinidade até Social.HATE_AT.
+	return float(affinity.get(other_id, 0.0)) <= Social.HATE_AT
+
+
+func drift_affinity() -> void:
+	# SOC-03: aproxima cada Afinidade de zero em 1 ponto; zero continua sendo Conhecido.
+	for known_id: int in affinity:
+		var current: float = affinity[known_id]
+		if current != 0.0:
+			affinity[known_id] = move_toward(current, 0.0, 1.0)
 
 
 func eat(value: float) -> void:

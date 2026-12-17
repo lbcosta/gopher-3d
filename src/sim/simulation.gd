@@ -30,6 +30,7 @@ func advance(ticks: int = 1) -> void:
 		colony.begin_tick()
 		for gopher in colony.members:
 			colony.act(gopher)
+		colony.social.finish_conversations()
 		colony.remove_dead()
 		_record_tick_events()
 
