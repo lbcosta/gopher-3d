@@ -1,12 +1,14 @@
 class_name Gopher
 extends RefCounted
-# GOP-01..GOP-04, GOP-10, GOP-11, GOP-22, GOP-24, GOP-26..GOP-28:
-# estado de um Gopher individual, suas Fases da vida, escala e Saciedade.
+# GOP-01..GOP-04, GOP-06..GOP-11, GOP-18, GOP-22, GOP-24, GOP-26..GOP-30:
+# estado de um Gopher individual, seus Traços, Fases da vida, escala e Saciedade.
 
 enum Stage { BABY, CHILD, TEEN, ADULT, ELDER }
 enum Speed { SLOW, NORMAL, FAST }
 enum Metabolism { SLOW, NORMAL, FAST }
 enum Lifespan { SHORT, MEDIUM, LONG }
+enum Generosity { LOW, MEDIUM, HIGH }
+enum Neediness { LOW, MEDIUM, HIGH }
 enum Coat { CLASSIC, CHERRY, TANGERINE, GOLD, BUBBLEGUM, GRAPE, COCOA }
 
 const MAX_SATIETY := 10.0
@@ -53,14 +55,22 @@ const SCALE_BABY := 0.35
 const SCALE_CHILD := 0.55
 const SCALE_TEEN := 0.8
 
-# Tabela densa derivada de SATIETY_LOSS e SPEED_COST para evitar busca em dicionário no Tick.
-static var _satiety_loss_by_speed: PackedFloat64Array = PackedFloat64Array()
+# Tabelas densas derivadas das constantes para evitar busca em dicionário no Tick.
+static var _metabolism_count: int = 0
+static var _satiety_loss: PackedFloat64Array = PackedFloat64Array()
+static var _speed_steps: PackedFloat64Array = PackedFloat64Array()
 
 var id: int = 0
 var gopher_name: String = ""
 var generation: int = 0
 var coat: int = Coat.CLASSIC
 var speed: int = Speed.NORMAL
+var metabolism: int = Metabolism.NORMAL
+var lifespan_level: int = Lifespan.MEDIUM
+# Longevidade individual em Ticks (GOP-06). Zero significa sem velhice marcada (usado em testes).
+var lifespan: int = 0
+var generosity: int = Generosity.MEDIUM
+var neediness: int = Neediness.MEDIUM
 var age: int = 0
 var satiety: float = MAX_SATIETY
 var position: Vector2 = Vector2.ZERO
@@ -82,9 +92,18 @@ var hit_radius: float = HIT_RADIUS * SCALE_BABY
 
 
 static func _static_init() -> void:
-	_satiety_loss_by_speed.resize(Speed.size())
-	for level: int in Speed.values():
-		_satiety_loss_by_speed[level] = SATIETY_LOSS * float(SPEED_COST[level])
+	_metabolism_count = Metabolism.size()
+	_satiety_loss.resize(Speed.size() * _metabolism_count)
+	for speed_level: int in Speed.values():
+		for metabolism_level: int in Metabolism.values():
+			_satiety_loss[speed_level * _metabolism_count + metabolism_level] = (
+				SATIETY_LOSS
+				* float(SPEED_COST[speed_level])
+				* float(METABOLISM_FACTOR[metabolism_level])
+			)
+	_speed_steps.resize(Speed.size())
+	for speed_level: int in Speed.values():
+		_speed_steps[speed_level] = float(SPEED_STEP[speed_level])
 
 
 func set_age(value: int) -> void:
@@ -92,12 +111,24 @@ func set_age(value: int) -> void:
 	_update_derived()
 
 
+func step_length() -> float:
+	# GOP-03, GOP-18: tamanho do Passo atual, reduzido na Fase de idoso.
+	var step := _speed_steps[speed]
+	return step * ELDER_SPEED_FACTOR if stage == Stage.ELDER else step
+
+
 func grow() -> bool:
 	age += 1
-	var next_satiety := satiety - _satiety_loss_by_speed[speed]
+	var next_satiety := satiety - _satiety_loss[speed * _metabolism_count + metabolism]
 	satiety = next_satiety if next_satiety > 0.0 else 0.0
-	# Adulto já atingiu escala 1 e não muda mais de Fase (o idoso só entra na E3).
+	# Idoso já atingiu escala 1 e é a última Fase (GOP-22, GOP-24).
+	if stage == Stage.ELDER:
+		return false
+	# Adulto já atingiu escala 1, mas ainda vira idoso na fração da Longevidade (GOP-10).
 	if stage == Stage.ADULT:
+		if _is_elder_age():
+			stage = Stage.ELDER
+			return true
 		return false
 	var previous_stage := stage
 	_update_derived()
@@ -128,7 +159,7 @@ func _update_derived() -> void:
 	var teen_at := maturity[1]
 	var adult_at := maturity[2]
 	if age >= adult_at:
-		stage = Stage.ADULT
+		stage = Stage.ELDER if _is_elder_age() else Stage.ADULT
 		scale = 1.0
 	elif age >= teen_at:
 		stage = Stage.TEEN
@@ -140,3 +171,7 @@ func _update_derived() -> void:
 		stage = Stage.BABY
 		scale = lerpf(SCALE_BABY, SCALE_CHILD, float(age) / float(child_at))
 	hit_radius = HIT_RADIUS * scale
+
+
+func _is_elder_age() -> bool:
+	return lifespan > 0 and float(age) >= ELDER_AT * float(lifespan)

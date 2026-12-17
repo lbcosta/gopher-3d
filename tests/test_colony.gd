@@ -39,7 +39,7 @@ func test_initial_ages_and_satiety_are_spread_over_their_ranges() -> void:
 	var oldest := 0
 	var stages := {}
 	for gopher in colony.members:
-		assert_int(gopher.age).is_between(0, 14400)
+		assert_int(gopher.age).is_between(0, floori(gopher.lifespan * 0.5))
 		assert_float(gopher.satiety).is_between(6.0, 10.0)
 		oldest = maxi(oldest, gopher.age)
 		stages[gopher.stage] = true
