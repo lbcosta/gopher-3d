@@ -83,6 +83,14 @@ func remove_plant(plant: Plant) -> void:
 	_grid.remove(plant, plant.position)
 
 
+func query_plants(center: Vector2, radius: float, out: Array) -> void:
+	# Peneira grossa da grade para quem já vai medir distância no laço (DES-02, DES-04).
+	if radius < 0.0 or plants.is_empty():
+		out.clear()
+		return
+	_grid.query(center, radius, out)
+
+
 func plants_near(center: Vector2, radius: float, out: Array) -> void:
 	out.clear()
 	if radius < 0.0 or plants.is_empty():

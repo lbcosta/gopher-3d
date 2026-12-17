@@ -73,12 +73,19 @@ var speed: int = Speed.NORMAL:
 	set(value):
 		speed = value
 		_update_step_size()
-var metabolism: int = Metabolism.NORMAL
+		_update_satiety_step()
+var metabolism: int = Metabolism.NORMAL:
+	set(value):
+		metabolism = value
+		_update_satiety_step()
 var lifespan_level: int = Lifespan.MEDIUM
 # Longevidade individual em Ticks (GOP-06). Zero significa sem velhice marcada (usado em testes).
 var lifespan: int = 0
 var generosity: int = Generosity.MEDIUM
-var neediness: int = Neediness.MEDIUM
+var neediness: int = Neediness.MEDIUM:
+	set(value):
+		neediness = value
+		_update_loneliness_step()
 var age: int = 0
 var satiety: float = MAX_SATIETY
 var loneliness: float = 0.0
@@ -87,6 +94,12 @@ var direction: float = 0.0
 var alive: bool = true
 var intent: int = Mind.Intent.WANDER
 var target_plant: Plant = null
+# Dica de Planta pronta recebida numa Conversa; vale null se a Planta sumiu (SOC-07).
+var tip: Plant = null:
+	get:
+		if tip != null and tip.gone:
+			tip = null
+		return tip
 var target_gopher: int = 0
 var talking_to: int = 0
 # Mapa id do Conhecido -> Afinidade [-100, 100], criado no primeiro contato (SOC-01).
@@ -112,6 +125,8 @@ var stage: int = Stage.BABY
 var scale: float = SCALE_BABY
 var hit_radius: float = HIT_RADIUS * SCALE_BABY
 var step_size: float = SPEED_STEP[Speed.NORMAL]
+var _satiety_step: float = SATIETY_LOSS
+var _loneliness_step: float = 0.0
 
 # Vetor unitário em cache para evitar trigonometria quando a direção não muda (DES-02).
 var _heading: Vector2 = Vector2.RIGHT
@@ -134,6 +149,11 @@ static func _static_init() -> void:
 	_loneliness_gain.resize(Neediness.size())
 	for neediness_level: int in Neediness.values():
 		_loneliness_gain[neediness_level] = 1.0 / float(Social.LONELINESS_TICKS[neediness_level])
+
+
+func _init() -> void:
+	_update_satiety_step()
+	_update_loneliness_step()
 
 
 func set_age(value: int) -> void:
@@ -167,31 +187,35 @@ func set_heading_vector(vector: Vector2) -> void:
 
 func grow() -> bool:
 	age += 1
-	var next_satiety := satiety - _satiety_loss[speed * _metabolism_count + metabolism]
+	var next_satiety := satiety - _satiety_step
 	satiety = next_satiety if next_satiety > 0.0 else 0.0
 	var stage_changed := false
-	# Idoso já atingiu escala 1 e é a última Fase (GOP-22, GOP-24).
-	if stage == Stage.ELDER:
-		pass
-	# Adulto já atingiu escala 1, mas ainda vira idoso na fração da Longevidade (GOP-10).
-	elif stage == Stage.ADULT:
-		if _is_elder_age():
+	# Adulto e idoso já atingiram escala 1; checar os casos estáveis primeiro poupa _update_derived.
+	if stage == Stage.ADULT:
+		if lifespan > 0 and float(age) >= ELDER_AT * float(lifespan):
 			stage = Stage.ELDER
 			_update_step_size()
 			stage_changed = true
+	elif stage == Stage.ELDER:
+		pass
 	else:
 		var previous_stage := stage
 		_update_derived()
 		stage_changed = stage != previous_stage
 	# SOC-09: a Solidão só cresce a partir da adolescência, até o teto 10.
 	if stage >= Stage.TEEN:
-		var next_loneliness := loneliness + _loneliness_gain[neediness]
+		var next_loneliness := loneliness + _loneliness_step
 		loneliness = next_loneliness if next_loneliness < MAX_LONELINESS else MAX_LONELINESS
 	return stage_changed
 
 
 func can_speak() -> bool:
 	# GOP-23: adolescente, adulto e idoso falam e escutam.
+	return stage >= Stage.TEEN
+
+
+func can_gift() -> bool:
+	# GOP-23, SOC-10: adolescente, adulto e idoso podem doar.
 	return stage >= Stage.TEEN
 
 
@@ -268,6 +292,14 @@ func _update_derived() -> void:
 func _update_step_size() -> void:
 	var step := _speed_steps[speed]
 	step_size = step * ELDER_SPEED_FACTOR if stage == Stage.ELDER else step
+
+
+func _update_satiety_step() -> void:
+	_satiety_step = _satiety_loss[speed * _metabolism_count + metabolism]
+
+
+func _update_loneliness_step() -> void:
+	_loneliness_step = _loneliness_gain[neediness]
 
 
 func _is_elder_age() -> bool:

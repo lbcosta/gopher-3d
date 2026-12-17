@@ -1,6 +1,7 @@
 class_name Mind
 extends RefCounted
-# CMP-01..CMP-06, CMP-09, GOP-16: percepção, Intenção com histerese, orientação ao alvo e Humor.
+# CMP-01..CMP-06, CMP-09, GOP-16, SOC-07, SOC-12:
+# percepção, Intenção com histerese, Dica, Rivalidade, orientação ao alvo e Humor.
 
 enum Intent { EAT, TALK, WANDER }
 enum Mood { EXILED, ANGRY, HUNGRY, LONELY, IN_LOVE, HAPPY, SLEEPY, NEUTRAL }
@@ -17,6 +18,7 @@ const LONELY_AT := 7.0
 const HAPPY_TICKS := 600
 
 const _SIGHT_RADIUS_SQ := SIGHT_RADIUS * SIGHT_RADIUS
+const _EMPTY_DICT := {}
 
 var _world: World
 var _colony_ref: WeakRef
@@ -60,14 +62,15 @@ func mood_of(gopher: Gopher) -> int:
 	return Mood.NEUTRAL
 
 
-func rethink(gopher: Gopher) -> void:
+func rethink(gopher: Gopher, colony_hint: Colony = null) -> void:
 	# CMP-02: reavalia na hora sem histerese quando a Intenção atual terminou ou foi recusada.
 	gopher.think_in = THINK_EVERY_TICKS - 1
-	_rethink(gopher, true)
-	_orient_to_target(gopher)
+	var colony := colony_hint if colony_hint != null else _colony()
+	_rethink(gopher, true, colony)
+	_orient_to_target(gopher, colony)
 
 
-func update(gopher: Gopher) -> void:
+func update(gopher: Gopher, colony_hint: Colony = null) -> void:
 	# SOC-05: quem está em Conversa mantém TALK e não reavalia até o fim.
 	if gopher.talking_to != 0:
 		return
@@ -77,57 +80,94 @@ func update(gopher: Gopher) -> void:
 			gopher.think_in -= 1
 			return
 		gopher.think_in = THINK_EVERY_TICKS - 1
-		_rethink(gopher, false)
-		_orient_to_target(gopher)
+		var colony := colony_hint if colony_hint != null else _colony()
+		_rethink(gopher, false, colony)
+		_orient_to_target(gopher, colony)
 		return
 	var due := gopher.think_in <= 0
 	if due:
 		gopher.think_in = THINK_EVERY_TICKS - 1
 	else:
 		gopher.think_in -= 1
-	var impossible := _is_target_impossible(gopher)
-	if impossible or due:
-		_rethink(gopher, impossible)
-	_orient_to_target(gopher)
-
-
-func _is_target_impossible(gopher: Gopher) -> bool:
+	var colony := colony_hint if colony_hint != null else _colony()
+	var impossible := false
+	var talk_target: Gopher = null
 	if gopher.intent == Intent.EAT:
 		var plant := gopher.target_plant
-		return (
-			plant == null
-			or plant.gone
-			or gopher.satiety >= Gopher.MAX_SATIETY
-			or plant.age < plant.ready_at
-			or gopher.position.distance_squared_to(plant.position) > _SIGHT_RADIUS_SQ
-		)
-	if gopher.intent == Intent.TALK:
-		var colony := _colony()
-		if colony == null or gopher.target_gopher == 0:
-			return true
-		var target := colony.by_id(gopher.target_gopher)
-		return (
-			target == null
-			or not colony.social.can_talk(gopher, target)
-			or gopher.hates(target.id)
-			or gopher.position.distance_squared_to(target.position) > _SIGHT_RADIUS_SQ
-		)
-	return false
+		if plant == null:
+			impossible = true
+		elif plant.gone:
+			_notice_rival(gopher, plant, colony)
+			impossible = true
+		elif gopher.satiety >= Gopher.MAX_SATIETY or plant.age < plant.ready_at:
+			impossible = true
+		elif gopher.position.distance_squared_to(plant.position) > _SIGHT_RADIUS_SQ:
+			impossible = plant != gopher.tip
+	elif gopher.intent == Intent.TALK:
+		if colony == null or gopher.target_gopher == 0 or gopher.stage < Gopher.Stage.TEEN:
+			impossible = true
+		else:
+			talk_target = colony.by_id(gopher.target_gopher)
+			impossible = (
+				talk_target == null
+				or talk_target.talking_to != 0
+				or talk_target.stage < Gopher.Stage.TEEN
+				or gopher.position.distance_squared_to(talk_target.position) > _SIGHT_RADIUS_SQ
+				or (
+					not gopher.affinity.is_empty()
+					and float(gopher.affinity.get(talk_target.id, 0.0)) <= Social.HATE_AT
+				)
+				or colony.social.on_cooldown(gopher.id, talk_target.id)
+			)
+	if impossible or due:
+		_rethink(gopher, impossible, colony)
+		_orient_to_target(gopher, colony)
+	elif gopher.intent == Intent.EAT and gopher.target_plant != null:
+		gopher.set_heading_vector(gopher.target_plant.position - gopher.position)
+	elif gopher.intent == Intent.TALK and talk_target != null:
+		gopher.set_heading_vector(talk_target.position - gopher.position)
 
 
-func _orient_to_target(gopher: Gopher) -> void:
+func nearest_ready_plant(center: Vector2) -> Plant:
+	# CMP-01, CMP-06, DES-04: busca pela grade a Planta pronta mais próxima na Visão.
+	if _world == null or _world.plants.is_empty():
+		return null
+	_world.query_plants(center, SIGHT_RADIUS, _plant_buffer)
+	var nearest: Plant = null
+	var nearest_sq := INF
+	for plant: Plant in _plant_buffer:
+		if plant.age < plant.ready_at:
+			continue
+		var dist_sq := center.distance_squared_to(plant.position)
+		if dist_sq <= _SIGHT_RADIUS_SQ and dist_sq < nearest_sq:
+			nearest_sq = dist_sq
+			nearest = plant
+	return nearest
+
+
+func _notice_rival(gopher: Gopher, plant: Plant, colony: Colony) -> void:
+	# SOC-12: se outro Gopher, na Visão, comeu o alvo de Comer, subtrai RIVAL_DELTA da Afinidade.
+	var eater_id := plant.eaten_by
+	if eater_id == 0 or eater_id == gopher.id or colony == null:
+		return
+	var eater := colony.by_id(eater_id)
+	if eater != null and gopher.position.distance_squared_to(eater.position) <= _SIGHT_RADIUS_SQ:
+		gopher.change_affinity(eater_id, -Social.RIVAL_DELTA)
+
+
+func _orient_to_target(gopher: Gopher, colony: Colony = null) -> void:
 	if gopher.intent == Intent.EAT and gopher.target_plant != null:
 		gopher.set_heading_vector(gopher.target_plant.position - gopher.position)
 	elif gopher.intent == Intent.TALK and gopher.talking_to == 0 and gopher.target_gopher != 0:
-		var colony := _colony()
-		if colony == null:
+		var target_colony := colony if colony != null else _colony()
+		if target_colony == null:
 			return
-		var target := colony.by_id(gopher.target_gopher)
+		var target := target_colony.by_id(gopher.target_gopher)
 		if target != null:
 			gopher.set_heading_vector(target.position - gopher.position)
 
 
-func _rethink(gopher: Gopher, impossible: bool) -> void:
+func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
 	# CMP-03..CMP-05: só consulta as grades espaciais quando a Intenção tem chance de vencer.
 	var eat_need := need_to_eat(gopher)
 	var talk_need := need_to_talk(gopher)
@@ -150,10 +190,10 @@ func _rethink(gopher: Gopher, impossible: bool) -> void:
 	if eat_ok and (not talk_ok or eat_need >= talk_need):
 		if _try_pick_eat(gopher):
 			return
-		if talk_ok and _try_pick_talk(gopher):
+		if talk_ok and _try_pick_talk(gopher, colony):
 			return
 	elif talk_ok:
-		if _try_pick_talk(gopher):
+		if _try_pick_talk(gopher, colony):
 			return
 		if eat_ok and _try_pick_eat(gopher):
 			return
@@ -177,7 +217,12 @@ func _can_beat(
 
 
 func _try_pick_eat(gopher: Gopher) -> bool:
-	var plant := _nearest_ready_plant(gopher.position)
+	# CMP-03, CMP-06, SOC-07: prefere Planta pronta na Visão; usa a Dica só se não houver outra.
+	var plant := nearest_ready_plant(gopher.position)
+	if plant == null:
+		var tip := gopher.tip
+		if tip != null and tip.age >= tip.ready_at:
+			plant = tip
 	if plant == null:
 		return false
 	gopher.intent = Intent.EAT
@@ -186,8 +231,8 @@ func _try_pick_eat(gopher: Gopher) -> bool:
 	return true
 
 
-func _try_pick_talk(gopher: Gopher) -> bool:
-	var target := _best_talk_target(gopher)
+func _try_pick_talk(gopher: Gopher, colony: Colony = null) -> bool:
+	var target := _best_talk_target(gopher, colony)
 	if target == null:
 		return false
 	gopher.intent = Intent.TALK
@@ -196,45 +241,52 @@ func _try_pick_talk(gopher: Gopher) -> bool:
 	return true
 
 
-func _nearest_ready_plant(center: Vector2) -> Plant:
-	# CMP-01, CMP-06, DES-04: busca pela grade a Planta pronta mais próxima na Visão.
-	if _world == null or _world.plants.is_empty():
+func _best_talk_target(gopher: Gopher, colony_hint: Colony = null) -> Gopher:
+	# CMP-01, CMP-03, CMP-06, DES-02, DES-04: maior Afinidade na Visão; empate no mais próximo.
+	# Confere quem procura uma vez só e descarta candidatos pelos testes mais baratos primeiro.
+	var colony := colony_hint if colony_hint != null else _colony()
+	if (
+		colony == null
+		or not gopher.alive
+		or gopher.stage < Gopher.Stage.TEEN
+		or gopher.talking_to != 0
+	):
 		return null
-	_world.plants_near(center, SIGHT_RADIUS, _plant_buffer)
-	var nearest: Plant = null
-	var nearest_sq := INF
-	for plant: Plant in _plant_buffer:
-		if plant.stage() != World.PlantStage.READY:
-			continue
-		var dist_sq := center.distance_squared_to(plant.position)
-		if dist_sq < nearest_sq:
-			nearest_sq = dist_sq
-			nearest = plant
-	return nearest
-
-
-func _best_talk_target(gopher: Gopher) -> Gopher:
-	# CMP-01, CMP-03, CMP-06, DES-04: maior Afinidade na Visão; empate no mais próximo.
-	var colony := _colony()
-	if colony == null or not gopher.can_speak():
-		return null
-	var social := colony.social
 	var center := gopher.position
-	colony.gophers_near(center, SIGHT_RADIUS, _gopher_buffer)
+	colony.query_sight(center, _gopher_buffer)
+	var affinities := gopher.affinity
+	var has_affinities := not affinities.is_empty()
+	var cooldown_raw: Variant = colony.social.cooldown_table(gopher.id)
+	var has_cooldowns := cooldown_raw != null
+	var cooldown_dict: Dictionary = cooldown_raw if has_cooldowns else _EMPTY_DICT
+	var now := _world.tick if _world != null else 0
 	var best: Gopher = null
 	var best_affinity := -INF
 	var best_dist_sq := INF
 	for candidate: Gopher in _gopher_buffer:
-		if candidate == gopher or not social.can_talk(gopher, candidate):
-			continue
-		var aff := gopher.affinity_for(candidate.id)
-		if aff <= Social.HATE_AT:
+		if (
+			candidate.talking_to != 0
+			or candidate.stage < Gopher.Stage.TEEN
+			or not candidate.alive
+			or candidate == gopher
+		):
 			continue
 		var dist_sq := center.distance_squared_to(candidate.position)
-		if aff > best_affinity or (aff == best_affinity and dist_sq < best_dist_sq):
-			best_affinity = aff
-			best_dist_sq = dist_sq
-			best = candidate
+		if dist_sq > _SIGHT_RADIUS_SQ:
+			continue
+		var cid := candidate.id
+		var aff := 0.0
+		if has_affinities:
+			aff = float(affinities.get(cid, 0.0))
+			if aff <= Social.HATE_AT:
+				continue
+		if aff < best_affinity or (aff == best_affinity and dist_sq >= best_dist_sq):
+			continue
+		if has_cooldowns and int(cooldown_dict.get(cid, -1)) > now:
+			continue
+		best_affinity = aff
+		best_dist_sq = dist_sq
+		best = candidate
 	return best
 
 

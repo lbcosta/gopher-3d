@@ -3,6 +3,7 @@ extends RefCounted
 # DES-04, DES-05: grade espacial fixa para consultas de vizinhança sem testar todos contra todos.
 
 var _cell_size: float
+var _inv_cell_size: float
 var _cols: int
 var _rows: int
 var _cells: Array[Array] = []
@@ -10,6 +11,7 @@ var _cells: Array[Array] = []
 
 func _init(size: Vector2, cell_size: float) -> void:
 	_cell_size = cell_size
+	_inv_cell_size = 1.0 / cell_size
 	_cols = maxi(1, ceili(size.x / cell_size))
 	_rows = maxi(1, ceili(size.y / cell_size))
 	var total := _cols * _rows
@@ -41,20 +43,24 @@ func query(center: Vector2, radius: float, out: Array) -> void:
 	out.clear()
 	if radius < 0.0:
 		return
-	var min_x := clampi(floori((center.x - radius) / _cell_size), 0, _cols - 1)
-	var max_x := clampi(floori((center.x + radius) / _cell_size), 0, _cols - 1)
-	var min_y := clampi(floori((center.y - radius) / _cell_size), 0, _rows - 1)
-	var max_y := clampi(floori((center.y + radius) / _cell_size), 0, _rows - 1)
+	var min_x := clampi(floori((center.x - radius) * _inv_cell_size), 0, _cols - 1)
+	var max_x := clampi(floori((center.x + radius) * _inv_cell_size), 0, _cols - 1)
+	var min_y := clampi(floori((center.y - radius) * _inv_cell_size), 0, _rows - 1)
+	var max_y := clampi(floori((center.y + radius) * _inv_cell_size), 0, _rows - 1)
 	if min_x == max_x and min_y == max_y:
-		out.append_array(_cells[min_y * _cols + min_x])
+		var single := _cells[min_y * _cols + min_x]
+		if not single.is_empty():
+			out.append_array(single)
 		return
 	for y in range(min_y, max_y + 1):
 		var row_offset := y * _cols
 		for x in range(min_x, max_x + 1):
-			out.append_array(_cells[row_offset + x])
+			var cell := _cells[row_offset + x]
+			if not cell.is_empty():
+				out.append_array(cell)
 
 
 func _cell_index(position: Vector2) -> int:
-	var cx := clampi(floori(position.x / _cell_size), 0, _cols - 1)
-	var cy := clampi(floori(position.y / _cell_size), 0, _rows - 1)
+	var cx := clampi(floori(position.x * _inv_cell_size), 0, _cols - 1)
+	var cy := clampi(floori(position.y * _inv_cell_size), 0, _rows - 1)
 	return cy * _cols + cx

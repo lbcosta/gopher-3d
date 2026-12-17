@@ -9,6 +9,8 @@ var growing_at: int
 var ready_at: int
 # Marcada ao sair do Mundo para Gophers com alvo saberem na hora, sem procurar (CMP-02).
 var gone: bool = false
+# Id do Gopher que comeu a Planta; 0 se sumiu de outro jeito (SOC-12).
+var eaten_by: int = 0
 
 
 func _init(
