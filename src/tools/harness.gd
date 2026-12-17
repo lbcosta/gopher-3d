@@ -43,12 +43,16 @@ func _run() -> void:
 
 	if options["advance"] > 0:
 		game.simulation.advance(options["advance"])
+	var camera: CameraRig = game.get_node("Camera")
 	if options["camera"] != null:
 		var cam: Vector3 = options["camera"]
 		game.look_at_ground(Vector2(cam.x, cam.y), cam.z)
 	else:
-		var camera: CameraRig = game.get_node("Camera")
 		camera.frame_diorama()
+	if options["select"] >= 0:
+		game.select_by_index(options["select"])
+		if game.selection.selected != null:
+			camera.focus = game.selection.selected.position
 
 	var shot_path: String = options["shot"]
 	if not shot_path.is_empty():

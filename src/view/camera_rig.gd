@@ -1,10 +1,13 @@
 class_name CameraRig
 extends Camera3D
-# UI-02, UI-03: câmera de perspectiva com ângulo fixo, zoom limitado e arrasto no plano do Chão.
+# UI-02, UI-03, UI-04: câmera de perspectiva com ângulo fixo, zoom limitado, arrasto e seguir.
 
 const FRAME_MARGIN := 0.05
 const ZOOM_STEP_FACTOR := 0.9
+const FOLLOW_RATE := 8.0
 const _DRAG_BUTTON_MASK := MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE
+
+var following: Gopher = null
 
 var focus: Vector2 = Vector2(World.WIDTH * 0.5, World.DEPTH * 0.5):
 	set(value):
@@ -22,6 +25,14 @@ func _ready() -> void:
 	keep_aspect = KEEP_HEIGHT
 	fov = View.FOV
 	frame_diorama()
+
+
+# UI-04: suavização exponencial garante o mesmo ritmo de aproximação em qualquer FPS.
+func _process(delta: float) -> void:
+	if following == null or not following.alive or delta <= 0.0:
+		return
+	var weight := 1.0 - exp(-FOLLOW_RATE * delta)
+	focus = focus.lerp(following.position, weight)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -67,10 +78,11 @@ func zoom(steps: float) -> void:
 	distance = distance * pow(ZOOM_STEP_FACTOR, steps)
 
 
-# UI-03: arrastar delta pixels move o foco para que o ponto do Chão sob o centro acompanhe o mouse.
+# UI-03, UI-04: arrastar delta pixels move o foco com o mouse e interrompe o seguir.
 func pan_pixels(delta: Vector2) -> void:
 	if delta.is_zero_approx():
 		return
+	following = null
 	var view_size := _viewport_size()
 	if get_viewport() != null:
 		var center := view_size * 0.5

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://src/view/game.gd" id="1_game"]
 [ext_resource type="Script" path="res://src/view/diorama.gd" id="2_diorama"]
 [ext_resource type="Script" path="res://src/view/camera_rig.gd" id="3_camera"]
+[ext_resource type="Script" path="res://src/view/selection_ring.gd" id="4_selection_ring"]
+[ext_resource type="Script" path="res://src/view/name_tag.gd" id="5_name_tag"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.55, 0.72, 0.88, 1)
@@ -46,3 +48,9 @@ script = ExtResource("2_diorama")
 [node name="Camera" type="Camera3D" parent="."]
 script = ExtResource("3_camera")
 fov = 30.0
+
+[node name="SelectionRing" type="MeshInstance3D" parent="."]
+script = ExtResource("4_selection_ring")
+
+[node name="NameTag" type="Node3D" parent="."]
+script = ExtResource("5_name_tag")
