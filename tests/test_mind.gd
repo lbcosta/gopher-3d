@@ -133,3 +133,28 @@ func test_a_colony_that_sees_food_survives_the_first_minutes() -> void:
 	var simulation := Simulation.new(3)
 	simulation.advance(3 * 3600)
 	assert_int(simulation.population()).is_greater(25)
+
+
+# CMP-02: o alvo saiu da Visão.
+func test_gopher_gives_up_a_plant_that_left_its_sight() -> void:
+	_ready_plant(CENTER + Vector2(10, 0))
+	_simulation.advance()
+	assert_int(_gopher.intent).is_equal(Mind.Intent.EAT)
+	_simulation.colony.put(_gopher, CENTER - Vector2(10, 0))
+	_simulation.advance()
+	assert_int(_gopher.intent).is_equal(Mind.Intent.WANDER)
+	assert_object(_gopher.target_plant).is_null()
+
+
+# CMP-05: Comer só perde para Vagar (0.15) por mais de 0.1, ou se ele fica Cheio.
+func test_a_gopher_on_its_way_does_not_waver(
+	satiety: float,
+	intent: int,
+	_test_parameters := [[9.0, Mind.Intent.EAT], [9.6, Mind.Intent.WANDER]]
+) -> void:
+	_ready_plant(CENTER + Vector2(14, 0))
+	_simulation.advance()
+	_gopher.satiety = satiety
+	_gopher.think_in = 0
+	_simulation.advance()
+	assert_int(_gopher.intent).is_equal(intent)
