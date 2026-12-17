@@ -23,12 +23,14 @@ const _BOX_FACES := [
 
 
 # Gira em torno de Y um perfil (raio, altura) de baixo para cima, suavizado.
-static func lathe(profile: PackedVector2Array, segments: int = 32) -> ArrayMesh:
+static func lathe(
+	profile: PackedVector2Array, segments: int = 32, subdivisions: int = _LATHE_SUBDIVISIONS
+) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	if profile.size() < 2:
 		return mesh
 	var ring_segments := maxi(segments, 3)
-	var points := _smooth_profile(profile, _LATHE_SUBDIVISIONS)
+	var points := _smooth_profile(profile, subdivisions)
 	var vertices := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()

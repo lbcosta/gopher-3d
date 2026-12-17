@@ -4,3 +4,5 @@
 
 [node name="PlantModel" type="Node3D"]
 script = ExtResource("1_plant")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
