@@ -53,6 +53,9 @@ const SCALE_BABY := 0.35
 const SCALE_CHILD := 0.55
 const SCALE_TEEN := 0.8
 
+# Tabela densa derivada de SATIETY_LOSS e SPEED_COST para evitar busca em dicionário no Tick.
+static var _satiety_loss_by_speed: PackedFloat64Array = PackedFloat64Array()
+
 var id: int = 0
 var gopher_name: String = ""
 var generation: int = 0
@@ -63,6 +66,11 @@ var satiety: float = MAX_SATIETY
 var position: Vector2 = Vector2.ZERO
 var direction: float = 0.0
 var alive: bool = true
+var timeline: Array[Event] = []
+var hunger_reported: bool = false
+# Contadores mínimos de Passos livres até outro Gopher ou uma Planta poder encostar (DES-02).
+var clear_steps: int = 0
+var plant_clear_steps: int = 0
 
 # Idades em que o Gopher vira criança, adolescente e adulto, nessa ordem (GOP-10).
 var maturity: PackedInt32Array = PackedInt32Array()
@@ -73,6 +81,12 @@ var scale: float = SCALE_BABY
 var hit_radius: float = HIT_RADIUS * SCALE_BABY
 
 
+static func _static_init() -> void:
+	_satiety_loss_by_speed.resize(Speed.size())
+	for level: int in Speed.values():
+		_satiety_loss_by_speed[level] = SATIETY_LOSS * float(SPEED_COST[level])
+
+
 func set_age(value: int) -> void:
 	age = value
 	_update_derived()
@@ -80,7 +94,8 @@ func set_age(value: int) -> void:
 
 func grow() -> bool:
 	age += 1
-	satiety = maxf(0.0, satiety - SATIETY_LOSS * SPEED_COST[speed])
+	var next_satiety := satiety - _satiety_loss_by_speed[speed]
+	satiety = next_satiety if next_satiety > 0.0 else 0.0
 	# Adulto já atingiu escala 1 e não muda mais de Fase (o idoso só entra na E3).
 	if stage == Stage.ADULT:
 		return false
@@ -91,6 +106,8 @@ func grow() -> bool:
 
 func eat(value: float) -> void:
 	satiety = minf(MAX_SATIETY, satiety + value)
+	if not is_hungry():
+		hunger_reported = false
 
 
 func is_hungry() -> bool:
