@@ -10,7 +10,7 @@ Etapa: E4.
 
 ## Conversa
 
-- **SOC-04** — Uma Conversa começa entre dois Gophers que falam (GOP-23), ambos fora de Conversa, quando: um deles, na Intenção Conversar, chega ao outro (o alvo aceita se não odeia quem chegou); ou dois Gophers que Vagam colidem, com chance `Social.CASUAL_CHAT_CHANCE`.
+- **SOC-04** — Uma Conversa começa entre dois Gophers que falam (GOP-23), ambos fora de Conversa, quando: um deles, na Intenção Conversar, chega ao outro (o alvo aceita se não odeia quem chegou; se odeia, recusa, e o par espera o mesmo intervalo de SOC-08, [ADR-0008](../adr/0008-recusa-conta-como-conversa.md)); ou dois Gophers que Vagam colidem, com chance `Social.CASUAL_CHAT_CHANCE`.
 - **SOC-05** — A Conversa dura `Social.CONVERSATION_TICKS` Ticks. Os dois ficam parados, virados um para o outro, com um Balão.
 - **SOC-06** — No fim, cada lado sorteia se gostou, com chance `Social.LIKE_BASE` + Afinidade atual pelo outro / `Social.LIKE_DIVISOR`, limitada entre `Social.LIKE_MIN` e `Social.LIKE_MAX`. Quem gostou soma `Social.LIKE_DELTA` à Afinidade pelo outro; quem não gostou subtrai `Social.DISLIKE_DELTA`. Cada um reduz a própria Solidão em `Social.CONVERSATION_RELIEF`, tendo gostado ou não.
 - **SOC-07** — Dica: no fim da Conversa, se um lado tem Fome e o outro vê uma Planta pronta, quem tem Fome recebe a posição dela como alvo viável de Comer, até ela sumir.
