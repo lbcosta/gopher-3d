@@ -38,6 +38,8 @@ Rode da raiz do repositório ou da worktree, no PowerShell:
 - `tools\testes.cmd`: todos os testes, sem tela (gdUnit4). Um arquivo só: `tools\testes.cmd -a tests/test_x.gd`. Saída 100 é teste reprovado; 105, erro de script.
 - `tools\lint.cmd` e `tools\formato.cmd`: `gdlint` e `gdformat --check` em `src` e `tests`. Para formatar: `tools\formatar.cmd`.
 - `tools\godot.cmd <argumentos>`: o Godot fixado. `GODOT_BIN` troca o executável.
+- **Harness** (precisa de GPU): `tools\godot.cmd --path . res://scenes/harness.tscn -- --seed=1 --gophers=40 --advance=600 --select=0 --camera=50,30,140 --shot=C:/pasta/x.png --measure=10 --no-dof --size=1600x900`. Todos os argumentos são opcionais; `--camera` é foco x, foco z e distância. Termina com uma linha `HARNESS {json}` com Frame p50 e p99 e Tick médio.
+- **Simulação longa** (sem tela): `tools\godot.cmd --headless --path . -s res://src/tools/long_run.gd -- --seed=1 --minutes=10 --out=C:/pasta/pop.csv`. Escreve a população por minuto de jogo.
 
 Os testes importam o projeto antes de rodar, porque um `class_name` novo só existe depois do import. O CI (`.github/workflows/ci.yml`) roda os mesmos três comandos em cada PR.
 
@@ -76,3 +78,5 @@ Versões fixadas na E0:
 O AGY roda com `--model gemini-4-neon-high`. A documentação não diz qual modelo é o mais capaz; este é o primeiro da lista do `agy models`, e entregou bem na issue #5. A saída JSON chega inteira fora de um terminal, e `--mode auto` aprova sozinho as edições e os comandos dos testes, sem regra extra em `settings.json`.
 
 Nos testes parametrizados do gdUnit4, o argumento se chama `_test_parameters`, com sublinhado, senão o gdlint reprova.
+
+No Git Bash, chame os scripts como `./tools/godot.cmd` e com `MSYS_NO_PATHCONV=1`, senão ele estraga os caminhos `res://`.
