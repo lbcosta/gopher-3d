@@ -28,6 +28,18 @@ func test_camera_looks_down_at_the_fixed_angle() -> void:
 	assert_float(_camera.global_position.z).is_greater(20.0)
 
 
+# UI-02, ART-05: a Maquete é a base inteira, não só o Chão.
+func test_opening_view_frames_the_whole_base() -> void:
+	var size := Vector2i(1600, 900)
+	_viewport.size = size
+	_camera.frame_diorama()
+	var base := Rect2(0, 0, World.WIDTH, World.DEPTH).grow(StageSet.MARGIN)
+	var screen := Rect2(Vector2.ZERO, size).grow(-size.x * 0.01)
+	for corner in [base.position, base.end, Vector2(base.position.x, base.end.y)]:
+		var at := _camera.unproject_position(Vector3(corner.x, 0, corner.y))
+		assert_bool(screen.has_point(at)).is_true()
+
+
 # UI-02
 func test_opening_view_frames_the_whole_ground(
 	size: Vector2i, _test_parameters := [[Vector2i(1600, 900)], [Vector2i(900, 900)]]
@@ -41,7 +53,7 @@ func test_opening_view_frames_the_whole_ground(
 		assert_float(margin).is_greater(0.02)
 		tightest = minf(tightest, margin)
 	# Enquadrada, não perdida no meio da mesa.
-	assert_float(tightest).is_less(0.09)
+	assert_float(tightest).is_less(0.14)
 	assert_vector(_camera.focus).is_equal_approx(Vector2(50, 30), Vector2(0.01, 12.0))
 
 
