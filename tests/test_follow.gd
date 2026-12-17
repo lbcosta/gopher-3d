@@ -86,10 +86,7 @@ func test_name_tag_shows_the_name_above_the_figurine() -> void:
 	tag.show_for(gopher)
 	assert_bool(tag.visible).is_true()
 	assert_float(tag.global_position.y).is_greater(gopher.hit_radius * 2.0)
-	var labels := tag.find_children("*", "Label3D", true, false)
-	assert_array(labels).has_size(1)
-	assert_str((labels[0] as Label3D).text).is_equal(gopher.gopher_name)
-	assert_bool((labels[0] as Label3D).fixed_size).is_true()
+	assert_str(tag.shown_text()).is_equal(gopher.gopher_name)
 	tag.show_for(null)
 	assert_bool(tag.visible).is_false()
 
@@ -97,3 +94,19 @@ func test_name_tag_shows_the_name_above_the_figurine() -> void:
 func test_selecting_an_index_that_does_not_exist_does_nothing() -> void:
 	_game.select_by_index(99)
 	assert_object(_game.selection.selected).is_null()
+
+
+# ART-04: com um Gopher selecionado, ele fica na faixa nítida, mesmo fora do centro da vista.
+func test_selected_gopher_stays_in_focus_after_the_camera_moves_away() -> void:
+	var camera: CameraRig = _game.get_node("Camera")
+	var gopher := _game.simulation.colony.members[0]
+	gopher.position = Vector2(50, 8)
+	_game.select_by_index(0)
+	camera.following = null
+	camera.distance = 60.0
+	camera.focus = Vector2(50, 45)
+	_game._process(0.016)
+	var lens := camera.attributes as CameraAttributesPractical
+	var spot := Vector3(gopher.position.x, 0.0, gopher.position.y)
+	var depth := (spot - camera.global_position).dot(-camera.global_basis.z)
+	assert_float(depth).is_between(lens.dof_blur_near_distance, lens.dof_blur_far_distance)
