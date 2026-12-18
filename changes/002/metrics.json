@@ -1,7 +1,7 @@
 {
   "change": "002",
   "branch": "change/002",
-  "state": "in-progress",
+  "state": "merged",
   "created_at": "2026-12-18T13:57:44.024736+00:00",
   "route": [
     "spec",
@@ -88,6 +88,10 @@
     {
       "state": "in-progress",
       "at": "2026-12-18T14:07:00.993188+00:00"
+    },
+    {
+      "state": "merged",
+      "at": "2026-12-18T14:18:13.123549+00:00"
     }
   ],
   "quota_ceiling": {
@@ -116,5 +120,35 @@
       "report": "changes/002/verification-1.md"
     }
   ],
-  "verify_attempts": 0
+  "verify_attempts": 0,
+  "merged_at": "2026-12-18T14:18:13.123507+00:00",
+  "summary": {
+    "cost_usd": 1.663612,
+    "cost_unknown_calls": 0,
+    "tokens": {
+      "openai": {
+        "input_tokens": 2441840,
+        "cached_input_tokens": 2321394,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 26546,
+        "reasoning_output_tokens": 4153
+      },
+      "google": {
+        "input_tokens": 88943,
+        "output_tokens": 14485,
+        "thinking_tokens": 13864,
+        "cache_read_tokens": 279400,
+        "total_tokens": 103428
+      }
+    },
+    "verification_rounds": 1,
+    "writer": [
+      "openai/gpt-6.2-sol"
+    ],
+    "verifiers": [
+      "google/gemini-4-neon"
+    ],
+    "quota_wait_hours": 0,
+    "fixes": null
+  }
 }
