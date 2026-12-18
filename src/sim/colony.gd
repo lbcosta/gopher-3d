@@ -26,6 +26,8 @@ var _grid: SpatialGrid
 var _sight_grid: SpatialGrid
 var _next_id: int = 1
 var _by_id: Dictionary = {}
+# Guarda o nome da admissão mesmo quando o Gopher sai e o nome volta ao sorteio.
+var _name_history: Dictionary[int, String] = {}
 var _event_subjects: Array[Gopher] = []
 var _max_step: float = 0.0
 var _growth_rate: float = 0.0
@@ -102,6 +104,7 @@ func add(gopher: Gopher) -> void:
 		gopher.gopher_name = _names.draw(_rng)
 	members.append(gopher)
 	_by_id[gopher.id] = gopher
+	_name_history[gopher.id] = gopher.gopher_name
 	_grid.insert(gopher, gopher.position)
 	_sight_grid.insert(gopher, gopher.position)
 	_invalidate_clear_steps()
@@ -140,6 +143,10 @@ func by_id(id: int) -> Gopher:
 	if gopher != null and gopher.alive and not gopher.left:
 		return gopher
 	return null
+
+
+func name_of(id: int) -> String:
+	return _name_history.get(id, "")
 
 
 func put(gopher: Gopher, position: Vector2) -> void:

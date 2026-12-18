@@ -14,6 +14,130 @@ func _colony(rng_seed: int, count: int) -> Colony:
 	return colony
 
 
+# GOP-05
+func test_name_of_resolves_supplied_and_drawn_names() -> void:
+	var colony := _colony(9, 0)
+	var named := colony.new_gopher()
+	named.gopher_name = "Nome fornecido"
+	colony.add(named)
+	var unnamed := colony.new_gopher()
+	colony.add(unnamed)
+
+	(
+		assert_str(colony.name_of(named.id))
+		. override_failure_message("O histórico deve guardar o nome fornecido na admissão.")
+		. is_equal("Nome fornecido")
+	)
+	(
+		assert_str(unnamed.gopher_name)
+		. override_failure_message("A Colônia deve sortear um nome.")
+		. is_not_empty()
+	)
+	(
+		assert_str(colony.name_of(unnamed.id))
+		. override_failure_message("O histórico deve guardar o nome sorteado na admissão.")
+		. is_equal(unnamed.gopher_name)
+	)
+	for gopher: Gopher in [named, unnamed]:
+		(
+			assert_bool(colony.by_id(gopher.id) == gopher)
+			. override_failure_message("O índice de vivos deve devolver o próprio Gopher.")
+			. is_true()
+		)
+
+
+# GOP-05
+func test_name_of_returns_empty_for_unknown_ids() -> void:
+	var colony := _colony(10, 1)
+	var other_colony := _colony(11, 2)
+	var foreign_id := other_colony.members[1].id
+
+	for id: int in [0, -1, foreign_id, foreign_id + 1]:
+		(
+			assert_str(colony.name_of(id))
+			. override_failure_message("O ID %d não foi atribuído por esta Colônia." % id)
+			. is_empty()
+		)
+
+
+# GOP-05, GOP-31
+func test_name_history_survives_removal_and_name_reuse(
+	departed: bool, _test_parameters := [[false], [true]]
+) -> void:
+	var colony := _colony(12, 0)
+	var rng := _rng(13)
+	# Reserva os outros nomes para que o próximo sorteio reutilize o nome liberado.
+	for i in colony._names.size() - 1:
+		colony._names.draw(rng)
+	var gopher := colony.new_gopher()
+	colony.add(gopher)
+	var original_id := gopher.id
+	var original_name := gopher.gopher_name
+	var removed: WeakRef = weakref(gopher)
+	gopher.alive = departed
+	gopher.exiled = departed
+	gopher.left = departed
+
+	colony.remove_dead()
+	gopher = null
+
+	(
+		assert_array(colony.members)
+		. override_failure_message("A lista de membros deve ficar vazia.")
+		. is_empty()
+	)
+	(
+		assert_bool(colony._by_id.has(original_id))
+		. override_failure_message("O ID removido deve sair do índice de vivos.")
+		. is_false()
+	)
+	(
+		assert_object(colony.by_id(original_id))
+		. override_failure_message("A consulta de vivos deve devolver null para o ID removido.")
+		. is_null()
+	)
+	(
+		assert_str(colony.name_of(original_id))
+		. override_failure_message("O nome original deve continuar no histórico após a remoção.")
+		. is_equal(original_name)
+	)
+	(
+		assert_object(removed.get_ref())
+		. override_failure_message("A Colônia deve soltar todas as referências ao Gopher removido.")
+		. is_null()
+	)
+
+	var successor := colony.new_gopher()
+	colony.add(successor)
+	(
+		assert_int(successor.id)
+		. override_failure_message("O sucessor deve receber outro ID.")
+		. is_not_equal(original_id)
+	)
+	(
+		assert_str(successor.gopher_name)
+		. override_failure_message("O nome reutilizado deve receber o sufixo romano II.")
+		. is_equal(original_name + " II")
+	)
+	(
+		assert_str(colony.name_of(successor.id))
+		. override_failure_message("O ID do sucessor deve resolver o nome com o sufixo.")
+		. is_equal(successor.gopher_name)
+	)
+	(
+		assert_str(colony.name_of(original_id))
+		. override_failure_message("O ID removido deve continuar resolvendo o nome original.")
+		. is_equal(original_name)
+	)
+	(
+		assert_object(colony.by_id(original_id))
+		. override_failure_message(
+			"A reutilização do nome não deve restaurar o ID no índice de vivos."
+		)
+		. is_null()
+	)
+
+
 # SIM-07, GOP-04, GOP-05
 func test_initial_gophers_have_distinct_names_and_cycle_the_palette() -> void:
 	var colony := _colony(1, 40)
@@ -91,9 +215,29 @@ func test_initial_gophers_do_not_overlap_each_other_or_the_plants() -> void:
 			)
 
 
-# SIM-08
+# SIM-08, GOP-05
 func test_colony_never_passes_its_limit() -> void:
-	assert_int(_colony(6, 500).members.size()).is_equal(Colony.MAX_GOPHERS)
+	var colony := _colony(6, 500)
+	var next_id := colony.members[-1].id + 1
+	var rejected := colony.new_gopher()
+	rejected.gopher_name = "Nome rejeitado"
+	colony.add(rejected)
+
+	(
+		assert_int(colony.members.size())
+		. override_failure_message("A Colônia deve respeitar o limite de membros.")
+		. is_equal(Colony.MAX_GOPHERS)
+	)
+	(
+		assert_int(rejected.id)
+		. override_failure_message("O Gopher rejeitado deve ficar sem ID.")
+		. is_zero()
+	)
+	(
+		assert_str(colony.name_of(next_id))
+		. override_failure_message("O próximo ID livre deve continuar ausente do histórico.")
+		. is_empty()
+	)
 
 
 # DES-04
