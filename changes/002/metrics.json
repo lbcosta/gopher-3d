@@ -1,7 +1,7 @@
 {
   "change": "002",
   "branch": "change/002",
-  "state": "open",
+  "state": "waiting-approval",
   "created_at": "2026-12-18T13:57:44.024736+00:00",
   "route": [
     "spec",
@@ -11,11 +11,40 @@
     "verify",
     "integrate"
   ],
-  "calls": [],
+  "calls": [
+    {
+      "step": "spec",
+      "round": 1,
+      "attempt": 1,
+      "at": "2026-12-18T14:00:24.108757+00:00",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "ok": true,
+      "reason": "",
+      "cost_usd": 0.588022,
+      "usage": {
+        "input_tokens": 329395,
+        "cached_input_tokens": 292955,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4483,
+        "reasoning_output_tokens": 26
+      },
+      "seconds": 110.245
+    }
+  ],
   "state_history": [
     {
       "state": "open",
       "at": "2026-12-18T13:57:44.024736+00:00"
+    },
+    {
+      "state": "waiting-approval",
+      "at": "2026-12-18T14:00:24.113972+00:00"
     }
-  ]
+  ],
+  "quota_ceiling": {
+    "openai": "inactive: no 5-hour quota reader for openai"
+  }
 }
