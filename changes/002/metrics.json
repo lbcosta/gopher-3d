@@ -72,5 +72,13 @@
   "quota_ceiling": {
     "openai": "inactive: no 5-hour quota reader for openai"
   },
-  "phase": "gates"
+  "phase": "verify",
+  "gates": [
+    {
+      "round": 1,
+      "passed": true,
+      "at": "2026-12-18T14:16:21.669427+00:00"
+    }
+  ],
+  "feedback": null
 }
