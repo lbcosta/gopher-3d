@@ -1,0 +1,64 @@
+# The route of a change: the steps run in the order written here (R1).
+# The kit refuses a step out of this order and rejects a route that breaks
+# its invariants: spec before approve before write, gates before verify,
+# verify before integrate, and verify is always present (R3, R8, R23).
+#
+# Model steps name a tier, never a model. The kit takes the provider of each
+# role from [providers] in ai-kit.toml and the model of that provider at that
+# tier from model-tiers.toml (R34). Tier 1 is the strongest. Efforts decided
+# by Leo on 2026-12-17.
+
+[[steps]]
+name = "spec"
+# Tier 1 (Opus 5.5 with Claude), decided by Leo on 2026-12-17.
+tier = 1
+effort = "medium"
+# 2 attempts, decided by Leo on 2026-12-17.
+max_attempts = 2
+max_turns = 20
+timeout_minutes = 30
+# An Edit rule, not a Write rule: Claude Code 2.1.347 denies Write(path)
+# even on the right path, and an Edit rule lets Write create the file there.
+allowed_tools = ["Read", "Grep", "Glob", "Edit(changes/*/spec.md)"]
+done_when = "changes/NNN/spec.md exists and has a '## Code seams' section"
+
+[[steps]]
+name = "approve"
+done_when = "a human ran `kit approve NNN` and changes/NNN/approval.md exists"
+
+[[steps]]
+name = "write"
+# Tier 2 (Sonnet 5.5 with Claude), decided by Leo on 2026-12-17.
+tier = 2
+effort = "medium"
+# 2 attempts per round, decided by Leo on 2026-12-17. Gate failures count here (R6).
+max_attempts = 2
+max_turns = 60
+timeout_minutes = 60
+allowed_tools = ["Read", "Grep", "Glob", "Edit", "Write"]
+done_when = "the writer finished without a denial or a stop"
+
+[[steps]]
+name = "gates"
+done_when = "every command in [gates] of ai-kit.toml exited 0"
+
+[[steps]]
+name = "verify"
+# Tier 2 (Gemini 4 Neon with Google), decided by Leo on 2026-12-17. When the
+# verifier's provider is unavailable, the fallback provider of ai-kit.toml
+# verifies at this tier; if that gives the writer's model, one tier up (R3).
+tier = 2
+effort = "medium"
+# The AGY has no turn limit, so verification has only a time limit.
+timeout_minutes = 30
+# Unreadable or failed verifications allowed per round before the change
+# stops: 2, decided by Leo on 2026-12-17.
+max_attempts = 2
+max_rejections = 2
+# The fallback runs in Claude Code, which has turns: 30, the verifier limit of C27.
+fallback_max_turns = 30
+done_when = "a verification report with no coded finding"
+
+[[steps]]
+name = "integrate"
+done_when = "the kit merged the change, or it waits for a human because of [merge] human_review_paths"
