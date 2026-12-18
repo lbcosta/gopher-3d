@@ -1,0 +1,21 @@
+{
+  "change": "002",
+  "branch": "change/002",
+  "state": "open",
+  "created_at": "2026-12-18T13:57:44.024736+00:00",
+  "route": [
+    "spec",
+    "approve",
+    "write",
+    "gates",
+    "verify",
+    "integrate"
+  ],
+  "calls": [],
+  "state_history": [
+    {
+      "state": "open",
+      "at": "2026-12-18T13:57:44.024736+00:00"
+    }
+  ]
+}
