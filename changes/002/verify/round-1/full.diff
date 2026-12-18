@@ -1,0 +1,1673 @@
+diff --git a/src/sim/colony.gd b/src/sim/colony.gd
+index 8932322..f44cb06 100644
+--- a/src/sim/colony.gd
++++ b/src/sim/colony.gd
+@@ -18,6 +18,7 @@ var members: Array[Gopher] = []
+ var world: World
+ var mind: Mind
+ var social: Social
++var family: Family
+ var events: Array[Event] = []
+ 
+ var _rng: RandomNumberGenerator
+@@ -28,7 +29,7 @@ var _next_id: int = 1
+ var _by_id: Dictionary = {}
+ # Guarda o nome da admissão mesmo quando o Gopher sai e o nome volta ao sorteio.
+ var _name_history: Dictionary[int, String] = {}
+-var _event_subjects: Array[Gopher] = []
++var _event_recipients: Array[Array] = []
+ var _max_step: float = 0.0
+ var _growth_rate: float = 0.0
+ var _max_other_rate: float = 0.0
+@@ -44,6 +45,7 @@ func _init(rng: RandomNumberGenerator, colony_world: World) -> void:
+ 	_rng = rng
+ 	world = colony_world
+ 	social = Social.new(rng, self)
++	family = Family.new(rng, self)
+ 	mind = Mind.new(world, self)
+ 	_names = NameBook.new()
+ 	_grid = SpatialGrid.new(Vector2(World.WIDTH, World.DEPTH), _COLLISION_CELL)
+@@ -76,7 +78,7 @@ func _init(rng: RandomNumberGenerator, colony_world: World) -> void:
+ 
+ func populate(count: int) -> void:
+ 	# SIM-07, SIM-08, GOP-04, GOP-12: cria Gophers da Geração 0 sem passar do teto.
+-	var target := maxi(0, mini(count, MAX_GOPHERS - members.size()))
++	var target := maxi(0, mini(count, MAX_GOPHERS - living_count()))
+ 	if target == 0:
+ 		return
+ 	var palette: Array[int] = []
+@@ -96,7 +98,7 @@ func populate(count: int) -> void:
+ 
+ 
+ func add(gopher: Gopher) -> void:
+-	if members.size() >= MAX_GOPHERS:
++	if not has_room():
+ 		return
+ 	gopher.id = _next_id
+ 	_next_id += 1
+@@ -111,17 +113,32 @@ func add(gopher: Gopher) -> void:
+ 	gopher.plant_clear_steps = 0
+ 
+ 
+-func new_gopher() -> Gopher:
+-	# GOP-01, GOP-02, GOP-06..GOP-11: nasce bebê, satisfeito, com Traços e direção sorteados.
+-	var gopher := Gopher.new()
+-	gopher.coat = _rng.randi_range(0, Gopher.Coat.size() - 1)
+-	gopher.speed = _rng.randi_range(0, Gopher.Speed.size() - 1)
+-	gopher.metabolism = _rng.randi_range(0, Gopher.Metabolism.size() - 1)
+-	gopher.lifespan_level = _rng.randi_range(0, Gopher.Lifespan.size() - 1)
++func living_count() -> int:
++	var count := 0
++	for gopher in members:
++		if gopher.is_present():
++			count += 1
++	return count
++
++
++func has_room() -> bool:
++	return members.size() < MAX_GOPHERS or living_count() < MAX_GOPHERS
++
++
++func new_gopher(gopher: Gopher = null) -> Gopher:
++	# GOP-01, GOP-02, GOP-06..GOP-11: aplica os Traços antes de calcular o estado do bebê.
++	var founder := gopher == null
++	if founder:
++		gopher = Gopher.new()
++		gopher.coat = _rng.randi_range(0, Gopher.Coat.size() - 1)
++		gopher.speed = _rng.randi_range(0, Gopher.Speed.size() - 1)
++		gopher.metabolism = _rng.randi_range(0, Gopher.Metabolism.size() - 1)
++		gopher.lifespan_level = _rng.randi_range(0, Gopher.Lifespan.size() - 1)
+ 	var lifespan_factor := _rng.randf_range(Gopher.LIFESPAN_JITTER_MIN, Gopher.LIFESPAN_JITTER_MAX)
+ 	gopher.lifespan = roundi(float(Gopher.LIFESPAN[gopher.lifespan_level]) * lifespan_factor)
+-	gopher.generosity = _rng.randi_range(0, Gopher.Generosity.size() - 1)
+-	gopher.neediness = _rng.randi_range(0, Gopher.Neediness.size() - 1)
++	if founder:
++		gopher.generosity = _rng.randi_range(0, Gopher.Generosity.size() - 1)
++		gopher.neediness = _rng.randi_range(0, Gopher.Neediness.size() - 1)
+ 	gopher.maturity = PackedInt32Array(
+ 		[
+ 			_draw_maturity(Gopher.Stage.CHILD),
+@@ -157,14 +174,15 @@ func put(gopher: Gopher, position: Vector2) -> void:
+ 
+ func begin_tick() -> void:
+ 	events.clear()
+-	_event_subjects.clear()
++	_event_recipients.clear()
+ 
+ 
+ func deliver_events() -> void:
+ 	# Entrega cada Evento na Linha do tempo do seu Gopher e solta as referências temporárias.
+-	for i in events.size():
+-		_event_subjects[i].timeline.append(events[i])
+-	_event_subjects.clear()
++	for i in _event_recipients.size():
++		for recipient: Gopher in _event_recipients[i]:
++			recipient.timeline.append(events[i])
++	_event_recipients.clear()
+ 
+ 
+ func act(gopher: Gopher) -> void:
+@@ -224,7 +242,10 @@ func act(gopher: Gopher) -> void:
+ 			return
+ 	else:
+ 		# SOC-04: verifica chegada ao alvo de Conversar antes do Passo, porque o Passo quicaria.
+-		if gopher.intent == Mind.Intent.TALK and _try_start_targeted_chat(gopher):
++		if (
++			(gopher.intent == Mind.Intent.TALK and _try_start_targeted_chat(gopher))
++			or (gopher.intent == Mind.Intent.SEEK_MATE and _reached_mate(gopher))
++		):
+ 			return
+ 		# GOP-15: só na Intenção Vagar o Gopher sorteia giro antes do Passo.
+ 		if gopher.intent == Mind.Intent.WANDER and _rng.randf() < Gopher.TURN_CHANCE:
+@@ -352,6 +373,7 @@ func remove_dead() -> void:
+ 				members[write] = gopher
+ 			write += 1
+ 		else:
++			family.dissolve(gopher)
+ 			if gopher.talking_to != 0:
+ 				social.cancel_conversation(gopher)
+ 			_grid.remove(gopher, gopher.position)
+@@ -490,20 +512,21 @@ func _check_death(gopher: Gopher) -> bool:
+ 
+ 
+ func _die(gopher: Gopher, event_type: int) -> void:
++	family.dissolve(gopher)
+ 	gopher.alive = false
+ 	social.cancel_conversation(gopher)
+ 	record_event(event_type, gopher)
+ 
+ 
+ func _act_exiled(gopher: Gopher) -> bool:
+-	if _touches_edge(gopher):
+-		gopher.left = true
+-		return true
+-	try_step(gopher)
+-	if _touches_edge(gopher):
+-		gopher.left = true
+-		return true
+-	return false
++	if gopher.mate != 0:
++		family.dissolve(gopher)
++	if not _touches_edge(gopher):
++		try_step(gopher)
++		if not _touches_edge(gopher):
++			return false
++	gopher.left = true
++	return true
+ 
+ 
+ func _touches_edge(gopher: Gopher) -> bool:
+@@ -525,12 +548,19 @@ func _try_gift_pair(a: Gopher, b: Gopher) -> void:
+ 		social.try_gift(b, a)
+ 
+ 
++static func within_touch(a: Gopher, b: Gopher, step: float) -> bool:
++	var reach := a.hit_radius + b.hit_radius + step
++	return a.position.distance_squared_to(b.position) <= reach * reach
++
++
++func _reached_mate(gopher: Gopher) -> bool:
++	var mate := by_id(gopher.target_gopher)
++	return mate != null and within_touch(gopher, mate, gopher.step_size)
++
++
+ func _try_start_targeted_chat(gopher: Gopher) -> bool:
+ 	var target := by_id(gopher.target_gopher)
+-	if target == null:
+-		return false
+-	var reach := gopher.hit_radius + target.hit_radius + gopher.step_size
+-	if gopher.position.distance_squared_to(target.position) > reach * reach:
++	if target == null or not within_touch(gopher, target, gopher.step_size):
+ 		return false
+ 	# SOC-10: ao chegar para uma Conversa, quem toca um Gopher com Fome tenta uma Doação.
+ 	_try_gift_pair(gopher, target)
+@@ -550,11 +580,17 @@ func _invalidate_clear_steps() -> void:
+ 		member.clear_steps = 0
+ 
+ 
+-func record_event(event_type: int, gopher: Gopher, detail: int = 0) -> void:
++func record_event(
++	event_type: int, gopher: Gopher, detail: int = 0, others: Array[Gopher] = []
++) -> void:
+ 	var event_tick := world.tick if world != null else 0
+ 	var event := Event.new(event_type, event_tick, gopher.id, gopher.gopher_name, detail)
++	var recipients: Array[Gopher] = [gopher]
++	for other in others:
++		event.others.append({"id": other.id, "name": other.gopher_name})
++		recipients.append(other)
+ 	events.append(event)
+-	_event_subjects.append(gopher)
++	_event_recipients.append(recipients)
+ 
+ 
+ func _draw_maturity(stage: int) -> int:
+@@ -575,6 +611,17 @@ func _find_spawn_position(radius: float) -> Vector2:
+ 	return last
+ 
+ 
++func find_birth_position(midpoint: Vector2) -> Vector2:
++	# REP-05: reserva o Raio adulto e só admite o Filhote se houver espaço livre.
++	for _i in Gopher.SPAWN_ATTEMPTS:
++		var angle := _rng.randf_range(0.0, TAU)
++		var distance := 4.0 * sqrt(_rng.randf())
++		var candidate := midpoint + Vector2.from_angle(angle) * distance
++		if _is_spawn_free(candidate, Gopher.HIT_RADIUS):
++			return candidate
++	return Vector2.INF
++
++
+ func _is_spawn_free(candidate: Vector2, radius: float) -> bool:
+ 	if candidate.x < radius or candidate.x > World.WIDTH - radius:
+ 		return false
+@@ -582,6 +629,8 @@ func _is_spawn_free(candidate: Vector2, radius: float) -> bool:
+ 		return false
+ 	_grid.query(candidate, radius + Gopher.HIT_RADIUS, _query_buffer)
+ 	for other: Gopher in _query_buffer:
++		if not other.is_present():
++			continue
+ 		var min_dist := radius + other.hit_radius
+ 		if candidate.distance_squared_to(other.position) < min_dist * min_dist:
+ 			return false
+diff --git a/src/sim/couple.gd b/src/sim/couple.gd
+new file mode 100644
+index 0000000..935bff9
+--- /dev/null
++++ b/src/sim/couple.gd
+@@ -0,0 +1,12 @@
++class_name Couple
++extends RefCounted
++# REP-01, REP-04: o Casal guarda IDs e distingue o primeiro Filhote dos seguintes.
++
++var a_id: int
++var b_id: int
++var last_birth_tick: int = -1
++
++
++func _init(first_id: int, second_id: int) -> void:
++	a_id = first_id
++	b_id = second_id
+diff --git a/src/sim/event.gd b/src/sim/event.gd
+index 8d3b29f..ebcdb53 100644
+--- a/src/sim/event.gd
++++ b/src/sim/event.gd
+@@ -1,9 +1,9 @@
+ class_name Event
+ extends RefCounted
+ # GOP-32, GOP-33: registro de acontecimentos da Colônia para o Log e Linhas do tempo.
+-# Guarda só o id e o nome do Gopher, nunca a referência, para não criar ciclos em RefCounted.
++# Guarda os IDs e nomes dos participantes, para não criar ciclos em RefCounted.
+ 
+-enum Type { STAGE_CHANGED, HUNGRY, STARVED, OLD_AGE, LONELINESS, EXILED }
++enum Type { STAGE_CHANGED, HUNGRY, STARVED, OLD_AGE, LONELINESS, EXILED, COUPLE, BIRTH }
+ enum Severity { INFO, WARNING, LOSS }
+ 
+ const _SEVERITY := {
+@@ -13,6 +13,8 @@ const _SEVERITY := {
+ 	Type.OLD_AGE: Severity.LOSS,
+ 	Type.LONELINESS: Severity.LOSS,
+ 	Type.EXILED: Severity.LOSS,
++	Type.COUPLE: Severity.INFO,
++	Type.BIRTH: Severity.INFO,
+ }
+ const _STAGE_LABELS := {
+ 	Gopher.Stage.BABY: "bebê",
+@@ -34,6 +36,7 @@ var tick: int = 0
+ var subject_id: int = 0
+ var subject_name: String = ""
+ var detail: int = 0
++var others: Array[Dictionary] = []
+ 
+ 
+ func _init(
+@@ -54,10 +57,23 @@ func severity() -> int:
+ 	return _SEVERITY.get(type, Severity.INFO)
+ 
+ 
+-func message() -> String:
++func message(format_name: Callable = Callable()) -> String:
++	var subject := _display_name(subject_id, subject_name, format_name)
+ 	if type == Type.STAGE_CHANGED:
+-		return "%s virou %s" % [subject_name, _STAGE_LABELS.get(detail, "")]
++		return "%s virou %s" % [subject, _STAGE_LABELS.get(detail, "")]
++	if type == Type.COUPLE or type == Type.BIRTH:
++		var partner := _display_name(others[0]["id"], others[0]["name"], format_name)
++		if type == Type.COUPLE:
++			return "%s e %s formaram um Casal" % [subject, partner]
++		var child := _display_name(others[1]["id"], others[1]["name"], format_name)
++		return "%s e %s tiveram %s" % [subject, partner, child]
+ 	var template: String = _MESSAGE_TEMPLATES.get(type, "")
+ 	if template.is_empty():
+ 		return ""
+-	return template % subject_name
++	return template % subject
++
++
++static func _display_name(id: int, gopher_name: String, format_name: Callable) -> String:
++	if format_name.is_valid() and not gopher_name.is_empty():
++		return format_name.call(id, gopher_name)
++	return gopher_name
+diff --git a/src/sim/family.gd b/src/sim/family.gd
+new file mode 100644
+index 0000000..544733d
+--- /dev/null
++++ b/src/sim/family.gd
+@@ -0,0 +1,175 @@
++class_name Family
++extends RefCounted
++
++const BREED_MIN_SATIETY := 7
++const BREED_INTERVAL_TICKS := 3600
++const BREED_COST := 3
++const MUTATION_CHANCE := 0.1
++const PARENT_AFFINITY := 50
++const POP_MIN := 20
++const POP_MAX := 120
++
++var couples: Array[Couple] = []
++
++var _rng: RandomNumberGenerator
++var _colony_ref: WeakRef
++var _completed_ids := PackedInt32Array()
++var _completion_tick := -1
++
++
++func _init(rng: RandomNumberGenerator, colony: Colony) -> void:
++	_rng = rng
++	_colony_ref = weakref(colony)
++
++
++func can_pair(a: Gopher, b: Gopher) -> bool:
++	var colony := _colony()
++	if a == null or b == null or a == b or colony == null:
++		return false
++	if not _is_active_adult(colony, a) or not _is_active_adult(colony, b):
++		return false
++	if a.mate != 0 or b.mate != 0 or not a.loves(b.id) or not b.loves(a.id):
++		return false
++	# REP-02: ancestralidade vazia não implica parentesco.
++	if (
++		a.parent_ids.has(b.id)
++		or b.parent_ids.has(a.id)
++		or a.child_ids.has(b.id)
++		or b.child_ids.has(a.id)
++	):
++		return false
++	for parent_id in a.parent_ids:
++		if b.parent_ids.has(parent_id):
++			return false
++	return true
++
++
++func pair(a: Gopher, b: Gopher) -> void:
++	if not can_pair(a, b):
++		return
++	couples.append(Couple.new(a.id, b.id))
++	a.mate = b.id
++	b.mate = a.id
++	_colony().record_event(Event.Type.COUPLE, a, 0, [b])
++
++
++func couple_of(gopher: Gopher) -> Couple:
++	if gopher == null or gopher.mate == 0:
++		return null
++	for couple in couples:
++		if (
++			(couple.a_id == gopher.id and couple.b_id == gopher.mate)
++			or (couple.b_id == gopher.id and couple.a_id == gopher.mate)
++		):
++			return couple
++	return null
++
++
++func dissolve(gopher: Gopher) -> void:
++	# REP-03: preserva os IDs históricos e limpa o vínculo antes da remoção.
++	var couple := couple_of(gopher)
++	if couple != null:
++		couples.erase(couple)
++		var partner := _colony().by_id(gopher.mate)
++		if partner != null:
++			partner.mate = 0
++	gopher.mate = 0
++
++
++func can_breed(couple: Couple) -> bool:
++	if couple == null or not couples.has(couple):
++		return false
++	var colony := _colony()
++	if colony == null:
++		return false
++	var a := colony.by_id(couple.a_id)
++	var b := colony.by_id(couple.b_id)
++	return (
++		_is_active_adult(colony, a)
++		and _is_active_adult(colony, b)
++		and a.satiety >= BREED_MIN_SATIETY
++		and b.satiety >= BREED_MIN_SATIETY
++		and (
++			couple.last_birth_tick < 0
++			or colony.world.tick - couple.last_birth_tick >= BREED_INTERVAL_TICKS
++		)
++		and colony.has_room()
++	)
++
++
++func make_child(a: Gopher, b: Gopher) -> Gopher:
++	# REP-06..REP-08: cada Traço tem seu próprio sorteio de Herança e Mutação.
++	var child := Gopher.new()
++	child.coat = _inherit(a.coat, b.coat, Gopher.Coat.size())
++	child.speed = _inherit(a.speed, b.speed, Gopher.Speed.size())
++	child.lifespan_level = _inherit(a.lifespan_level, b.lifespan_level, Gopher.Lifespan.size())
++	child.generosity = _inherit(a.generosity, b.generosity, Gopher.Generosity.size())
++	child.neediness = _inherit(a.neediness, b.neediness, Gopher.Neediness.size())
++	child.metabolism = _inherit(a.metabolism, b.metabolism, Gopher.Metabolism.size())
++	_colony().new_gopher(child)
++	child.generation = maxi(a.generation, b.generation) + 1
++	child.parent_ids = PackedInt32Array([a.id, b.id])
++	return child
++
++
++func note_conversation(a_id: int, b_id: int, tick: int) -> void:
++	if tick != _completion_tick:
++		_completed_ids.clear()
++		_completion_tick = tick
++	_completed_ids.append(a_id)
++	_completed_ids.append(b_id)
++
++
++func update() -> void:
++	# SIM-09: consome somente as Conversas que concluíram no item 3, antes dos nascimentos.
++	var colony := _colony()
++	if colony == null:
++		_completed_ids.clear()
++		return
++	if _completion_tick == colony.world.tick:
++		for i in range(0, _completed_ids.size(), 2):
++			pair(colony.by_id(_completed_ids[i]), colony.by_id(_completed_ids[i + 1]))
++	_completed_ids.clear()
++	for couple in couples:
++		if not can_breed(couple):
++			continue
++		var a := colony.by_id(couple.a_id)
++		var b := colony.by_id(couple.b_id)
++		if Colony.within_touch(a, b, maxf(a.step_size, b.step_size)):
++			_try_birth(colony, couple, a, b)
++
++
++func _try_birth(colony: Colony, couple: Couple, a: Gopher, b: Gopher) -> void:
++	var position := colony.find_birth_position(a.position.lerp(b.position, 0.5))
++	if position == Vector2.INF:
++		return
++	var child := make_child(a, b)
++	child.position = position
++	colony.add(child)
++	for parent: Gopher in [a, b]:
++		parent.satiety -= BREED_COST
++		parent.child_ids.append(child.id)
++		parent.change_affinity(child.id, PARENT_AFFINITY)
++		child.change_affinity(parent.id, PARENT_AFFINITY)
++	couple.last_birth_tick = colony.world.tick
++	colony.record_event(Event.Type.BIRTH, a, 0, [b, child])
++
++
++func _inherit(a_level: int, b_level: int, level_count: int) -> int:
++	var inherited := a_level if _rng.randf() < 0.5 else b_level
++	if _rng.randf() < MUTATION_CHANCE:
++		return _rng.randi_range(0, level_count - 1)
++	return inherited
++
++
++func _is_active_adult(colony: Colony, gopher: Gopher) -> bool:
++	return (
++		gopher != null
++		and gopher.stage == Gopher.Stage.ADULT
++		and not gopher.exiled
++		and colony.by_id(gopher.id) == gopher
++	)
++
++
++func _colony() -> Colony:
++	return _colony_ref.get_ref() as Colony
+diff --git a/src/sim/mind.gd b/src/sim/mind.gd
+index e81b2a1..7c20b64 100644
+--- a/src/sim/mind.gd
++++ b/src/sim/mind.gd
+@@ -3,7 +3,7 @@ extends RefCounted
+ # CMP-01..CMP-06, CMP-08, CMP-09, GOP-16, SOC-07, SOC-12, SOC-14:
+ # percepção, Intenção com histerese, saída de Expulsão, Dica, Rivalidade, orientação e Humor.
+ 
+-enum Intent { LEAVE, EAT, TALK, WANDER }
++enum Intent { LEAVE, EAT, TALK, SEEK_MATE, WANDER }
+ enum Mood { EXILED, ANGRY, HUNGRY, LONELY, IN_LOVE, HAPPY, SLEEPY, NEUTRAL }
+ 
+ const SIGHT_RADIUS := 15.0
+@@ -55,7 +55,6 @@ static func need_to_talk(gopher: Gopher) -> float:
+ 
+ func mood_of(gopher: Gopher) -> int:
+ 	# CMP-09: Humor calculado do estado do Gopher pela primeira linha verdadeira da tabela.
+-	# Apaixonado entra na E5; aqui valem todas as linhas da E3 e da E4.
+ 	if gopher.exiled:
+ 		return Mood.EXILED
+ 	if _sees_hated(gopher):
+@@ -64,9 +63,22 @@ func mood_of(gopher: Gopher) -> int:
+ 		return Mood.HUNGRY
+ 	if gopher.loneliness >= LONELY_AT:
+ 		return Mood.LONELY
+-	if gopher.age - gopher.last_joy_age < HAPPY_TICKS:
+-		return Mood.HAPPY
+-	return Mood.SLEEPY if gopher.stage == Gopher.Stage.ELDER else Mood.NEUTRAL
++	var mood := Mood.SLEEPY if gopher.stage == Gopher.Stage.ELDER else Mood.NEUTRAL
++	if _is_in_love(gopher):
++		mood = Mood.IN_LOVE
++	elif gopher.age - gopher.last_joy_age < HAPPY_TICKS:
++		mood = Mood.HAPPY
++	return mood
++
++
++func _is_in_love(gopher: Gopher) -> bool:
++	if gopher.talking_to != 0 and gopher.loves(gopher.talking_to):
++		return true
++	if gopher.mate == 0:
++		return false
++	var colony := _colony()
++	var mate := colony.by_id(gopher.mate) if colony != null else null
++	return mate != null and gopher.position.distance_squared_to(mate.position) <= _ANGER_RADIUS_SQ
+ 
+ 
+ static func orient_to_edge(gopher: Gopher) -> void:
+@@ -162,6 +174,12 @@ func update(gopher: Gopher, colony_hint: Colony = null) -> void:
+ 				)
+ 				or colony.social.on_cooldown(gopher.id, talk_target.id)
+ 			)
++	elif gopher.intent == Intent.SEEK_MATE:
++		impossible = (
++			gopher.target_gopher == 0
++			or gopher.target_gopher != gopher.mate
++			or not _can_seek_mate(gopher, colony)
++		)
+ 	if impossible or due:
+ 		_rethink(gopher, impossible, colony)
+ 		_orient_to_target(gopher, colony)
+@@ -169,6 +187,8 @@ func update(gopher: Gopher, colony_hint: Colony = null) -> void:
+ 		gopher.set_heading_vector(gopher.target_plant.position - gopher.position)
+ 	elif gopher.intent == Intent.TALK and talk_target != null:
+ 		gopher.set_heading_vector(talk_target.position - gopher.position)
++	elif gopher.intent == Intent.SEEK_MATE:
++		_orient_to_target(gopher, colony)
+ 
+ 
+ func nearest_ready_plant(center: Vector2) -> Plant:
+@@ -224,7 +244,11 @@ func _orient_to_target(gopher: Gopher, colony: Colony = null) -> void:
+ 		orient_to_edge(gopher)
+ 	elif gopher.intent == Intent.EAT and gopher.target_plant != null:
+ 		gopher.set_heading_vector(gopher.target_plant.position - gopher.position)
+-	elif gopher.intent == Intent.TALK and gopher.talking_to == 0 and gopher.target_gopher != 0:
++	elif (
++		(gopher.intent == Intent.TALK or gopher.intent == Intent.SEEK_MATE)
++		and gopher.talking_to == 0
++		and gopher.target_gopher != 0
++	):
+ 		var target_colony := colony if colony != null else _colony()
+ 		if target_colony == null:
+ 			return
+@@ -244,6 +268,7 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
+ 	# CMP-03..CMP-05: só consulta as grades espaciais quando a Intenção tem chance de vencer.
+ 	var eat_need := need_to_eat(gopher)
+ 	var talk_need := need_to_talk(gopher)
++	var mate_need := MATE_URGENCY if _can_seek_mate(gopher, colony) else 0.0
+ 	var current := gopher.intent
+ 	var threshold := -1.0
+ 	if not impossible:
+@@ -252,6 +277,8 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
+ 			current_need = eat_need
+ 		elif current == Intent.TALK:
+ 			current_need = talk_need
++		elif current == Intent.SEEK_MATE:
++			current_need = mate_need
+ 		threshold = current_need + HYSTERESIS
+ 
+ 	var eat_ok := eat_need > 0.0 and _can_beat(Intent.EAT, eat_need, current, impossible, threshold)
+@@ -259,7 +286,15 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
+ 		talk_need > 0.0 and _can_beat(Intent.TALK, talk_need, current, impossible, threshold)
+ 	)
+ 
+-	# Empate de Necessidade favorece quem vem antes na tabela: Comer antes de Conversar.
++	var mate_ok := (
++		mate_need > 0.0 and _can_beat(Intent.SEEK_MATE, mate_need, current, impossible, threshold)
++	)
++	# Encontrar o par já tem alvo viável. Só procura outros alvos se puderem vencê-lo.
++	if mate_ok:
++		eat_ok = eat_ok and eat_need >= mate_need
++		talk_ok = talk_ok and talk_need >= mate_need
++
++	# Empate de Necessidade segue a ordem da tabela.
+ 	if eat_ok and (not talk_ok or eat_need >= talk_need):
+ 		if _try_pick_eat(gopher):
+ 			return
+@@ -271,9 +306,17 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
+ 		if eat_ok and _try_pick_eat(gopher):
+ 			return
+ 
+-	gopher.intent = Intent.WANDER
++	gopher.intent = Intent.SEEK_MATE if mate_ok else Intent.WANDER
+ 	gopher.target_plant = null
+-	gopher.target_gopher = 0
++	gopher.target_gopher = gopher.mate if mate_ok else 0
++
++
++func _can_seek_mate(gopher: Gopher, colony: Colony) -> bool:
++	return (
++		gopher.mate != 0
++		and colony != null
++		and colony.family.can_breed(colony.family.couple_of(gopher))
++	)
+ 
+ 
+ func _can_beat(
+@@ -357,10 +400,12 @@ func _best_talk_target(gopher: Gopher, colony_hint: Colony = null) -> Gopher:
+ 			aff = float(affinities.get(cid, 0.0))
+ 			if aff <= Social.HATE_AT:
+ 				continue
+-		if aff < best_affinity or (aff == best_affinity and dist_sq >= best_dist_sq):
+-			continue
+ 		if has_cooldowns and int(cooldown_dict.get(cid, -1)) > now:
+ 			continue
++		if cid == gopher.mate:
++			return candidate
++		if aff < best_affinity or (aff == best_affinity and dist_sq >= best_dist_sq):
++			continue
+ 		best_affinity = aff
+ 		best_dist_sq = dist_sq
+ 		best = candidate
+diff --git a/src/sim/simulation.gd b/src/sim/simulation.gd
+index 38e98ed..08c128b 100644
+--- a/src/sim/simulation.gd
++++ b/src/sim/simulation.gd
+@@ -31,17 +31,14 @@ func advance(ticks: int = 1) -> void:
+ 		for gopher in colony.members:
+ 			colony.act(gopher)
+ 		colony.social.finish_conversations()
++		colony.family.update()
+ 		colony.social.judge(colony)
+ 		colony.remove_dead()
+ 		_record_tick_events()
+ 
+ 
+ func population() -> int:
+-	var alive := 0
+-	for gopher in colony.members:
+-		if gopher.alive and not gopher.left:
+-			alive += 1
+-	return alive
++	return colony.living_count()
+ 
+ 
+ func _record_tick_events() -> void:
+diff --git a/src/sim/social.gd b/src/sim/social.gd
+index df45aa3..2b0d338 100644
+--- a/src/sim/social.gd
++++ b/src/sim/social.gd
+@@ -101,11 +101,14 @@ static func like_chance(affinity: float) -> float:
+ 	return clampf(LIKE_BASE + affinity / LIKE_DIVISOR, LIKE_MIN, LIKE_MAX)
+ 
+ 
+-static func gift_chance(giver: Gopher, _receiver: Gopher) -> float:
+-	# SOC-10: chance de Doação dada pela Generosidade de quem doa.
++static func gift_chance(giver: Gopher, receiver: Gopher) -> float:
++	# SOC-10, SOC-11: a Generosidade conta em dobro ao doar a um Filhote.
+ 	if giver == null:
+ 		return 0.0
+-	return _generosity_chance[giver.generosity]
++	var chance := _generosity_chance[giver.generosity]
++	if receiver != null and giver.child_ids.has(receiver.id):
++		chance *= 2.0
++	return chance
+ 
+ 
+ func try_gift(giver: Gopher, receiver: Gopher) -> bool:
+@@ -253,6 +256,7 @@ func finish_conversations() -> void:
+ 		_free_talker(b)
+ 		_apply_chat_result(a, b)
+ 		_apply_chat_result(b, a)
++		colony.family.note_conversation(a.id, b.id, now)
+ 		_share_tip(a, b, colony.mind)
+ 		_share_tip(b, a, colony.mind)
+ 		_set_cooldown(a.id, b.id)
+@@ -330,6 +334,7 @@ func forget(gopher_id: int) -> void:
+ func _begin_exile(gopher: Gopher, colony: Colony) -> void:
+ 	# SOC-12..SOC-14, CMP-08, GOP-32: avisa Rivalidade, inicia Expulsão e registra Evento.
+ 	colony.mind.check_rival(gopher, colony)
++	colony.family.dissolve(gopher)
+ 	gopher.exiled = true
+ 	if gopher.talking_to != 0:
+ 		cancel_conversation(gopher)
+diff --git a/src/ui/texts.gd b/src/ui/texts.gd
+index 7801b07..bae7076 100644
+--- a/src/ui/texts.gd
++++ b/src/ui/texts.gd
+@@ -49,6 +49,7 @@ const INTENT_NAMES: Array[String] = [
+ 	"sair",
+ 	"comer",
+ 	"conversar",
++	"encontrar o par",
+ 	"vagar",
+ ]
+ 
+@@ -182,7 +183,7 @@ static func _format_bond_line(label: String, entries: Array[Dictionary]) -> Stri
+ 	var names := PackedStringArray()
+ 	for i in limit:
+ 		var entry := entries[i]
+-		names.append("[url=%d]%s[/url]" % [int(entry["id"]), str(entry["name"])])
++		names.append(_gopher_link(entry["id"], entry["name"]))
+ 	var result := "%s: %s" % [label, ", ".join(names)]
+ 	var extra := entries.size() - limit
+ 	if extra > 0:
+@@ -192,15 +193,10 @@ static func _format_bond_line(label: String, entries: Array[Dictionary]) -> Stri
+ 
+ # UI-09, UI-10: linha de Evento em BBCode com tempo, nome clicável e cor da Gravidade.
+ static func event_bbcode(event: Event) -> String:
+-	var message := event.message()
+-	if not event.subject_name.is_empty():
+-		var name_pos := message.find(event.subject_name)
+-		if name_pos >= 0:
+-			var link := "[url=%d]%s[/url]" % [event.subject_id, event.subject_name]
+-			message = (
+-				message.substr(0, name_pos)
+-				+ link
+-				+ message.substr(name_pos + event.subject_name.length())
+-			)
++	var message := event.message(_gopher_link)
+ 	var color := UiColors.SEVERITY[event.severity()].to_html(false)
+ 	return "[color=#%s]%s %s[/color]" % [color, clock(event.tick), message]
++
++
++static func _gopher_link(id: int, gopher_name: String) -> String:
++	return "[url=%d]%s[/url]" % [id, gopher_name]
+diff --git a/tests/test_event.gd b/tests/test_event.gd
+index e0c7d72..e492562 100644
+--- a/tests/test_event.gd
++++ b/tests/test_event.gd
+@@ -29,3 +29,32 @@ func test_messages_name_the_gopher() -> void:
+ 	)
+ 	assert_str(_event(Event.Type.HUNGRY).message()).is_equal("Ana está com Fome")
+ 	assert_str(_event(Event.Type.STARVED).message()).is_equal("Ana morreu de fome")
++
++
++# GOP-32
++func test_family_events_append_info_types_and_name_every_participant() -> void:
++	var pairing := _event(Event.Type.COUPLE)
++	(
++		assert_array(pairing.others)
++		. override_failure_message("Evento começa com participantes extras")
++		. is_empty()
++	)
++	pairing.others = [{"id": 2, "name": "Beto"}]
++	var birth := _event(Event.Type.BIRTH)
++	birth.others = [{"id": 2, "name": "Beto"}, {"id": 3, "name": "Caio"}]
++	assert_int(pairing.type).override_failure_message("ID de COUPLE incorreto").is_equal(6)
++	assert_int(birth.type).override_failure_message("ID de BIRTH incorreto").is_equal(7)
++	for event in [pairing, birth]:
++		(
++			assert_int(event.severity())
++			. override_failure_message("Gravidade familiar incorreta")
++			. is_equal(Event.Severity.INFO)
++		)
++	assert_str(pairing.message()).override_failure_message("Mensagem de Casal incorreta").is_equal(
++		"Ana e Beto formaram um Casal"
++	)
++	(
++		assert_str(birth.message())
++		. override_failure_message("Mensagem de nascimento incorreta")
++		. is_equal("Ana e Beto tiveram Caio")
++	)
+diff --git a/tests/test_exile.gd b/tests/test_exile.gd
+index 1fbc4ba..ffa57fe 100644
+--- a/tests/test_exile.gd
++++ b/tests/test_exile.gd
+@@ -167,3 +167,32 @@ func test_exile_does_not_erase_the_rivalry_of_the_same_tick() -> void:
+ 	assert_bool(_hated.exiled).is_true()
+ 	assert_bool(plant.gone).is_true()
+ 	assert_float(_hated.affinity_for(rival.id)).is_equal(-float(Social.RIVAL_DELTA))
++
++
++# REP-03, SIM-09
++func test_exile_breaks_a_couple_in_the_judgment_tick() -> void:
++	_judges([-90, -90, -90, -90])
++	var partner := _add(_hated.position - Vector2(0, 3.2))
++	_hated.change_affinity(partner.id, 100)
++	partner.change_affinity(_hated.id, 100)
++	_simulation.tick = Social.EXILE_CHECK_TICKS - 1
++	_simulation.world.tick = _simulation.tick
++	_simulation.colony.social.start_conversation(_hated, partner)
++	_simulation.colony.social.conversations[0].end_tick = _simulation.tick + 1
++	_simulation.advance()
++	var types: Array[int] = []
++	for event in _simulation.log_events:
++		types.append(event.type)
++	(
++		assert_array(types)
++		. override_failure_message("Julgamento aconteceu antes da reprodução")
++		. is_equal([Event.Type.COUPLE, Event.Type.BIRTH, Event.Type.EXILED])
++	)
++	assert_bool(_hated.exiled).override_failure_message("Expulsão não começou").is_true()
++	(
++		assert_array(_simulation.colony.family.couples)
++		. override_failure_message("Casal durou até depois do julgamento")
++		. is_empty()
++	)
++	assert_int(_hated.mate).override_failure_message("Exilado manteve ID do par").is_equal(0)
++	assert_int(partner.mate).override_failure_message("Adulto manteve ID do exilado").is_equal(0)
+diff --git a/tests/test_family.gd b/tests/test_family.gd
+new file mode 100644
+index 0000000..deeaf75
+--- /dev/null
++++ b/tests/test_family.gd
+@@ -0,0 +1,367 @@
++extends GdUnitTestSuite
++
++const CENTER := Vector2(50, 30)
++const SAMPLE_SIZE := 10000
++const LEVEL_COUNTS := [7, 3, 3, 3, 3, 3]
++
++var _simulation: Simulation
++var _colony: Colony
++var _family: Family
++var _a: Gopher
++var _b: Gopher
++
++
++func before_test() -> void:
++	_simulation = Simulation.new(42, 0)
++	_colony = _simulation.colony
++	_family = _colony.family
++	for plant in _simulation.world.plants.duplicate():
++		_simulation.world.remove_plant(plant)
++	_a = _adult(CENTER - Vector2(1.625, 0))
++	_b = _adult(CENTER + Vector2(1.625, 0))
++
++
++func _adult(position: Vector2) -> Gopher:
++	var gopher := _colony.new_gopher()
++	gopher.maturity = PackedInt32Array([1000, 2000, 3000])
++	gopher.lifespan = 0
++	gopher.speed = Gopher.Speed.FAST
++	gopher.set_age(5001)
++	gopher.position = position
++	_colony.add(gopher)
++	return gopher
++
++
++func _love(a: Gopher, b: Gopher) -> void:
++	a.change_affinity(b.id, Social.LOVE_AT)
++	b.change_affinity(a.id, Social.LOVE_AT)
++
++
++func _pair() -> Couple:
++	_love(_a, _b)
++	_family.pair(_a, _b)
++	return _family.couple_of(_a)
++
++
++func _check(value: bool, message: String) -> void:
++	assert_bool(value).override_failure_message(message).is_true()
++
++
++# REP-01, REP-04
++func test_colony_owns_its_family_and_couple_stores_ids() -> void:
++	var other := Simulation.new(42, 0)
++	_check(_family != other.colony.family and _family.couples.is_empty(), "Família compartilhada")
++	var couple := _pair()
++	_check(couple.a_id == _a.id and couple.b_id == _b.id, "IDs do Casal incorretos")
++	_check(couple.last_birth_tick < 0, "Casal novo já registra nascimento")
++
++
++# REP-01
++func test_pairing_requires_present_unpaired_adults_in_mutual_love() -> void:
++	var outsider := Gopher.new()
++	outsider.id = _b.id
++	outsider.stage = Gopher.Stage.ADULT
++	_a.change_affinity(_b.id, 50)
++	_b.change_affinity(_a.id, 49)
++	_check(not _family.can_pair(_a, _b), "Aceitou amor unilateral")
++	_b.change_affinity(_a.id, 1)
++	_check(_family.couple_of(_a) == null, "Gopher solteiro já tem Casal")
++	_check(not _family.can_pair(_a, _a), "Aceitou o mesmo Gopher")
++	_check(not _family.can_pair(_a, outsider), "Aceitou Gopher de fora")
++	for stage in [Gopher.Stage.BABY, Gopher.Stage.CHILD, Gopher.Stage.TEEN, Gopher.Stage.ELDER]:
++		_b.stage = stage
++		_check(not _family.can_pair(_a, _b), "Aceitou Gopher fora da fase adulta")
++	_b.stage = Gopher.Stage.ADULT
++	_b.exiled = true
++	_check(not _family.can_pair(_a, _b), "Aceitou Gopher em Expulsão")
++	_b.exiled = false
++	_b.left = true
++	_check(not _family.can_pair(_a, _b), "Aceitou Gopher que saiu")
++	_b.left = false
++	_b.alive = false
++	_check(not _family.can_pair(_a, _b), "Aceitou Gopher morto")
++	_b.alive = true
++	_check(_family.can_pair(_a, _b), "Recusou adultos com Afinidade mútua de 50")
++	_family.pair(_a, _b)
++	_family.pair(_b, _a)
++	var third := _adult(CENTER + Vector2(15, 0))
++	_love(third, _a)
++	_check(not _family.can_pair(third, _a), "Aceitou Gopher já em Casal")
++	_check(_family.couples.size() == 1, "Duplicou o Casal")
++	_check(_a.mate == _b.id and _b.mate == _a.id, "IDs de par não são recíprocos")
++	_check(_family.couple_of(_a) == _family.couple_of(_b), "Casal com instâncias distintas")
++
++
++# REP-02
++func test_parents_and_siblings_cannot_pair() -> void:
++	_love(_a, _b)
++	_check(_family.can_pair(_a, _b), "Ancestralidade vazia bloqueou o Casal")
++	_b.parent_ids = PackedInt32Array([_a.id])
++	_check(not _family.can_pair(_a, _b), "Aceitou pai e Filhote")
++	_check(not _family.can_pair(_b, _a), "Aceitou Filhote e pai")
++	_a.parent_ids = PackedInt32Array([10, 11])
++	_b.parent_ids = PackedInt32Array([10, 12])
++	_check(not _family.can_pair(_a, _b), "Aceitou meio-irmãos")
++	_b.parent_ids = PackedInt32Array([11, 10])
++	_check(not _family.can_pair(_a, _b), "Aceitou irmãos")
++
++
++# REP-03
++func test_couple_outlasts_love_and_age_but_ends_on_removal() -> void:
++	var couple := _pair()
++	_a.lifespan = 6000
++	_a.set_age(5002)
++	_a.change_affinity(_b.id, -50)
++	_family.update()
++	_check(_family.couple_of(_a) == couple, "Velhice ou perda de amor desfez o Casal")
++	_check(not _family.can_breed(couple), "Idoso ainda pode reproduzir")
++	_a.child_ids = PackedInt32Array([300])
++	_b.parent_ids = PackedInt32Array([400])
++	_a.left = true
++	_colony.remove_dead()
++	_check(_family.couples.is_empty() and _a.mate == 0 and _b.mate == 0, "Casal sobreviveu à saída")
++	_check(_a.child_ids.has(300) and _b.parent_ids.has(400), "Perdeu IDs históricos")
++	_check(_colony.name_of(_a.id) == _a.gopher_name, "Perdeu o nome histórico")
++	var third := _adult(CENTER + Vector2(15, 0))
++	_love(_b, third)
++	_family.pair(_b, third)
++	_check(_b.mate == third.id, "Adulto que ficou não formou outro Casal")
++	third.satiety = 0
++	_simulation.advance()
++	_check(
++		_family.couples.is_empty() and third.mate == 0 and _b.mate == 0, "Morte não desfez Casal"
++	)
++
++
++# REP-04
++func test_breeding_checks_both_parents_and_the_couples_own_interval() -> void:
++	var couple := _pair()
++	_colony.put(_b, CENTER + Vector2(30, 0))
++	_a.satiety = 7
++	_b.satiety = 6.99
++	_check(not _family.can_breed(couple), "Aceitou Saciedade de 6,99")
++	_b.satiety = 7
++	_check(_family.can_breed(couple), "Exigiu contato ou intervalo para a primeira cria")
++	couple.last_birth_tick = 10
++	_simulation.world.tick = 3609
++	_check(not _family.can_breed(couple), "Aceitou intervalo de 3599 Ticks")
++	_simulation.world.tick = 3610
++	_check(_family.can_breed(couple), "Recusou intervalo de 3600 Ticks")
++	_a.exiled = true
++	_check(not _family.can_breed(couple), "Aceitou pai em Expulsão")
++	_a.exiled = false
++	_b.left = true
++	_check(not _family.can_breed(couple), "Aceitou pai ausente")
++	_b.left = false
++	_check(not _family.can_breed(Couple.new(_a.id, _b.id)), "Aceitou Casal sem registro")
++
++
++# REP-04
++func test_contact_uses_the_larger_step_in_either_order(
++	reverse: bool, _test_parameters := [[false], [true]]
++) -> void:
++	_a.speed = Gopher.Speed.SLOW
++	_love(_a, _b)
++	_family.pair(_b if reverse else _a, _a if reverse else _b)
++	_colony.put(_b, _b.position + Vector2(0.001, 0))
++	_family.update()
++	_check(_colony.members.size() == 2, "Nasceu fora do alcance")
++	_colony.put(_b, CENTER + Vector2(1.625, 0))
++	_family.update()
++	_check(_colony.members.size() == 3, "Não nasceu no limite do maior Passo")
++
++
++# REP-05
++func test_blocked_birth_retries_without_spending_or_changing_family() -> void:
++	var couple := _pair()
++	var blockers: Array[Plant] = []
++	for x in range(-4, 5, 2):
++		for y in range(-4, 5, 2):
++			blockers.append(_simulation.world.add_plant(World.Kind.GRASS, CENTER + Vector2(x, y)))
++	_family.update()
++	_check(_colony.members.size() == 2 and _colony.events.size() == 1, "Nascimento sem espaço")
++	_check(_a.satiety == 10 and _b.satiety == 10, "Falha cobrou custo dos pais")
++	_check(_a.child_ids.is_empty() and _b.child_ids.is_empty(), "Falha registrou Filhote")
++	_check(_a.affinity.size() == 1 and _b.affinity.size() == 1, "Falha alterou Afinidades")
++	_check(
++		couple.last_birth_tick == -1 and _colony.name_of(3).is_empty(), "Falha reservou ID ou Tick"
++	)
++	for plant in blockers:
++		_simulation.world.remove_plant(plant)
++	_colony.put(_a, Vector2(1.6, 1.6))
++	_colony.put(_b, Vector2(4.8, 1.6))
++	var obstacle := _simulation.world.add_plant(World.Kind.GRASS, Vector2(5.7, 3))
++	_simulation.world.tick += 1
++	_family.update()
++	_check(_colony.members.size() == 3, "Espaço liberado não permitiu nova tentativa")
++	var child := _colony.members[-1]
++	var radius := Gopher.HIT_RADIUS
++	var position := child.position
++	_check(position.distance_to((_a.position + _b.position) / 2) <= 4, "Nasceu longe dos pais")
++	_check(position.x >= radius and position.y >= radius, "Raio adulto ultrapassa a borda")
++	_check(position.x <= World.WIDTH - radius, "Raio adulto ultrapassa a largura")
++	_check(position.y <= World.DEPTH - radius, "Raio adulto ultrapassa a profundidade")
++	for parent in [_a, _b]:
++		_check(position.distance_to(parent.position) >= radius * 2, "Nasceu sobre um dos pais")
++	_check(
++		position.distance_to(obstacle.position) >= radius + World.PLANT_RADIUS,
++		"Nasceu sobre Planta"
++	)
++	_check(_a.satiety == 7 and _b.satiety == 7, "Custo pago pelos pais está incorreto")
++	_check(couple.last_birth_tick == _simulation.world.tick, "Tick de nascimento incorreto")
++
++
++# GOP-01, REP-06
++func test_make_child_returns_an_unadmitted_baby_of_the_next_generation() -> void:
++	_a.generation = 4
++	_b.generation = 7
++	for child in [_family.make_child(_a, _b), _family.make_child(_b, _a)]:
++		_check(child.generation == 8 and child.age == 0, "Geração ou Idade incorreta")
++		_check(child.alive and child.stage == Gopher.Stage.BABY, "Filhote não nasceu bebê vivo")
++		_check(
++			child.satiety == Gopher.MAX_SATIETY and child.loneliness == 0,
++			"Estado inicial incorreto"
++		)
++		_check(child.id == 0 and child.gopher_name.is_empty(), "Filhote foi admitido na construção")
++	_check(
++		_colony.members.size() == 2 and _colony.events.is_empty(), "Construção alterou a Colônia"
++	)
++	_check(_a.child_ids.is_empty() and _b.child_ids.is_empty(), "Construção alterou parentesco")
++	_check(_a.satiety == 10 and _b.satiety == 10, "Construção cobrou custo dos pais")
++
++
++# REP-09
++func test_birth_draws_unique_names_and_reuses_them_with_roman_suffixes() -> void:
++	var couple := _pair()
++	var previous_bases := {}
++	var reused := false
++	for i in 100:
++		_a.satiety = 10
++		_b.satiety = 10
++		_simulation.world.tick = i * Family.BREED_INTERVAL_TICKS
++		_family.update()
++		var child := _colony.members[-1]
++		var name := child.gopher_name
++		var base := name.get_slice(" ", 0)
++		var uses: int = previous_bases.get(base, 0) + 1
++		previous_bases[base] = uses
++		var expected := base if uses == 1 else "%s %s" % [base, NameBook.roman(uses)]
++		_check(not name.is_empty() and name == expected, "Nome ou sufixo romano incorreto")
++		_check(name != _a.gopher_name and name != _b.gopher_name, "Nome vivo duplicado")
++		_check(child.id > _b.id and _colony.name_of(child.id) == name, "ID ou histórico incorreto")
++		reused = reused or uses > 1
++		child.alive = false
++		_colony.remove_dead()
++	_check(reused and couple.last_birth_tick > 0, "A amostra não observou reutilização de nome")
++
++
++# REP-10
++func test_birth_records_the_four_affinities_and_family_ids() -> void:
++	_pair()
++	_family.update()
++	var child := _colony.members[-1]
++	_check(child.parent_ids == PackedInt32Array([_a.id, _b.id]), "IDs dos pais incorretos")
++	for parent in [_a, _b]:
++		_check(
++			parent.child_ids == PackedInt32Array([child.id]), "ID do Filhote ausente ou duplicado"
++		)
++		_check(parent.affinity_for(child.id) == 50, "Afinidade do pai incorreta")
++		_check(child.affinity_for(parent.id) == 50, "Afinidade do Filhote incorreta")
++
++
++func _set_traits(gopher: Gopher, level: int) -> void:
++	gopher.coat = level
++	gopher.speed = level
++	gopher.lifespan_level = level
++	gopher.generosity = level
++	gopher.neediness = level
++	gopher.metabolism = level
++
++
++func _traits(gopher: Gopher) -> Array[int]:
++	return [
++		gopher.coat,
++		gopher.speed,
++		gopher.lifespan_level,
++		gopher.generosity,
++		gopher.neediness,
++		gopher.metabolism
++	]
++
++
++# REP-07
++func test_inheritance_is_independent_and_lifespan_has_fresh_reproducible_jitter() -> void:
++	_set_traits(_a, 0)
++	_set_traits(_b, 1)
++	_simulation.rng.seed = 48
++	var first_samples: Array[Array] = []
++	var joint := {}
++	var lifespans := [{}, {}, {}]
++	for sample in SAMPLE_SIZE:
++		var child := _family.make_child(_a, _b)
++		var traits := _traits(child)
++		if sample < 16:
++			first_samples.append([traits, child.lifespan])
++		for i in traits.size():
++			for j in range(i + 1, traits.size()):
++				if traits[i] == 0 and traits[j] == 0:
++					var key := Vector2i(i, j)
++					joint[key] = joint.get(key, 0) + 1
++		var base: int = Gopher.LIFESPAN[child.lifespan_level]
++		var lower := roundi(base * Gopher.LIFESPAN_JITTER_MIN)
++		var upper := roundi(base * Gopher.LIFESPAN_JITTER_MAX)
++		_check(child.lifespan >= lower and child.lifespan <= upper, "Longevidade fora dos limites")
++		lifespans[child.lifespan_level][child.lifespan] = true
++	for i in LEVEL_COUNTS.size():
++		for j in range(i + 1, LEVEL_COUNTS.size()):
++			var expected: float = (0.45 + 0.1 / LEVEL_COUNTS[i]) * (0.45 + 0.1 / LEVEL_COUNTS[j])
++			var observed := float(joint.get(Vector2i(i, j), 0)) / SAMPLE_SIZE
++			_check(
++				absf(observed - expected) <= 0.025,
++				"Traços herdados com frequência conjunta incorreta"
++			)
++	for values: Dictionary in lifespans:
++		_check(values.size() > 1, "Longevidade se repetiu em todo o nível")
++	_simulation.rng.seed = 48
++	for expected in first_samples:
++		var replay := _family.make_child(_a, _b)
++		_check([_traits(replay), replay.lifespan] == expected, "A mesma semente mudou a Herança")
++
++
++# REP-08
++func test_each_level_has_its_expected_inheritance_and_mutation_frequency() -> void:
++	_set_traits(_a, 0)
++	_set_traits(_b, 1)
++	var counts: Array[PackedInt32Array] = []
++	for levels in LEVEL_COUNTS:
++		var row := PackedInt32Array()
++		row.resize(levels)
++		counts.append(row)
++	for i in SAMPLE_SIZE:
++		var traits := _traits(_family.make_child(_a, _b))
++		for trait_index in traits.size():
++			counts[trait_index][traits[trait_index]] += 1
++	for trait_index in counts.size():
++		for level in LEVEL_COUNTS[trait_index]:
++			var expected: float = 0.1 / LEVEL_COUNTS[trait_index] + (0.45 if level < 2 else 0.0)
++			var observed := float(counts[trait_index][level]) / SAMPLE_SIZE
++			_check(absf(observed - expected) <= 0.025, "Frequência do nível fora da tolerância")
++
++
++# REP-05
++func test_later_birth_avoids_a_newborn_from_the_same_tick() -> void:
++	_pair()
++	var c := _adult(_a.position)
++	var d := _adult(_b.position)
++	_love(c, d)
++	var saved := _simulation.rng.state
++	_family.update()
++	_check(_colony.members.size() == 5, "Primeiro Filhote não nasceu")
++	var first := _colony.members[-1]
++	_family.pair(c, d)
++	_simulation.rng.state = saved
++	_family.update()
++	_check(_colony.members.size() == 6, "Segundo Filhote não nasceu")
++	var second := _colony.members[-1]
++	var reach := first.hit_radius + Gopher.HIT_RADIUS
++	_check(first.position.distance_to(second.position) >= reach, "Nasceu sobre o primeiro Filhote")
+diff --git a/tests/test_food_sharing.gd b/tests/test_food_sharing.gd
+index 9afc02c..99c039d 100644
+--- a/tests/test_food_sharing.gd
++++ b/tests/test_food_sharing.gd
+@@ -173,3 +173,31 @@ func test_nobody_is_blamed_when_the_plant_just_vanishes() -> void:
+ 	_simulation.world.remove_plant(plant)
+ 	_simulation.advance(2)
+ 	assert_dict(gopher.affinity).is_empty()
++
++
++# SOC-11
++func test_only_the_parent_gets_double_gift_chance(
++	level: int, chance: float, _test_parameters := [[0, 0.05], [1, 0.20], [2, 0.50]]
++) -> void:
++	var parent := _add(CENTER, 9)
++	var child := _add(CENTER + Vector2(4, 0), 2)
++	var stranger := _add(CENTER + Vector2(8, 0), 2)
++	parent.child_ids.append(child.id)
++	child.parent_ids.append(parent.id)
++	parent.generosity = level
++	child.generosity = level
++	(
++		assert_float(Social.gift_chance(parent, child))
++		. override_failure_message("Doação ao Filhote não dobrou")
++		. is_equal_approx(chance * 2, 0.0001)
++	)
++	(
++		assert_float(Social.gift_chance(child, parent))
++		. override_failure_message("Doação ao pai dobrou")
++		. is_equal_approx(chance, 0.0001)
++	)
++	(
++		assert_float(Social.gift_chance(parent, stranger))
++		. override_failure_message("Doação a um Gopher sem parentesco dobrou")
++		. is_equal_approx(chance, 0.0001)
++	)
+diff --git a/tests/test_mind.gd b/tests/test_mind.gd
+index ed58e2b..eea99f1 100644
+--- a/tests/test_mind.gd
++++ b/tests/test_mind.gd
+@@ -158,3 +158,93 @@ func test_a_gopher_on_its_way_does_not_waver(
+ 	_gopher.think_in = 0
+ 	_simulation.advance()
+ 	assert_int(_gopher.intent).is_equal(intent)
++
++
++# CMP-03, REP-04
++func test_seeker_tracks_its_partner_outside_sight_and_rethinks_on_invalidation() -> void:
++	var mate := _add(CENTER + Vector2(20, 0), 10)
++	var colony := _simulation.colony
++	_gopher.satiety = 9
++	_gopher.change_affinity(mate.id, 60)
++	mate.change_affinity(_gopher.id, 60)
++	colony.family.pair(_gopher, mate)
++	_gopher.target_plant = _ready_plant(CENTER + Vector2(0, 8))
++	colony.mind.update(_gopher)
++	(
++		assert_array(Mind.Intent.keys())
++		. override_failure_message("Ordem das Intenções incorreta")
++		. is_equal(["LEAVE", "EAT", "TALK", "SEEK_MATE", "WANDER"])
++	)
++	assert_int(_gopher.intent).override_failure_message("Não procurou o par").is_equal(
++		Mind.Intent.SEEK_MATE
++	)
++	(
++		assert_int(_gopher.target_gopher)
++		. override_failure_message("Alvo fora da Visão foi perdido")
++		. is_equal(mate.id)
++	)
++	assert_object(_gopher.target_plant).override_failure_message("Manteve o alvo Planta").is_null()
++	colony.put(mate, CENTER + Vector2(0, 20))
++	colony.mind.update(_gopher)
++	(
++		assert_float(_gopher.direction)
++		. override_failure_message("Não seguiu a nova posição")
++		. is_equal_approx(90, 0.001)
++	)
++	mate.satiety = 6.99
++	colony.mind.update(_gopher)
++	(
++		assert_int(_gopher.intent)
++		. override_failure_message("Esperou para reavaliar o alvo inválido")
++		. is_equal(Mind.Intent.WANDER)
++	)
++	assert_int(_gopher.target_gopher).override_failure_message("Manteve o par inválido").is_equal(0)
++
++
++# CMP-03, CMP-05, REP-04
++func test_seeker_waits_at_contact_and_switches_only_above_the_margin() -> void:
++	var mate := _add(CENTER + Vector2(3.25, 0), 10)
++	var colony := _simulation.colony
++	_gopher.satiety = 9
++	_gopher.change_affinity(mate.id, 60)
++	mate.change_affinity(_gopher.id, 60)
++	colony.family.pair(_gopher, mate)
++	_gopher.loneliness = 5
++	colony.mind.rethink(_gopher)
++	assert_int(_gopher.intent).override_failure_message("Conversar perdeu o empate").is_equal(
++		Mind.Intent.TALK
++	)
++	_gopher.loneliness = 0
++	colony.mind.rethink(_gopher)
++	colony.act(_gopher)
++	(
++		assert_vector(_gopher.position)
++		. override_failure_message("Gopher quicou em vez de esperar")
++		. is_equal(CENTER)
++	)
++	_gopher.loneliness = 6
++	_gopher.think_in = 0
++	colony.mind.update(_gopher)
++	assert_int(_gopher.intent).override_failure_message("Trocou no limite da margem").is_equal(
++		Mind.Intent.SEEK_MATE
++	)
++	_gopher.loneliness = 6.01
++	_gopher.think_in = 0
++	colony.mind.update(_gopher)
++	(
++		assert_int(_gopher.intent)
++		. override_failure_message("Ignorou vantagem maior que a margem")
++		. is_equal(Mind.Intent.TALK)
++	)
++	colony.social.start_conversation(_gopher, mate)
++	colony.mind.update(_gopher)
++	(
++		assert_int(_gopher.intent)
++		. override_failure_message("Interrompeu a Conversa para procurar o par")
++		. is_equal(Mind.Intent.TALK)
++	)
++	_gopher.exiled = true
++	colony.mind.update(_gopher)
++	assert_int(_gopher.intent).override_failure_message("Sair perdeu prioridade").is_equal(
++		Mind.Intent.LEAVE
++	)
+diff --git a/tests/test_mood.gd b/tests/test_mood.gd
+index df618b4..ed3a062 100644
+--- a/tests/test_mood.gd
++++ b/tests/test_mood.gd
+@@ -94,3 +94,87 @@ func test_the_elder_is_not_an_adult() -> void:
+ func test_every_mood_and_intent_has_a_name() -> void:
+ 	assert_int(Texts.MOOD_NAMES.size()).is_equal(Mind.Mood.size())
+ 	assert_int(Texts.INTENT_NAMES.size()).is_equal(Mind.Intent.size())
++
++
++# CMP-09
++func test_in_love_uses_conversation_and_partner_proximity_in_priority_order() -> void:
++	var simulation := Simulation.new(19, 0)
++	var colony := simulation.colony
++	var a := _adult()
++	var mate := _adult()
++	var rival := _adult()
++	a.position = Vector2(20, 30)
++	mate.position = Vector2(25, 30)
++	rival.position = Vector2(24, 30)
++	for gopher in [a, mate, rival]:
++		colony.add(gopher)
++	a.change_affinity(mate.id, 60)
++	mate.change_affinity(a.id, 60)
++	colony.social.start_conversation(a, mate)
++	(
++		assert_int(colony.mind.mood_of(a))
++		. override_failure_message("Conversa com quem ama não mudou Humor")
++		. is_equal(Mind.Mood.IN_LOVE)
++	)
++	colony.social.cancel_conversation(a)
++	colony.family.pair(a, mate)
++	a.change_affinity(mate.id, -60)
++	a.last_joy_age = a.age
++	(
++		assert_int(colony.mind.mood_of(a))
++		. override_failure_message("Par a 5 cm não venceu Feliz")
++		. is_equal(Mind.Mood.IN_LOVE)
++	)
++	colony.put(mate, Vector2(25.01, 30))
++	(
++		assert_int(colony.mind.mood_of(a))
++		. override_failure_message("Par longe ainda mudou Humor")
++		. is_equal(Mind.Mood.HAPPY)
++	)
++	colony.put(mate, Vector2(25, 30))
++	a.set_age(8000)
++	a.loneliness = 7
++	(
++		assert_int(colony.mind.mood_of(a))
++		. override_failure_message("Apaixonado venceu Solitário")
++		. is_equal(Mind.Mood.LONELY)
++	)
++	a.satiety = 2
++	(
++		assert_int(colony.mind.mood_of(a))
++		. override_failure_message("Apaixonado venceu Faminto")
++		. is_equal(Mind.Mood.HUNGRY)
++	)
++	a.change_affinity(rival.id, -90)
++	assert_int(colony.mind.mood_of(a)).override_failure_message("Apaixonado venceu Bravo").is_equal(
++		Mind.Mood.ANGRY
++	)
++	a.exiled = true
++	(
++		assert_int(colony.mind.mood_of(a))
++		. override_failure_message("Apaixonado venceu Exilado")
++		. is_equal(Mind.Mood.EXILED)
++	)
++	a.exiled = false
++	a.change_affinity(rival.id, 90)
++	a.satiety = 8
++	a.loneliness = 0
++	(
++		assert_int(colony.mind.mood_of(a))
++		. override_failure_message("Sonolento venceu Apaixonado")
++		. is_equal(Mind.Mood.IN_LOVE)
++	)
++
++
++# CMP-03
++func test_seeking_and_wandering_have_distinct_labels() -> void:
++	(
++		assert_str(Texts.intent_text(Mind.Intent.SEEK_MATE))
++		. override_failure_message("Rótulo do par incorreto")
++		. is_equal("Quer: encontrar o par")
++	)
++	(
++		assert_str(Texts.intent_text(Mind.Intent.WANDER))
++		. override_failure_message("Rótulo de Vagar incorreto")
++		. is_equal("Quer: vagar")
++	)
+diff --git a/tests/test_simulation.gd b/tests/test_simulation.gd
+index c908c2b..633f616 100644
+--- a/tests/test_simulation.gd
++++ b/tests/test_simulation.gd
+@@ -167,3 +167,186 @@ func test_batches_of_ticks_do_not_change_the_story() -> void:
+ 		fast.advance(4)
+ 	assert_int(slow.population()).is_equal(fast.population())
+ 	assert_vector(slow.colony.members[0].position).is_equal(fast.colony.members[0].position)
++
++
++func _set_chat_rolls(rng: RandomNumberGenerator, liked: bool) -> void:
++	# Posiciona a sequência de semente fixa antes de dois resultados inequívocos.
++	rng.seed = 48
++	while true:
++		var saved := rng.state
++		var a := rng.randf()
++		var b := rng.randf()
++		if (liked and a < 0.6 and b < 0.6) or (not liked and a > 0.8 and b > 0.8):
++			rng.state = saved
++			return
++
++
++# SIM-09, GOP-32, REP-01
++func test_chat_completion_pairs_then_birth_shares_events_before_the_child_acts() -> void:
++	var simulation := _empty()
++	var colony := simulation.colony
++	var a := _add(simulation, Vector2(48.4, 30), 5001, 10)
++	var b := _add(simulation, Vector2(51.6, 30), 5001, 10)
++	var outsider := _add(simulation, Vector2(80, 30), 5001, 10)
++	outsider.exiled = true
++	a.gopher_name = "Ana"
++	b.gopher_name = "Beto"
++	a.change_affinity(b.id, 25)
++	b.change_affinity(a.id, 25)
++	colony.social.start_conversation(a, b)
++	colony.social.conversations[0].end_tick = 1
++	_set_chat_rolls(simulation.rng, true)
++	simulation.advance()
++	(
++		assert_array(_types(simulation.log_events))
++		. override_failure_message(
++			"O Log deve registrar o Casal seguido pelo nascimento no mesmo Tick"
++		)
++		. is_equal([Event.Type.COUPLE, Event.Type.BIRTH])
++	)
++	var child := colony.members[-1]
++	var pairing := simulation.log_events[0]
++	var birth := simulation.log_events[1]
++	assert_int(child.age).override_failure_message("Filhote agiu antes do Tick seguinte").is_equal(
++		0
++	)
++	assert_int(pairing.tick).override_failure_message("Tick do Casal incorreto").is_equal(1)
++	assert_int(birth.tick).override_failure_message("Tick do nascimento incorreto").is_equal(1)
++	assert_array(a.timeline).override_failure_message("Linha do tempo de Ana incorreta").is_equal(
++		[pairing, birth]
++	)
++	assert_array(b.timeline).override_failure_message("Linha do tempo de Beto incorreta").is_equal(
++		[pairing, birth]
++	)
++	(
++		assert_array(child.timeline)
++		. override_failure_message("Linha do tempo do Filhote incorreta")
++		. is_equal([birth])
++	)
++	(
++		assert_array(outsider.timeline)
++		. override_failure_message("Terceiro recebeu os Eventos")
++		. is_empty()
++	)
++	(
++		assert_array(pairing.others)
++		. override_failure_message("Participante do Casal incorreto")
++		. is_equal([{"id": b.id, "name": "Beto"}])
++	)
++	(
++		assert_array(birth.others)
++		. override_failure_message("Participantes do nascimento incorretos")
++		. is_equal([{"id": b.id, "name": "Beto"}, {"id": child.id, "name": child.gopher_name}])
++	)
++	var message := birth.message()
++	b.satiety = 0
++	simulation.advance()
++	assert_int(child.age).override_failure_message("Filhote não agiu no Tick seguinte").is_equal(1)
++	assert_str(birth.message()).override_failure_message("A saída alterou o Evento").is_equal(
++		message
++	)
++	(
++		assert_object(colony.family.couple_of(a))
++		. override_failure_message("Casal foi refeito após a morte")
++		. is_null()
++	)
++
++
++# SIM-09, REP-01
++func test_love_without_a_completed_eligible_conversation_never_pairs() -> void:
++	var simulation := _empty()
++	var colony := simulation.colony
++	var a := _add(simulation, Vector2(20, 30), 5001, 10)
++	var b := _add(simulation, Vector2(80, 30), 5001, 10)
++	a.change_affinity(b.id, 60)
++	b.change_affinity(a.id, 60)
++	simulation.advance()
++	(
++		assert_array(colony.family.couples)
++		. override_failure_message("Amor sozinho formou Casal")
++		. is_empty()
++	)
++	colony.social.refuse(a, b)
++	simulation.advance()
++	assert_array(colony.family.couples).override_failure_message("Recusa formou Casal").is_empty()
++	colony.social.start_conversation(a, b)
++	colony.social.cancel_conversation(a)
++	simulation.advance()
++	(
++		assert_array(colony.family.couples)
++		. override_failure_message("Cancelamento formou Casal")
++		. is_empty()
++	)
++	colony.social.start_conversation(a, b)
++	colony.social.conversations[0].end_tick = simulation.tick + 1
++	_set_chat_rolls(simulation.rng, false)
++	simulation.advance()
++	(
++		assert_array(colony.family.couples)
++		. override_failure_message("Desgosto ainda formou Casal")
++		. is_empty()
++	)
++	a.change_affinity(b.id, 60)
++	b.change_affinity(a.id, 60)
++	simulation.advance()
++	(
++		assert_array(colony.family.couples)
++		. override_failure_message("Reutilizou uma Conversa anterior")
++		. is_empty()
++	)
++
++
++# SIM-08, REP-04
++func test_one_birth_fills_the_last_slot_released_before_cleanup(
++	departed: bool, _test_parameters := [[false], [true]]
++) -> void:
++	var simulation := _empty()
++	var colony := simulation.colony
++	for x in [20, 60]:
++		var a := _add(simulation, Vector2(x, 30), 5001, 10)
++		var b := _add(simulation, Vector2(x + 3.2, 30), 5001, 10)
++		a.change_affinity(b.id, 60)
++		b.change_affinity(a.id, 60)
++		colony.family.pair(a, b)
++	while colony.members.size() < Colony.MAX_GOPHERS:
++		_add(simulation, Vector2(90, 50), 0, 10)
++	var first := colony.family.couples[0]
++	var second := colony.family.couples[1]
++	(
++		assert_bool(colony.family.can_breed(first))
++		. override_failure_message("Reproduz com 200 vivos")
++		. is_false()
++	)
++	var absent := colony.members[-1]
++	if departed:
++		absent.left = true
++	else:
++		absent.alive = false
++	(
++		assert_bool(colony.family.can_breed(first))
++		. override_failure_message("Recusa vaga com 199 vivos")
++		. is_true()
++	)
++	colony.family.update()
++	(
++		assert_int(simulation.population())
++		. override_failure_message("Vaga não foi preenchida uma vez")
++		. is_equal(200)
++	)
++	(
++		assert_int(first.last_birth_tick)
++		. override_failure_message("Primeiro Casal não teve Filhote")
++		. is_equal(0)
++	)
++	(
++		assert_int(second.last_birth_tick)
++		. override_failure_message("Segundo Casal também reproduziu")
++		. is_equal(-1)
++	)
++	for member in colony.members.slice(0, 4):
++		var expected := 7.0 if member.id <= 2 else 10.0
++		(
++			assert_float(member.satiety)
++			. override_failure_message("Cobrou custo do Casal errado")
++			. is_equal(expected)
++		)
+diff --git a/tests/test_social.gd b/tests/test_social.gd
+index 0b2da68..9cb8976 100644
+--- a/tests/test_social.gd
++++ b/tests/test_social.gd
+@@ -275,3 +275,39 @@ func test_a_social_colony_tells_the_same_story_twice() -> void:
+ 		assert_dict(a.affinity).is_equal(b.affinity)
+ 		acquaintances += a.affinity.size()
+ 	assert_int(acquaintances).is_greater(40)
++
++
++# CMP-06
++func test_talk_prefers_the_mate_only_while_the_mate_is_eligible() -> void:
++	var a := _add(CENTER, 8)
++	var mate := _add(CENTER + Vector2(12, 0))
++	var nearest := _add(CENTER + Vector2(5, 0))
++	var favorite := _add(CENTER + Vector2(7, 0))
++	var colony := _simulation.colony
++	a.change_affinity(mate.id, 60)
++	mate.change_affinity(a.id, 60)
++	colony.family.pair(a, mate)
++	a.change_affinity(nearest.id, 70)
++	a.change_affinity(favorite.id, 90)
++	colony.mind.rethink(a)
++	assert_int(a.target_gopher).override_failure_message("Não preferiu o par viável").is_equal(
++		mate.id
++	)
++	colony.put(mate, CENTER + Vector2(16, 0))
++	colony.mind.rethink(a)
++	assert_int(a.target_gopher).override_failure_message("Aceitou par fora da Visão").is_equal(
++		favorite.id
++	)
++	colony.put(mate, CENTER + Vector2(12, 0))
++	a.change_affinity(mate.id, -160)
++	colony.mind.rethink(a)
++	assert_int(a.target_gopher).override_failure_message("Aceitou par odiado").is_equal(favorite.id)
++	a.change_affinity(mate.id, 100)
++	a.change_affinity(nearest.id, 20)
++	colony.social.refuse(a, mate)
++	colony.mind.rethink(a)
++	(
++		assert_int(a.target_gopher)
++		. override_failure_message("Ignorou intervalo ou distância no empate")
++		. is_equal(nearest.id)
++	)
+diff --git a/tests/test_texts.gd b/tests/test_texts.gd
+index 8e21e11..e724d05 100644
+--- a/tests/test_texts.gd
++++ b/tests/test_texts.gd
+@@ -40,3 +40,16 @@ func test_event_line_has_time_link_and_severity_color() -> void:
+ func test_names_cover_every_level() -> void:
+ 	assert_int(Texts.STAGE_NAMES.size()).is_equal(Gopher.Stage.size())
+ 	assert_int(Texts.SPEED_NAMES.size()).is_equal(Gopher.Speed.size())
++
++
++# GOP-32, UI-10
++func test_event_links_each_overlapping_name_once() -> void:
++	var event := Event.new(Event.Type.BIRTH, 3900, 1, "Ana")
++	event.others = [{"id": 2, "name": "Ana II"}, {"id": 3, "name": "Caio"}]
++	var color := UiColors.SEVERITY[Event.Severity.INFO].to_html(false)
++	var message := "[url=1]Ana[/url] e [url=2]Ana II[/url] tiveram [url=3]Caio[/url]"
++	(
++		assert_str(Texts.event_bbcode(event))
++		. override_failure_message("Links sobrepostos ou tempo e cor incorretos")
++		. is_equal("[color=#%s]1:05 %s[/color]" % [color, message])
++	)
