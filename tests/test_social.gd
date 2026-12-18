@@ -275,3 +275,39 @@ func test_a_social_colony_tells_the_same_story_twice() -> void:
 		assert_dict(a.affinity).is_equal(b.affinity)
 		acquaintances += a.affinity.size()
 	assert_int(acquaintances).is_greater(40)
+
+
+# CMP-06
+func test_talk_prefers_the_mate_only_while_the_mate_is_eligible() -> void:
+	var a := _add(CENTER, 8)
+	var mate := _add(CENTER + Vector2(12, 0))
+	var nearest := _add(CENTER + Vector2(5, 0))
+	var favorite := _add(CENTER + Vector2(7, 0))
+	var colony := _simulation.colony
+	a.change_affinity(mate.id, 60)
+	mate.change_affinity(a.id, 60)
+	colony.family.pair(a, mate)
+	a.change_affinity(nearest.id, 70)
+	a.change_affinity(favorite.id, 90)
+	colony.mind.rethink(a)
+	assert_int(a.target_gopher).override_failure_message("Não preferiu o par viável").is_equal(
+		mate.id
+	)
+	colony.put(mate, CENTER + Vector2(16, 0))
+	colony.mind.rethink(a)
+	assert_int(a.target_gopher).override_failure_message("Aceitou par fora da Visão").is_equal(
+		favorite.id
+	)
+	colony.put(mate, CENTER + Vector2(12, 0))
+	a.change_affinity(mate.id, -160)
+	colony.mind.rethink(a)
+	assert_int(a.target_gopher).override_failure_message("Aceitou par odiado").is_equal(favorite.id)
+	a.change_affinity(mate.id, 100)
+	a.change_affinity(nearest.id, 20)
+	colony.social.refuse(a, mate)
+	colony.mind.rethink(a)
+	(
+		assert_int(a.target_gopher)
+		. override_failure_message("Ignorou intervalo ou distância no empate")
+		. is_equal(nearest.id)
+	)

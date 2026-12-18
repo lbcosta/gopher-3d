@@ -1,0 +1,4 @@
+$ gdlint src tests
+Success: no problems found
+
+[exit 0]

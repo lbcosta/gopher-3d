@@ -158,3 +158,93 @@ func test_a_gopher_on_its_way_does_not_waver(
 	_gopher.think_in = 0
 	_simulation.advance()
 	assert_int(_gopher.intent).is_equal(intent)
+
+
+# CMP-03, REP-04
+func test_seeker_tracks_its_partner_outside_sight_and_rethinks_on_invalidation() -> void:
+	var mate := _add(CENTER + Vector2(20, 0), 10)
+	var colony := _simulation.colony
+	_gopher.satiety = 9
+	_gopher.change_affinity(mate.id, 60)
+	mate.change_affinity(_gopher.id, 60)
+	colony.family.pair(_gopher, mate)
+	_gopher.target_plant = _ready_plant(CENTER + Vector2(0, 8))
+	colony.mind.update(_gopher)
+	(
+		assert_array(Mind.Intent.keys())
+		. override_failure_message("Ordem das Intenções incorreta")
+		. is_equal(["LEAVE", "EAT", "TALK", "SEEK_MATE", "WANDER"])
+	)
+	assert_int(_gopher.intent).override_failure_message("Não procurou o par").is_equal(
+		Mind.Intent.SEEK_MATE
+	)
+	(
+		assert_int(_gopher.target_gopher)
+		. override_failure_message("Alvo fora da Visão foi perdido")
+		. is_equal(mate.id)
+	)
+	assert_object(_gopher.target_plant).override_failure_message("Manteve o alvo Planta").is_null()
+	colony.put(mate, CENTER + Vector2(0, 20))
+	colony.mind.update(_gopher)
+	(
+		assert_float(_gopher.direction)
+		. override_failure_message("Não seguiu a nova posição")
+		. is_equal_approx(90, 0.001)
+	)
+	mate.satiety = 6.99
+	colony.mind.update(_gopher)
+	(
+		assert_int(_gopher.intent)
+		. override_failure_message("Esperou para reavaliar o alvo inválido")
+		. is_equal(Mind.Intent.WANDER)
+	)
+	assert_int(_gopher.target_gopher).override_failure_message("Manteve o par inválido").is_equal(0)
+
+
+# CMP-03, CMP-05, REP-04
+func test_seeker_waits_at_contact_and_switches_only_above_the_margin() -> void:
+	var mate := _add(CENTER + Vector2(3.25, 0), 10)
+	var colony := _simulation.colony
+	_gopher.satiety = 9
+	_gopher.change_affinity(mate.id, 60)
+	mate.change_affinity(_gopher.id, 60)
+	colony.family.pair(_gopher, mate)
+	_gopher.loneliness = 5
+	colony.mind.rethink(_gopher)
+	assert_int(_gopher.intent).override_failure_message("Conversar perdeu o empate").is_equal(
+		Mind.Intent.TALK
+	)
+	_gopher.loneliness = 0
+	colony.mind.rethink(_gopher)
+	colony.act(_gopher)
+	(
+		assert_vector(_gopher.position)
+		. override_failure_message("Gopher quicou em vez de esperar")
+		. is_equal(CENTER)
+	)
+	_gopher.loneliness = 6
+	_gopher.think_in = 0
+	colony.mind.update(_gopher)
+	assert_int(_gopher.intent).override_failure_message("Trocou no limite da margem").is_equal(
+		Mind.Intent.SEEK_MATE
+	)
+	_gopher.loneliness = 6.01
+	_gopher.think_in = 0
+	colony.mind.update(_gopher)
+	(
+		assert_int(_gopher.intent)
+		. override_failure_message("Ignorou vantagem maior que a margem")
+		. is_equal(Mind.Intent.TALK)
+	)
+	colony.social.start_conversation(_gopher, mate)
+	colony.mind.update(_gopher)
+	(
+		assert_int(_gopher.intent)
+		. override_failure_message("Interrompeu a Conversa para procurar o par")
+		. is_equal(Mind.Intent.TALK)
+	)
+	_gopher.exiled = true
+	colony.mind.update(_gopher)
+	assert_int(_gopher.intent).override_failure_message("Sair perdeu prioridade").is_equal(
+		Mind.Intent.LEAVE
+	)

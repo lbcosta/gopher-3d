@@ -173,3 +173,31 @@ func test_nobody_is_blamed_when_the_plant_just_vanishes() -> void:
 	_simulation.world.remove_plant(plant)
 	_simulation.advance(2)
 	assert_dict(gopher.affinity).is_empty()
+
+
+# SOC-11
+func test_only_the_parent_gets_double_gift_chance(
+	level: int, chance: float, _test_parameters := [[0, 0.05], [1, 0.20], [2, 0.50]]
+) -> void:
+	var parent := _add(CENTER, 9)
+	var child := _add(CENTER + Vector2(4, 0), 2)
+	var stranger := _add(CENTER + Vector2(8, 0), 2)
+	parent.child_ids.append(child.id)
+	child.parent_ids.append(parent.id)
+	parent.generosity = level
+	child.generosity = level
+	(
+		assert_float(Social.gift_chance(parent, child))
+		. override_failure_message("Doação ao Filhote não dobrou")
+		. is_equal_approx(chance * 2, 0.0001)
+	)
+	(
+		assert_float(Social.gift_chance(child, parent))
+		. override_failure_message("Doação ao pai dobrou")
+		. is_equal_approx(chance, 0.0001)
+	)
+	(
+		assert_float(Social.gift_chance(parent, stranger))
+		. override_failure_message("Doação a um Gopher sem parentesco dobrou")
+		. is_equal_approx(chance, 0.0001)
+	)

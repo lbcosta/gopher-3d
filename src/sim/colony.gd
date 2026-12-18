@@ -18,6 +18,7 @@ var members: Array[Gopher] = []
 var world: World
 var mind: Mind
 var social: Social
+var family: Family
 var events: Array[Event] = []
 
 var _rng: RandomNumberGenerator
@@ -28,7 +29,7 @@ var _next_id: int = 1
 var _by_id: Dictionary = {}
 # Guarda o nome da admissão mesmo quando o Gopher sai e o nome volta ao sorteio.
 var _name_history: Dictionary[int, String] = {}
-var _event_subjects: Array[Gopher] = []
+var _event_recipients: Array[Array] = []
 var _max_step: float = 0.0
 var _growth_rate: float = 0.0
 var _max_other_rate: float = 0.0
@@ -44,6 +45,7 @@ func _init(rng: RandomNumberGenerator, colony_world: World) -> void:
 	_rng = rng
 	world = colony_world
 	social = Social.new(rng, self)
+	family = Family.new(rng, self)
 	mind = Mind.new(world, self)
 	_names = NameBook.new()
 	_grid = SpatialGrid.new(Vector2(World.WIDTH, World.DEPTH), _COLLISION_CELL)
@@ -76,7 +78,7 @@ func _init(rng: RandomNumberGenerator, colony_world: World) -> void:
 
 func populate(count: int) -> void:
 	# SIM-07, SIM-08, GOP-04, GOP-12: cria Gophers da Geração 0 sem passar do teto.
-	var target := maxi(0, mini(count, MAX_GOPHERS - members.size()))
+	var target := maxi(0, mini(count, MAX_GOPHERS - living_count()))
 	if target == 0:
 		return
 	var palette: Array[int] = []
@@ -96,7 +98,7 @@ func populate(count: int) -> void:
 
 
 func add(gopher: Gopher) -> void:
-	if members.size() >= MAX_GOPHERS:
+	if not has_room():
 		return
 	gopher.id = _next_id
 	_next_id += 1
@@ -111,17 +113,32 @@ func add(gopher: Gopher) -> void:
 	gopher.plant_clear_steps = 0
 
 
-func new_gopher() -> Gopher:
-	# GOP-01, GOP-02, GOP-06..GOP-11: nasce bebê, satisfeito, com Traços e direção sorteados.
-	var gopher := Gopher.new()
-	gopher.coat = _rng.randi_range(0, Gopher.Coat.size() - 1)
-	gopher.speed = _rng.randi_range(0, Gopher.Speed.size() - 1)
-	gopher.metabolism = _rng.randi_range(0, Gopher.Metabolism.size() - 1)
-	gopher.lifespan_level = _rng.randi_range(0, Gopher.Lifespan.size() - 1)
+func living_count() -> int:
+	var count := 0
+	for gopher in members:
+		if gopher.is_present():
+			count += 1
+	return count
+
+
+func has_room() -> bool:
+	return members.size() < MAX_GOPHERS or living_count() < MAX_GOPHERS
+
+
+func new_gopher(gopher: Gopher = null) -> Gopher:
+	# GOP-01, GOP-02, GOP-06..GOP-11: aplica os Traços antes de calcular o estado do bebê.
+	var founder := gopher == null
+	if founder:
+		gopher = Gopher.new()
+		gopher.coat = _rng.randi_range(0, Gopher.Coat.size() - 1)
+		gopher.speed = _rng.randi_range(0, Gopher.Speed.size() - 1)
+		gopher.metabolism = _rng.randi_range(0, Gopher.Metabolism.size() - 1)
+		gopher.lifespan_level = _rng.randi_range(0, Gopher.Lifespan.size() - 1)
 	var lifespan_factor := _rng.randf_range(Gopher.LIFESPAN_JITTER_MIN, Gopher.LIFESPAN_JITTER_MAX)
 	gopher.lifespan = roundi(float(Gopher.LIFESPAN[gopher.lifespan_level]) * lifespan_factor)
-	gopher.generosity = _rng.randi_range(0, Gopher.Generosity.size() - 1)
-	gopher.neediness = _rng.randi_range(0, Gopher.Neediness.size() - 1)
+	if founder:
+		gopher.generosity = _rng.randi_range(0, Gopher.Generosity.size() - 1)
+		gopher.neediness = _rng.randi_range(0, Gopher.Neediness.size() - 1)
 	gopher.maturity = PackedInt32Array(
 		[
 			_draw_maturity(Gopher.Stage.CHILD),
@@ -157,14 +174,15 @@ func put(gopher: Gopher, position: Vector2) -> void:
 
 func begin_tick() -> void:
 	events.clear()
-	_event_subjects.clear()
+	_event_recipients.clear()
 
 
 func deliver_events() -> void:
 	# Entrega cada Evento na Linha do tempo do seu Gopher e solta as referências temporárias.
-	for i in events.size():
-		_event_subjects[i].timeline.append(events[i])
-	_event_subjects.clear()
+	for i in _event_recipients.size():
+		for recipient: Gopher in _event_recipients[i]:
+			recipient.timeline.append(events[i])
+	_event_recipients.clear()
 
 
 func act(gopher: Gopher) -> void:
@@ -224,7 +242,10 @@ func act(gopher: Gopher) -> void:
 			return
 	else:
 		# SOC-04: verifica chegada ao alvo de Conversar antes do Passo, porque o Passo quicaria.
-		if gopher.intent == Mind.Intent.TALK and _try_start_targeted_chat(gopher):
+		if (
+			(gopher.intent == Mind.Intent.TALK and _try_start_targeted_chat(gopher))
+			or (gopher.intent == Mind.Intent.SEEK_MATE and _reached_mate(gopher))
+		):
 			return
 		# GOP-15: só na Intenção Vagar o Gopher sorteia giro antes do Passo.
 		if gopher.intent == Mind.Intent.WANDER and _rng.randf() < Gopher.TURN_CHANCE:
@@ -352,6 +373,7 @@ func remove_dead() -> void:
 				members[write] = gopher
 			write += 1
 		else:
+			family.dissolve(gopher)
 			if gopher.talking_to != 0:
 				social.cancel_conversation(gopher)
 			_grid.remove(gopher, gopher.position)
@@ -490,20 +512,21 @@ func _check_death(gopher: Gopher) -> bool:
 
 
 func _die(gopher: Gopher, event_type: int) -> void:
+	family.dissolve(gopher)
 	gopher.alive = false
 	social.cancel_conversation(gopher)
 	record_event(event_type, gopher)
 
 
 func _act_exiled(gopher: Gopher) -> bool:
-	if _touches_edge(gopher):
-		gopher.left = true
-		return true
-	try_step(gopher)
-	if _touches_edge(gopher):
-		gopher.left = true
-		return true
-	return false
+	if gopher.mate != 0:
+		family.dissolve(gopher)
+	if not _touches_edge(gopher):
+		try_step(gopher)
+		if not _touches_edge(gopher):
+			return false
+	gopher.left = true
+	return true
 
 
 func _touches_edge(gopher: Gopher) -> bool:
@@ -525,12 +548,19 @@ func _try_gift_pair(a: Gopher, b: Gopher) -> void:
 		social.try_gift(b, a)
 
 
+static func within_touch(a: Gopher, b: Gopher, step: float) -> bool:
+	var reach := a.hit_radius + b.hit_radius + step
+	return a.position.distance_squared_to(b.position) <= reach * reach
+
+
+func _reached_mate(gopher: Gopher) -> bool:
+	var mate := by_id(gopher.target_gopher)
+	return mate != null and within_touch(gopher, mate, gopher.step_size)
+
+
 func _try_start_targeted_chat(gopher: Gopher) -> bool:
 	var target := by_id(gopher.target_gopher)
-	if target == null:
-		return false
-	var reach := gopher.hit_radius + target.hit_radius + gopher.step_size
-	if gopher.position.distance_squared_to(target.position) > reach * reach:
+	if target == null or not within_touch(gopher, target, gopher.step_size):
 		return false
 	# SOC-10: ao chegar para uma Conversa, quem toca um Gopher com Fome tenta uma Doação.
 	_try_gift_pair(gopher, target)
@@ -550,11 +580,17 @@ func _invalidate_clear_steps() -> void:
 		member.clear_steps = 0
 
 
-func record_event(event_type: int, gopher: Gopher, detail: int = 0) -> void:
+func record_event(
+	event_type: int, gopher: Gopher, detail: int = 0, others: Array[Gopher] = []
+) -> void:
 	var event_tick := world.tick if world != null else 0
 	var event := Event.new(event_type, event_tick, gopher.id, gopher.gopher_name, detail)
+	var recipients: Array[Gopher] = [gopher]
+	for other in others:
+		event.others.append({"id": other.id, "name": other.gopher_name})
+		recipients.append(other)
 	events.append(event)
-	_event_subjects.append(gopher)
+	_event_recipients.append(recipients)
 
 
 func _draw_maturity(stage: int) -> int:
@@ -575,6 +611,17 @@ func _find_spawn_position(radius: float) -> Vector2:
 	return last
 
 
+func find_birth_position(midpoint: Vector2) -> Vector2:
+	# REP-05: reserva o Raio adulto e só admite o Filhote se houver espaço livre.
+	for _i in Gopher.SPAWN_ATTEMPTS:
+		var angle := _rng.randf_range(0.0, TAU)
+		var distance := 4.0 * sqrt(_rng.randf())
+		var candidate := midpoint + Vector2.from_angle(angle) * distance
+		if _is_spawn_free(candidate, Gopher.HIT_RADIUS):
+			return candidate
+	return Vector2.INF
+
+
 func _is_spawn_free(candidate: Vector2, radius: float) -> bool:
 	if candidate.x < radius or candidate.x > World.WIDTH - radius:
 		return false
@@ -582,6 +629,8 @@ func _is_spawn_free(candidate: Vector2, radius: float) -> bool:
 		return false
 	_grid.query(candidate, radius + Gopher.HIT_RADIUS, _query_buffer)
 	for other: Gopher in _query_buffer:
+		if not other.is_present():
+			continue
 		var min_dist := radius + other.hit_radius
 		if candidate.distance_squared_to(other.position) < min_dist * min_dist:
 			return false

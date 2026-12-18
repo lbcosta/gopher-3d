@@ -3,7 +3,7 @@ extends RefCounted
 # CMP-01..CMP-06, CMP-08, CMP-09, GOP-16, SOC-07, SOC-12, SOC-14:
 # percepção, Intenção com histerese, saída de Expulsão, Dica, Rivalidade, orientação e Humor.
 
-enum Intent { LEAVE, EAT, TALK, WANDER }
+enum Intent { LEAVE, EAT, TALK, SEEK_MATE, WANDER }
 enum Mood { EXILED, ANGRY, HUNGRY, LONELY, IN_LOVE, HAPPY, SLEEPY, NEUTRAL }
 
 const SIGHT_RADIUS := 15.0
@@ -55,7 +55,6 @@ static func need_to_talk(gopher: Gopher) -> float:
 
 func mood_of(gopher: Gopher) -> int:
 	# CMP-09: Humor calculado do estado do Gopher pela primeira linha verdadeira da tabela.
-	# Apaixonado entra na E5; aqui valem todas as linhas da E3 e da E4.
 	if gopher.exiled:
 		return Mood.EXILED
 	if _sees_hated(gopher):
@@ -64,9 +63,22 @@ func mood_of(gopher: Gopher) -> int:
 		return Mood.HUNGRY
 	if gopher.loneliness >= LONELY_AT:
 		return Mood.LONELY
-	if gopher.age - gopher.last_joy_age < HAPPY_TICKS:
-		return Mood.HAPPY
-	return Mood.SLEEPY if gopher.stage == Gopher.Stage.ELDER else Mood.NEUTRAL
+	var mood := Mood.SLEEPY if gopher.stage == Gopher.Stage.ELDER else Mood.NEUTRAL
+	if _is_in_love(gopher):
+		mood = Mood.IN_LOVE
+	elif gopher.age - gopher.last_joy_age < HAPPY_TICKS:
+		mood = Mood.HAPPY
+	return mood
+
+
+func _is_in_love(gopher: Gopher) -> bool:
+	if gopher.talking_to != 0 and gopher.loves(gopher.talking_to):
+		return true
+	if gopher.mate == 0:
+		return false
+	var colony := _colony()
+	var mate := colony.by_id(gopher.mate) if colony != null else null
+	return mate != null and gopher.position.distance_squared_to(mate.position) <= _ANGER_RADIUS_SQ
 
 
 static func orient_to_edge(gopher: Gopher) -> void:
@@ -162,6 +174,12 @@ func update(gopher: Gopher, colony_hint: Colony = null) -> void:
 				)
 				or colony.social.on_cooldown(gopher.id, talk_target.id)
 			)
+	elif gopher.intent == Intent.SEEK_MATE:
+		impossible = (
+			gopher.target_gopher == 0
+			or gopher.target_gopher != gopher.mate
+			or not _can_seek_mate(gopher, colony)
+		)
 	if impossible or due:
 		_rethink(gopher, impossible, colony)
 		_orient_to_target(gopher, colony)
@@ -169,6 +187,8 @@ func update(gopher: Gopher, colony_hint: Colony = null) -> void:
 		gopher.set_heading_vector(gopher.target_plant.position - gopher.position)
 	elif gopher.intent == Intent.TALK and talk_target != null:
 		gopher.set_heading_vector(talk_target.position - gopher.position)
+	elif gopher.intent == Intent.SEEK_MATE:
+		_orient_to_target(gopher, colony)
 
 
 func nearest_ready_plant(center: Vector2) -> Plant:
@@ -224,7 +244,11 @@ func _orient_to_target(gopher: Gopher, colony: Colony = null) -> void:
 		orient_to_edge(gopher)
 	elif gopher.intent == Intent.EAT and gopher.target_plant != null:
 		gopher.set_heading_vector(gopher.target_plant.position - gopher.position)
-	elif gopher.intent == Intent.TALK and gopher.talking_to == 0 and gopher.target_gopher != 0:
+	elif (
+		(gopher.intent == Intent.TALK or gopher.intent == Intent.SEEK_MATE)
+		and gopher.talking_to == 0
+		and gopher.target_gopher != 0
+	):
 		var target_colony := colony if colony != null else _colony()
 		if target_colony == null:
 			return
@@ -244,6 +268,7 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
 	# CMP-03..CMP-05: só consulta as grades espaciais quando a Intenção tem chance de vencer.
 	var eat_need := need_to_eat(gopher)
 	var talk_need := need_to_talk(gopher)
+	var mate_need := MATE_URGENCY if _can_seek_mate(gopher, colony) else 0.0
 	var current := gopher.intent
 	var threshold := -1.0
 	if not impossible:
@@ -252,6 +277,8 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
 			current_need = eat_need
 		elif current == Intent.TALK:
 			current_need = talk_need
+		elif current == Intent.SEEK_MATE:
+			current_need = mate_need
 		threshold = current_need + HYSTERESIS
 
 	var eat_ok := eat_need > 0.0 and _can_beat(Intent.EAT, eat_need, current, impossible, threshold)
@@ -259,7 +286,15 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
 		talk_need > 0.0 and _can_beat(Intent.TALK, talk_need, current, impossible, threshold)
 	)
 
-	# Empate de Necessidade favorece quem vem antes na tabela: Comer antes de Conversar.
+	var mate_ok := (
+		mate_need > 0.0 and _can_beat(Intent.SEEK_MATE, mate_need, current, impossible, threshold)
+	)
+	# Encontrar o par já tem alvo viável. Só procura outros alvos se puderem vencê-lo.
+	if mate_ok:
+		eat_ok = eat_ok and eat_need >= mate_need
+		talk_ok = talk_ok and talk_need >= mate_need
+
+	# Empate de Necessidade segue a ordem da tabela.
 	if eat_ok and (not talk_ok or eat_need >= talk_need):
 		if _try_pick_eat(gopher):
 			return
@@ -271,9 +306,17 @@ func _rethink(gopher: Gopher, impossible: bool, colony: Colony = null) -> void:
 		if eat_ok and _try_pick_eat(gopher):
 			return
 
-	gopher.intent = Intent.WANDER
+	gopher.intent = Intent.SEEK_MATE if mate_ok else Intent.WANDER
 	gopher.target_plant = null
-	gopher.target_gopher = 0
+	gopher.target_gopher = gopher.mate if mate_ok else 0
+
+
+func _can_seek_mate(gopher: Gopher, colony: Colony) -> bool:
+	return (
+		gopher.mate != 0
+		and colony != null
+		and colony.family.can_breed(colony.family.couple_of(gopher))
+	)
 
 
 func _can_beat(
@@ -357,9 +400,11 @@ func _best_talk_target(gopher: Gopher, colony_hint: Colony = null) -> Gopher:
 			aff = float(affinities.get(cid, 0.0))
 			if aff <= Social.HATE_AT:
 				continue
-		if aff < best_affinity or (aff == best_affinity and dist_sq >= best_dist_sq):
-			continue
 		if has_cooldowns and int(cooldown_dict.get(cid, -1)) > now:
+			continue
+		if cid == gopher.mate:
+			return candidate
+		if aff < best_affinity or (aff == best_affinity and dist_sq >= best_dist_sq):
 			continue
 		best_affinity = aff
 		best_dist_sq = dist_sq

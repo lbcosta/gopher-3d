@@ -1,0 +1,154 @@
+{
+  "change": "002",
+  "branch": "change/002",
+  "state": "merged",
+  "created_at": "2026-12-18T13:57:44.024736+00:00",
+  "route": [
+    "spec",
+    "approve",
+    "write",
+    "gates",
+    "verify",
+    "integrate"
+  ],
+  "calls": [
+    {
+      "step": "spec",
+      "round": 1,
+      "attempt": 1,
+      "at": "2026-12-18T14:00:24.108757+00:00",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "ok": true,
+      "reason": "",
+      "cost_usd": 0.588022,
+      "usage": {
+        "input_tokens": 329395,
+        "cached_input_tokens": 292955,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4483,
+        "reasoning_output_tokens": 26
+      },
+      "seconds": 110.245
+    },
+    {
+      "step": "write",
+      "round": 1,
+      "attempt": 1,
+      "at": "2026-12-18T14:15:35.792800+00:00",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "ok": true,
+      "reason": "",
+      "cost_usd": 0.5914859,
+      "usage": {
+        "input_tokens": 2112445,
+        "cached_input_tokens": 2028439,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 22063,
+        "reasoning_output_tokens": 4127
+      },
+      "seconds": 502.732
+    },
+    {
+      "step": "verify",
+      "round": 1,
+      "attempt": 1,
+      "at": "2026-12-18T14:18:12.793809+00:00",
+      "agent": "agy",
+      "provider": "google",
+      "model": "gemini-4-neon",
+      "effort": "medium",
+      "ok": true,
+      "reason": "",
+      "cost_usd": 0.484104,
+      "usage": {
+        "input_tokens": 88943,
+        "output_tokens": 14485,
+        "thinking_tokens": 13864,
+        "cache_read_tokens": 279400,
+        "total_tokens": 103428
+      },
+      "seconds": 106.051
+    }
+  ],
+  "state_history": [
+    {
+      "state": "open",
+      "at": "2026-12-18T13:57:44.024736+00:00"
+    },
+    {
+      "state": "waiting-approval",
+      "at": "2026-12-18T14:00:24.113972+00:00"
+    },
+    {
+      "state": "in-progress",
+      "at": "2026-12-18T14:07:00.993188+00:00"
+    },
+    {
+      "state": "merged",
+      "at": "2026-12-18T14:18:13.123549+00:00"
+    }
+  ],
+  "quota_ceiling": {
+    "openai": "inactive: no 5-hour quota reader for openai",
+    "google": "active (agy usage --json)"
+  },
+  "phase": "integrate",
+  "gates": [
+    {
+      "round": 1,
+      "passed": true,
+      "at": "2026-12-18T14:16:21.669427+00:00"
+    }
+  ],
+  "feedback": null,
+  "verifications": [
+    {
+      "number": 1,
+      "round": 1,
+      "verifier": "gemini",
+      "provider": "google",
+      "model": "gemini-4-neon",
+      "verdict": "approved",
+      "findings": [],
+      "commit": "171d630c7465edca0fdcf02840ec6a374a09c153",
+      "report": "changes/002/verification-1.md"
+    }
+  ],
+  "verify_attempts": 0,
+  "merged_at": "2026-12-18T14:18:13.123507+00:00",
+  "summary": {
+    "cost_usd": 1.663612,
+    "cost_unknown_calls": 0,
+    "tokens": {
+      "openai": {
+        "input_tokens": 2441840,
+        "cached_input_tokens": 2321394,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 26546,
+        "reasoning_output_tokens": 4153
+      },
+      "google": {
+        "input_tokens": 88943,
+        "output_tokens": 14485,
+        "thinking_tokens": 13864,
+        "cache_read_tokens": 279400,
+        "total_tokens": 103428
+      }
+    },
+    "verification_rounds": 1,
+    "writer": [
+      "openai/gpt-6.2-sol"
+    ],
+    "verifiers": [
+      "google/gemini-4-neon"
+    ],
+    "quota_wait_hours": 0,
+    "fixes": null
+  }
+}
