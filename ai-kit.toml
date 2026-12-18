@@ -1,0 +1,57 @@
+[gates]
+commands = [
+  { name = "lint", run = "gdlint src tests" },
+  { name = "format", run = "gdformat --check src tests" },
+  { name = "test", run = "mkdir -p .godot && \"${GODOT_BIN:-godot}\" --headless --path . --import > .godot/import.log 2>&1 && CI=1 \"${GODOT_BIN:-godot}\" --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -rd .godot/relatorios -a tests; rc=$?; git clean -qf -- '*.uid'; exit $rc" },
+  { name = "secrets", run = "gitleaks git --no-banner --redact --log-opts=ensaio/kit..HEAD ." },
+]
+
+[budget]
+max_cost_usd = 15
+
+[quota]
+stop_at_percent = 85
+
+[verify]
+fallback_merge_wait_hours = 24
+
+[providers]
+spec = ["openai"]
+write = ["openai"]
+verify = ["google", "openai"]
+
+[prices."gemini-4-neon"]
+input_usd_per_mtok = 3.0
+output_usd_per_mtok = 15.0
+
+[prices."gpt-6.3-astra"]
+input_usd_per_mtok = 8.0
+cached_input_usd_per_mtok = 0.4
+output_usd_per_mtok = 40.0
+
+[prices."gpt-6.2-sol"]
+input_usd_per_mtok = 2.0
+cached_input_usd_per_mtok = 0.1
+output_usd_per_mtok = 10.0
+
+[merge]
+base_branch = "ensaio/kit"
+human_review_paths = [
+  "AGENTS.md",
+  "CLAUDE.md",
+  ".claude/**",
+  "route.toml",
+  "ai-kit.toml",
+  "model-tiers.toml",
+  "kit/**",
+  ".github/workflows/**",
+  ".gitignore",
+  "project.godot",
+  "addons/**",
+  "tools/**",
+  "docs/spec/**",
+  "GLOSSARY.md",
+  "docs/adr/**",
+  "gdlintrc",
+  "gdformatrc",
+]
