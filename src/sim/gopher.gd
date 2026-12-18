@@ -68,6 +68,9 @@ static var _loneliness_gain: PackedFloat64Array = PackedFloat64Array()
 var id: int = 0
 var gopher_name: String = ""
 var generation: int = 0
+var mate: int = 0
+var parent_ids: PackedInt32Array = PackedInt32Array()
+var child_ids: PackedInt32Array = PackedInt32Array()
 var coat: int = Coat.CLASSIC
 var speed: int = Speed.NORMAL:
 	set(value):

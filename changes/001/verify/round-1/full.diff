@@ -1,0 +1,284 @@
+diff --git a/src/sim/colony.gd b/src/sim/colony.gd
+index 22c0229..8932322 100644
+--- a/src/sim/colony.gd
++++ b/src/sim/colony.gd
+@@ -26,6 +26,8 @@ var _grid: SpatialGrid
+ var _sight_grid: SpatialGrid
+ var _next_id: int = 1
+ var _by_id: Dictionary = {}
++# Guarda o nome da admissão mesmo quando o Gopher sai e o nome volta ao sorteio.
++var _name_history: Dictionary[int, String] = {}
+ var _event_subjects: Array[Gopher] = []
+ var _max_step: float = 0.0
+ var _growth_rate: float = 0.0
+@@ -102,6 +104,7 @@ func add(gopher: Gopher) -> void:
+ 		gopher.gopher_name = _names.draw(_rng)
+ 	members.append(gopher)
+ 	_by_id[gopher.id] = gopher
++	_name_history[gopher.id] = gopher.gopher_name
+ 	_grid.insert(gopher, gopher.position)
+ 	_sight_grid.insert(gopher, gopher.position)
+ 	_invalidate_clear_steps()
+@@ -142,6 +145,10 @@ func by_id(id: int) -> Gopher:
+ 	return null
+ 
+ 
++func name_of(id: int) -> String:
++	return _name_history.get(id, "")
++
++
+ func put(gopher: Gopher, position: Vector2) -> void:
+ 	_move_to(gopher, position)
+ 	_invalidate_clear_steps()
+diff --git a/src/sim/gopher.gd b/src/sim/gopher.gd
+index 487e005..f0f62ef 100644
+--- a/src/sim/gopher.gd
++++ b/src/sim/gopher.gd
+@@ -68,6 +68,9 @@ static var _loneliness_gain: PackedFloat64Array = PackedFloat64Array()
+ var id: int = 0
+ var gopher_name: String = ""
+ var generation: int = 0
++var mate: int = 0
++var parent_ids: PackedInt32Array = PackedInt32Array()
++var child_ids: PackedInt32Array = PackedInt32Array()
+ var coat: int = Coat.CLASSIC
+ var speed: int = Speed.NORMAL:
+ 	set(value):
+diff --git a/tests/test_colony.gd b/tests/test_colony.gd
+index 9a8c039..6e82a05 100644
+--- a/tests/test_colony.gd
++++ b/tests/test_colony.gd
+@@ -14,6 +14,130 @@ func _colony(rng_seed: int, count: int) -> Colony:
+ 	return colony
+ 
+ 
++# GOP-05
++func test_name_of_resolves_supplied_and_drawn_names() -> void:
++	var colony := _colony(9, 0)
++	var named := colony.new_gopher()
++	named.gopher_name = "Nome fornecido"
++	colony.add(named)
++	var unnamed := colony.new_gopher()
++	colony.add(unnamed)
++
++	(
++		assert_str(colony.name_of(named.id))
++		. override_failure_message("O histórico deve guardar o nome fornecido na admissão.")
++		. is_equal("Nome fornecido")
++	)
++	(
++		assert_str(unnamed.gopher_name)
++		. override_failure_message("A Colônia deve sortear um nome.")
++		. is_not_empty()
++	)
++	(
++		assert_str(colony.name_of(unnamed.id))
++		. override_failure_message("O histórico deve guardar o nome sorteado na admissão.")
++		. is_equal(unnamed.gopher_name)
++	)
++	for gopher: Gopher in [named, unnamed]:
++		(
++			assert_bool(colony.by_id(gopher.id) == gopher)
++			. override_failure_message("O índice de vivos deve devolver o próprio Gopher.")
++			. is_true()
++		)
++
++
++# GOP-05
++func test_name_of_returns_empty_for_unknown_ids() -> void:
++	var colony := _colony(10, 1)
++	var other_colony := _colony(11, 2)
++	var foreign_id := other_colony.members[1].id
++
++	for id: int in [0, -1, foreign_id, foreign_id + 1]:
++		(
++			assert_str(colony.name_of(id))
++			. override_failure_message("O ID %d não foi atribuído por esta Colônia." % id)
++			. is_empty()
++		)
++
++
++# GOP-05, GOP-31
++func test_name_history_survives_removal_and_name_reuse(
++	departed: bool, _test_parameters := [[false], [true]]
++) -> void:
++	var colony := _colony(12, 0)
++	var rng := _rng(13)
++	# Reserva os outros nomes para que o próximo sorteio reutilize o nome liberado.
++	for i in colony._names.size() - 1:
++		colony._names.draw(rng)
++	var gopher := colony.new_gopher()
++	colony.add(gopher)
++	var original_id := gopher.id
++	var original_name := gopher.gopher_name
++	var removed: WeakRef = weakref(gopher)
++	gopher.alive = departed
++	gopher.exiled = departed
++	gopher.left = departed
++
++	colony.remove_dead()
++	gopher = null
++
++	(
++		assert_array(colony.members)
++		. override_failure_message("A lista de membros deve ficar vazia.")
++		. is_empty()
++	)
++	(
++		assert_bool(colony._by_id.has(original_id))
++		. override_failure_message("O ID removido deve sair do índice de vivos.")
++		. is_false()
++	)
++	(
++		assert_object(colony.by_id(original_id))
++		. override_failure_message("A consulta de vivos deve devolver null para o ID removido.")
++		. is_null()
++	)
++	(
++		assert_str(colony.name_of(original_id))
++		. override_failure_message("O nome original deve continuar no histórico após a remoção.")
++		. is_equal(original_name)
++	)
++	(
++		assert_object(removed.get_ref())
++		. override_failure_message("A Colônia deve soltar todas as referências ao Gopher removido.")
++		. is_null()
++	)
++
++	var successor := colony.new_gopher()
++	colony.add(successor)
++	(
++		assert_int(successor.id)
++		. override_failure_message("O sucessor deve receber outro ID.")
++		. is_not_equal(original_id)
++	)
++	(
++		assert_str(successor.gopher_name)
++		. override_failure_message("O nome reutilizado deve receber o sufixo romano II.")
++		. is_equal(original_name + " II")
++	)
++	(
++		assert_str(colony.name_of(successor.id))
++		. override_failure_message("O ID do sucessor deve resolver o nome com o sufixo.")
++		. is_equal(successor.gopher_name)
++	)
++	(
++		assert_str(colony.name_of(original_id))
++		. override_failure_message("O ID removido deve continuar resolvendo o nome original.")
++		. is_equal(original_name)
++	)
++	(
++		assert_object(colony.by_id(original_id))
++		. override_failure_message(
++			"A reutilização do nome não deve restaurar o ID no índice de vivos."
++		)
++		. is_null()
++	)
++
++
+ # SIM-07, GOP-04, GOP-05
+ func test_initial_gophers_have_distinct_names_and_cycle_the_palette() -> void:
+ 	var colony := _colony(1, 40)
+@@ -91,9 +215,29 @@ func test_initial_gophers_do_not_overlap_each_other_or_the_plants() -> void:
+ 			)
+ 
+ 
+-# SIM-08
++# SIM-08, GOP-05
+ func test_colony_never_passes_its_limit() -> void:
+-	assert_int(_colony(6, 500).members.size()).is_equal(Colony.MAX_GOPHERS)
++	var colony := _colony(6, 500)
++	var next_id := colony.members[-1].id + 1
++	var rejected := colony.new_gopher()
++	rejected.gopher_name = "Nome rejeitado"
++	colony.add(rejected)
++
++	(
++		assert_int(colony.members.size())
++		. override_failure_message("A Colônia deve respeitar o limite de membros.")
++		. is_equal(Colony.MAX_GOPHERS)
++	)
++	(
++		assert_int(rejected.id)
++		. override_failure_message("O Gopher rejeitado deve ficar sem ID.")
++		. is_zero()
++	)
++	(
++		assert_str(colony.name_of(next_id))
++		. override_failure_message("O próximo ID livre deve continuar ausente do histórico.")
++		. is_empty()
++	)
+ 
+ 
+ # DES-04
+diff --git a/tests/test_gopher.gd b/tests/test_gopher.gd
+index 2045c2f..764e805 100644
+--- a/tests/test_gopher.gd
++++ b/tests/test_gopher.gd
+@@ -10,6 +10,66 @@ func _gopher(speed: int = Gopher.Speed.NORMAL) -> Gopher:
+ 	return gopher
+ 
+ 
++# REP-11
++func test_family_links_are_writable_and_independent() -> void:
++	var rng := RandomNumberGenerator.new()
++	rng.seed = 1
++	var colony := Colony.new(rng, World.new(rng))
++	var pairs := [
++		[Gopher.new(), Gopher.new()],
++		[colony.new_gopher(), colony.new_gopher()],
++	]
++	for pair in pairs:
++		var gopher: Gopher = pair[0]
++		var other: Gopher = pair[1]
++		assert_int(gopher.mate).override_failure_message("O Gopher nasce sem parceiro.").is_zero()
++		(
++			assert_array(gopher.parent_ids)
++			. override_failure_message("Os pais começam vazios.")
++			. is_empty()
++		)
++		(
++			assert_array(gopher.child_ids)
++			. override_failure_message("Os filhos começam vazios.")
++			. is_empty()
++		)
++
++		gopher.mate = 7
++		gopher.parent_ids.append(11)
++		gopher.child_ids.append(13)
++
++		(
++			assert_int(gopher.mate)
++			. override_failure_message("O ID do parceiro deve ser salvo.")
++			. is_equal(7)
++		)
++		(
++			assert_array(gopher.parent_ids)
++			. override_failure_message("O ID do pai deve ser salvo.")
++			. is_equal(PackedInt32Array([11]))
++		)
++		(
++			assert_array(gopher.child_ids)
++			. override_failure_message("O ID do filho deve ser salvo.")
++			. is_equal(PackedInt32Array([13]))
++		)
++		(
++			assert_int(other.mate)
++			. override_failure_message("O outro Gopher segue sem parceiro.")
++			. is_zero()
++		)
++		(
++			assert_array(other.parent_ids)
++			. override_failure_message("Os pais do outro Gopher não mudam.")
++			. is_empty()
++		)
++		(
++			assert_array(other.child_ids)
++			. override_failure_message("Os filhos do outro Gopher não mudam.")
++			. is_empty()
++		)
++
++
+ # GOP-22
+ func test_stage_follows_the_maturity(
+ 	age: int,

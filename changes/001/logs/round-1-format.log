@@ -1,0 +1,4 @@
+$ gdformat --check src tests
+76 files would be left unchanged
+
+[exit 0]

@@ -10,6 +10,66 @@ func _gopher(speed: int = Gopher.Speed.NORMAL) -> Gopher:
 	return gopher
 
 
+# REP-11
+func test_family_links_are_writable_and_independent() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var colony := Colony.new(rng, World.new(rng))
+	var pairs := [
+		[Gopher.new(), Gopher.new()],
+		[colony.new_gopher(), colony.new_gopher()],
+	]
+	for pair in pairs:
+		var gopher: Gopher = pair[0]
+		var other: Gopher = pair[1]
+		assert_int(gopher.mate).override_failure_message("O Gopher nasce sem parceiro.").is_zero()
+		(
+			assert_array(gopher.parent_ids)
+			. override_failure_message("Os pais começam vazios.")
+			. is_empty()
+		)
+		(
+			assert_array(gopher.child_ids)
+			. override_failure_message("Os filhos começam vazios.")
+			. is_empty()
+		)
+
+		gopher.mate = 7
+		gopher.parent_ids.append(11)
+		gopher.child_ids.append(13)
+
+		(
+			assert_int(gopher.mate)
+			. override_failure_message("O ID do parceiro deve ser salvo.")
+			. is_equal(7)
+		)
+		(
+			assert_array(gopher.parent_ids)
+			. override_failure_message("O ID do pai deve ser salvo.")
+			. is_equal(PackedInt32Array([11]))
+		)
+		(
+			assert_array(gopher.child_ids)
+			. override_failure_message("O ID do filho deve ser salvo.")
+			. is_equal(PackedInt32Array([13]))
+		)
+		(
+			assert_int(other.mate)
+			. override_failure_message("O outro Gopher segue sem parceiro.")
+			. is_zero()
+		)
+		(
+			assert_array(other.parent_ids)
+			. override_failure_message("Os pais do outro Gopher não mudam.")
+			. is_empty()
+		)
+		(
+			assert_array(other.child_ids)
+			. override_failure_message("Os filhos do outro Gopher não mudam.")
+			. is_empty()
+		)
+
+
 # GOP-22
 func test_stage_follows_the_maturity(
 	age: int,
