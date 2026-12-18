@@ -40,3 +40,16 @@ func test_event_line_has_time_link_and_severity_color() -> void:
 func test_names_cover_every_level() -> void:
 	assert_int(Texts.STAGE_NAMES.size()).is_equal(Gopher.Stage.size())
 	assert_int(Texts.SPEED_NAMES.size()).is_equal(Gopher.Speed.size())
+
+
+# GOP-32, UI-10
+func test_event_links_each_overlapping_name_once() -> void:
+	var event := Event.new(Event.Type.BIRTH, 3900, 1, "Ana")
+	event.others = [{"id": 2, "name": "Ana II"}, {"id": 3, "name": "Caio"}]
+	var color := UiColors.SEVERITY[Event.Severity.INFO].to_html(false)
+	var message := "[url=1]Ana[/url] e [url=2]Ana II[/url] tiveram [url=3]Caio[/url]"
+	(
+		assert_str(Texts.event_bbcode(event))
+		. override_failure_message("Links sobrepostos ou tempo e cor incorretos")
+		. is_equal("[color=#%s]1:05 %s[/color]" % [color, message])
+	)

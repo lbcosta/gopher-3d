@@ -101,11 +101,14 @@ static func like_chance(affinity: float) -> float:
 	return clampf(LIKE_BASE + affinity / LIKE_DIVISOR, LIKE_MIN, LIKE_MAX)
 
 
-static func gift_chance(giver: Gopher, _receiver: Gopher) -> float:
-	# SOC-10: chance de Doação dada pela Generosidade de quem doa.
+static func gift_chance(giver: Gopher, receiver: Gopher) -> float:
+	# SOC-10, SOC-11: a Generosidade conta em dobro ao doar a um Filhote.
 	if giver == null:
 		return 0.0
-	return _generosity_chance[giver.generosity]
+	var chance := _generosity_chance[giver.generosity]
+	if receiver != null and giver.child_ids.has(receiver.id):
+		chance *= 2.0
+	return chance
 
 
 func try_gift(giver: Gopher, receiver: Gopher) -> bool:
@@ -253,6 +256,7 @@ func finish_conversations() -> void:
 		_free_talker(b)
 		_apply_chat_result(a, b)
 		_apply_chat_result(b, a)
+		colony.family.note_conversation(a.id, b.id, now)
 		_share_tip(a, b, colony.mind)
 		_share_tip(b, a, colony.mind)
 		_set_cooldown(a.id, b.id)
@@ -330,6 +334,7 @@ func forget(gopher_id: int) -> void:
 func _begin_exile(gopher: Gopher, colony: Colony) -> void:
 	# SOC-12..SOC-14, CMP-08, GOP-32: avisa Rivalidade, inicia Expulsão e registra Evento.
 	colony.mind.check_rival(gopher, colony)
+	colony.family.dissolve(gopher)
 	gopher.exiled = true
 	if gopher.talking_to != 0:
 		cancel_conversation(gopher)

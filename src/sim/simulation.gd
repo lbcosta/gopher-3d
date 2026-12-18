@@ -31,17 +31,14 @@ func advance(ticks: int = 1) -> void:
 		for gopher in colony.members:
 			colony.act(gopher)
 		colony.social.finish_conversations()
+		colony.family.update()
 		colony.social.judge(colony)
 		colony.remove_dead()
 		_record_tick_events()
 
 
 func population() -> int:
-	var alive := 0
-	for gopher in colony.members:
-		if gopher.alive and not gopher.left:
-			alive += 1
-	return alive
+	return colony.living_count()
 
 
 func _record_tick_events() -> void:

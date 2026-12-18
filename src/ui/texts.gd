@@ -49,6 +49,7 @@ const INTENT_NAMES: Array[String] = [
 	"sair",
 	"comer",
 	"conversar",
+	"encontrar o par",
 	"vagar",
 ]
 
@@ -182,7 +183,7 @@ static func _format_bond_line(label: String, entries: Array[Dictionary]) -> Stri
 	var names := PackedStringArray()
 	for i in limit:
 		var entry := entries[i]
-		names.append("[url=%d]%s[/url]" % [int(entry["id"]), str(entry["name"])])
+		names.append(_gopher_link(entry["id"], entry["name"]))
 	var result := "%s: %s" % [label, ", ".join(names)]
 	var extra := entries.size() - limit
 	if extra > 0:
@@ -192,15 +193,10 @@ static func _format_bond_line(label: String, entries: Array[Dictionary]) -> Stri
 
 # UI-09, UI-10: linha de Evento em BBCode com tempo, nome clicável e cor da Gravidade.
 static func event_bbcode(event: Event) -> String:
-	var message := event.message()
-	if not event.subject_name.is_empty():
-		var name_pos := message.find(event.subject_name)
-		if name_pos >= 0:
-			var link := "[url=%d]%s[/url]" % [event.subject_id, event.subject_name]
-			message = (
-				message.substr(0, name_pos)
-				+ link
-				+ message.substr(name_pos + event.subject_name.length())
-			)
+	var message := event.message(_gopher_link)
 	var color := UiColors.SEVERITY[event.severity()].to_html(false)
 	return "[color=#%s]%s %s[/color]" % [color, clock(event.tick), message]
+
+
+static func _gopher_link(id: int, gopher_name: String) -> String:
+	return "[url=%d]%s[/url]" % [id, gopher_name]

@@ -167,3 +167,32 @@ func test_exile_does_not_erase_the_rivalry_of_the_same_tick() -> void:
 	assert_bool(_hated.exiled).is_true()
 	assert_bool(plant.gone).is_true()
 	assert_float(_hated.affinity_for(rival.id)).is_equal(-float(Social.RIVAL_DELTA))
+
+
+# REP-03, SIM-09
+func test_exile_breaks_a_couple_in_the_judgment_tick() -> void:
+	_judges([-90, -90, -90, -90])
+	var partner := _add(_hated.position - Vector2(0, 3.2))
+	_hated.change_affinity(partner.id, 100)
+	partner.change_affinity(_hated.id, 100)
+	_simulation.tick = Social.EXILE_CHECK_TICKS - 1
+	_simulation.world.tick = _simulation.tick
+	_simulation.colony.social.start_conversation(_hated, partner)
+	_simulation.colony.social.conversations[0].end_tick = _simulation.tick + 1
+	_simulation.advance()
+	var types: Array[int] = []
+	for event in _simulation.log_events:
+		types.append(event.type)
+	(
+		assert_array(types)
+		. override_failure_message("Julgamento aconteceu antes da reprodução")
+		. is_equal([Event.Type.COUPLE, Event.Type.BIRTH, Event.Type.EXILED])
+	)
+	assert_bool(_hated.exiled).override_failure_message("Expulsão não começou").is_true()
+	(
+		assert_array(_simulation.colony.family.couples)
+		. override_failure_message("Casal durou até depois do julgamento")
+		. is_empty()
+	)
+	assert_int(_hated.mate).override_failure_message("Exilado manteve ID do par").is_equal(0)
+	assert_int(partner.mate).override_failure_message("Adulto manteve ID do exilado").is_equal(0)
