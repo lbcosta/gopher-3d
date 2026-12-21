@@ -29,6 +29,26 @@ func _ready_plant(at: Vector2) -> Plant:
 	return _simulation.world.add_plant(World.Kind.GRASS, at, 9999)
 
 
+func _newborn_of_elder(parent: Gopher) -> Gopher:
+	var mate := _add(CENTER + Vector2(3.25, 0), 10.0)
+	var family := _simulation.colony.family
+	parent.change_affinity(mate.id, 50.0)
+	mate.change_affinity(parent.id, 50.0)
+	family.pair(parent, mate)
+	family.update()
+	var child := _simulation.colony.members[-1]
+	assert_int(child.stage).override_failure_message("O Filhote não nasceu").is_equal(
+		Gopher.Stage.BABY
+	)
+	parent.lifespan = 10000
+	parent.set_age(7999)
+	parent.grow()
+	parent.satiety = 7.0
+	child.satiety = 3.0
+	child.position = parent.position
+	return child
+
+
 # SOC-07, CMP-03, CMP-06
 func test_a_tip_leads_the_hungry_one_to_food_it_cannot_see() -> void:
 	var hungry := _add(CENTER, 2.5)
@@ -131,6 +151,118 @@ func test_gift_conditions(
 	assert_int(gifts).is_equal(0)
 
 
+# SOC-10, SOC-11
+func test_gift_draw_respects_certainty_and_strict_threshold(
+	chance: float,
+	draw: float,
+	expected: bool,
+	_test_parameters := [
+		[1.0, 0.0, true],
+		[1.0, 0.999, true],
+		[1.0, 1.0, true],
+		[0.4, 0.399, true],
+		[0.4, 0.4, false],
+		[0.4, 1.0, false],
+	]
+) -> void:
+	(
+		assert_bool(Social.gift_succeeds(chance, draw))
+		. override_failure_message("Resultado incorreto no limite da chance de Doação")
+		. is_equal(expected)
+	)
+
+
+# SOC-10, SOC-11
+func test_certain_gift_consumes_one_draw() -> void:
+	var parent := _add(CENTER, 10.0)
+	var child := _newborn_of_elder(parent)
+	var expected_rng := RandomNumberGenerator.new()
+	expected_rng.seed = 42
+	_simulation.rng.seed = expected_rng.seed
+	expected_rng.randf()
+	var given := _simulation.colony.social.try_gift(parent, child)
+	assert_bool(given).override_failure_message("A Doação certa falhou").is_true()
+	(
+		assert_int(_simulation.rng.state)
+		. override_failure_message("A tentativa deve consumir exatamente um sorteio")
+		. is_equal(expected_rng.state)
+	)
+
+
+# GOP-28, SOC-10, SOC-11
+func test_ineligible_parent_gift_keeps_satiety_affinity_and_rng_state(
+	parent_satiety: float,
+	child_satiety: float,
+	offset: Vector2,
+	_test_parameters := [
+		[6.9, 3.0, Vector2.ZERO], [7.0, 3.1, Vector2.ZERO], [7.0, 3.0, Vector2(8, 0)]
+	]
+) -> void:
+	var parent := _add(CENTER, 10.0)
+	var child := _newborn_of_elder(parent)
+	parent.satiety = parent_satiety
+	child.satiety = child_satiety
+	child.position += offset
+	var rng_state := _simulation.rng.state
+	var given := _simulation.colony.social.try_gift(parent, child)
+	assert_bool(given).override_failure_message("Houve Doação sem cumprir as condições").is_false()
+	assert_float(parent.satiety).override_failure_message("Mudou a Saciedade do pai").is_equal(
+		parent_satiety
+	)
+	assert_float(child.satiety).override_failure_message("Mudou a Saciedade do Filhote").is_equal(
+		child_satiety
+	)
+	(
+		assert_float(parent.affinity_for(child.id))
+		. override_failure_message("Mudou a Afinidade do pai")
+		. is_equal(50.0)
+	)
+	(
+		assert_float(child.affinity_for(parent.id))
+		. override_failure_message("Mudou a Afinidade do Filhote")
+		. is_equal(50.0)
+	)
+	(
+		assert_int(_simulation.rng.state)
+		. override_failure_message("A tentativa inelegível consumiu um sorteio")
+		. is_equal(rng_state)
+	)
+
+
+# SOC-10, SOC-11
+func test_parent_can_gift_again_at_the_cooldown_boundary() -> void:
+	var parent := _add(CENTER, 10.0)
+	var child := _newborn_of_elder(parent)
+	var social := _simulation.colony.social
+	var gift_tick := 73
+	_simulation.world.tick = gift_tick
+	(
+		assert_bool(social.try_gift(parent, child))
+		. override_failure_message("A primeira Doação falhou")
+		. is_true()
+	)
+	parent.satiety = 7.0
+	child.satiety = 3.0
+	var rng_state := _simulation.rng.state
+	_simulation.world.tick = gift_tick + 1199
+	(
+		assert_bool(social.try_gift(parent, child))
+		. override_failure_message("A Doação ocorreu antes de terminar o intervalo")
+		. is_false()
+	)
+	(
+		assert_int(_simulation.rng.state)
+		. override_failure_message("A tentativa durante o intervalo consumiu um sorteio")
+		. is_equal(rng_state)
+	)
+	_simulation.world.tick = gift_tick + 1200
+	(
+		assert_bool(social.try_gift(parent, child))
+		. override_failure_message("A Doação falhou no fim do intervalo")
+		. is_true()
+	)
+
+
 # SOC-10: acontece sozinha quando se tocam.
 func test_gifts_happen_when_gophers_touch() -> void:
 	var gifts := 0
@@ -176,28 +308,41 @@ func test_nobody_is_blamed_when_the_plant_just_vanishes() -> void:
 
 
 # SOC-11
-func test_only_the_parent_gets_double_gift_chance(
+func test_adult_and_elder_parents_only_get_double_gift_chance_for_offspring(
 	level: int, chance: float, _test_parameters := [[0, 0.05], [1, 0.20], [2, 0.50]]
 ) -> void:
 	var parent := _add(CENTER, 9)
 	var child := _add(CENTER + Vector2(4, 0), 2)
 	var stranger := _add(CENTER + Vector2(8, 0), 2)
+	var mate := _add(CENTER + Vector2(12, 0), 2)
+	var grandparent := _add(CENTER + Vector2(16, 0), 2)
 	parent.child_ids.append(child.id)
 	child.parent_ids.append(parent.id)
+	parent.parent_ids.append(grandparent.id)
+	grandparent.child_ids.append(parent.id)
+	parent.mate = mate.id
+	mate.mate = parent.id
 	parent.generosity = level
-	child.generosity = level
-	(
-		assert_float(Social.gift_chance(parent, child))
-		. override_failure_message("Doação ao Filhote não dobrou")
-		. is_equal_approx(chance * 2, 0.0001)
-	)
-	(
-		assert_float(Social.gift_chance(child, parent))
-		. override_failure_message("Doação ao pai dobrou")
-		. is_equal_approx(chance, 0.0001)
-	)
-	(
-		assert_float(Social.gift_chance(parent, stranger))
-		. override_failure_message("Doação a um Gopher sem parentesco dobrou")
-		. is_equal_approx(chance, 0.0001)
-	)
+	parent.lifespan = 10000
+	for age in [7999, 8000]:
+		parent.set_age(age)
+		(
+			assert_float(Social.gift_chance(parent, child))
+			. override_failure_message("Doação ao Filhote não dobrou")
+			. is_equal(chance * 2.0)
+		)
+		(
+			assert_float(Social.gift_chance(parent, mate))
+			. override_failure_message("Doação ao parceiro mudou")
+			. is_equal(chance)
+		)
+		(
+			assert_float(Social.gift_chance(parent, stranger))
+			. override_failure_message("Doação a um Gopher sem parentesco mudou")
+			. is_equal(chance)
+		)
+		(
+			assert_float(Social.gift_chance(parent, grandparent))
+			. override_failure_message("Doação ao próprio pai mudou")
+			. is_equal(chance)
+		)

@@ -1,0 +1,1312 @@
+$ mkdir -p .godot && "${GODOT_BIN:-godot}" --headless --path . --import > .godot/import.log 2>&1 && CI=1 "${GODOT_BIN:-godot}" --headless --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -rd .godot/relatorios -a tests; rc=$?; git clean -qf -- '*.uid'; exit $rc
+ERROR: The remote port number must be between 1 and 65535 (inclusive).
+   at: connect_to_host (core/io/stream_peer_tcp.cpp:66)
+ERROR: Remote Debugger: Unable to connect to host '127.0.0.1:0'.
+   at: create_tcp (core/debugger/remote_debugger_peer.cpp:247)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[2J[H[38;2;233;150;122m
+--------------------------------------------------------------------------------------------------
+GdUnit4 Comandline Tool
+--------------------------------------------------------------------------------------------------[0m
+[38;2;0;191;255mDisabled fail fast![0m
+[38;2;0;191;255mSet write reports to .godot/relatorios[0m
+[38;2;218;165;32m
+Headless mode is ignored by option '--ignoreHeadlessMode'"
+
+Please note that tests that use UI interaction do not work correctly in headless mode.
+Godot 'InputEvents' are not transported by the Godot engine in headless mode and therefore
+have no effect in the test!
+[0m
+Scanning for test suites in: tests
+[38;2;100;149;237mInstalling GdUnit4 session system hooks.[0m
+[38;2;100;149;237mSession hook 'GdUnitHtmlTestReporter' installed.[0m
+[38;2;100;149;237mSession hook 'GdUnitXMLTestReporter' installed.[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_perf.gd[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:0 (0.0, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:0 (0.0, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:1 (0.25, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:1 (0.25, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:2 (0.5, 2.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:2 (0.5, 2.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:3 (0.51, 3.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:3 (0.51, 3.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:4 (0.99, 4.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:4 (0.99, 4.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:5 (1.0, 4.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_uses_the_nearest_rank:5 (1.0, 4.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_keeps_the_samples_in_order[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_keeps_the_samples_in_order[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_of_nothing_is_zero[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_of_nothing_is_zero[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_of_many_samples[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_perf.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_percentile_of_many_samples[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 9 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 43ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_project.gd[0m
+  [38;2;250;235;215mres://tests/test_project.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_physics_runs_at_sixty_ticks_per_second[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_project.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_physics_runs_at_sixty_ticks_per_second[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_project.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_window_opens_maximized_with_the_game_title[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_project.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_window_opens_maximized_with_the_game_title[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 2 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 17ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_texts.gd[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:0 (0, '0:00')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:0 (0, '0:00')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:1 (59, '0:00')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:1 (59, '0:00')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:2 (60, '0:01')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:2 (60, '0:01')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:3 (3900, '1:05')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:3 (3900, '1:05')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:4 (36000, '10:00')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:4 (36000, '10:00')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:5 (222000, '61:40')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clock_shows_minutes_and_seconds:5 (222000, '61:40')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_speed_labels[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_speed_labels[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_event_line_has_time_link_and_severity_color[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_event_line_has_time_link_and_severity_color[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_names_cover_every_level[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_names_cover_every_level[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_event_links_each_overlapping_name_once[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_texts.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_event_links_each_overlapping_name_once[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 10 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 36ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_name_book.gd[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_book_has_the_thousand_names_of_the_legacy_game[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_book_has_the_thousand_names_of_the_legacy_game[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_living_gophers_never_share_a_name[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_living_gophers_never_share_a_name[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 43ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_reused_name_gets_a_roman_numeral[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_reused_name_gets_a_roman_numeral[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:0 (1, 'I')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:0 (1, 'I')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:1 (2, 'II')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:1 (2, 'II')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:2 (4, 'IV')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:2 (4, 'IV')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:3 (9, 'IX')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:3 (9, 'IX')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:4 (14, 'XIV')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:4 (14, 'XIV')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:5 (40, 'XL')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:5 (40, 'XL')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:6 (49, 'XLIX')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:6 (49, 'XLIX')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:7 (90, 'XC')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:7 (90, 'XC')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:8 (400, 'CD')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_roman_numerals:8 (400, 'CD')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_draws_the_same_names[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_name_book.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_draws_the_same_names[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 13 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 92ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_ui_style.gd[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_ink_is_readable_on_the_paper[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_ink_is_readable_on_the_paper[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_there_is_a_color_for_each_severity[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_there_is_a_color_for_each_severity[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_text_uses_the_embedded_font[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_text_uses_the_embedded_font[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 55ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_tag_shows_the_name_of_the_hovered_gopher[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_tag_shows_the_name_of_the_hovered_gopher[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 50ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_wheel_over_a_card_stays_in_it[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_ui_style.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_wheel_over_a_card_stays_in_it[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 175ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_colony.gd[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_of_resolves_supplied_and_drawn_names[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_of_resolves_supplied_and_drawn_names[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_of_returns_empty_for_unknown_ids[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_of_returns_empty_for_unknown_ids[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_history_survives_removal_and_name_reuse:0 (false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_history_survives_removal_and_name_reuse:0 (false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_history_survives_removal_and_name_reuse:1 (true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_history_survives_removal_and_name_reuse:1 (true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_gophers_have_distinct_names_and_cycle_the_palette[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_gophers_have_distinct_names_and_cycle_the_palette[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_ages_and_satiety_are_spread_over_their_ranges[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_ages_and_satiety_are_spread_over_their_ranges[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 17ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_traits_are_drawn_evenly_and_inside_their_ranges[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_traits_are_drawn_evenly_and_inside_their_ranges[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 51ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_new_gopher_is_a_well_fed_baby[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_new_gopher_is_a_well_fed_baby[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_gophers_do_not_overlap_each_other_or_the_plants[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_gophers_do_not_overlap_each_other_or_the_plants[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 66ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_colony_never_passes_its_limit[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_colony_never_passes_its_limit[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 12ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gophers_near_is_exact[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gophers_near_is_exact[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_gives_the_same_colony[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_colony.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_gives_the_same_colony[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 8ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 12 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 220ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_mind.gd[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:0 (10.0, 0.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:0 (10.0, 0.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:1 (9.0, 0.1)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:1 (9.0, 0.1)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:2 (5.0, 0.5)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:2 (5.0, 0.5)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:3 (3.01, 0.699)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:3 (3.01, 0.699)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:4 (3.0, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:4 (3.0, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:5 (0.5, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_need_to_eat_grows_with_the_hunger:5 (0.5, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_walks_to_the_nearest_ready_plant_it_sees[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_walks_to_the_nearest_ready_plant_it_sees[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_plant_out_of_sight_is_not_a_target[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_plant_out_of_sight_is_not_a_target[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_nearly_full_gopher_keeps_wandering:0 (7.8, Mind.Intent.WANDER)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_nearly_full_gopher_keeps_wandering:0 (7.8, Mind.Intent.WANDER)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_nearly_full_gopher_keeps_wandering:1 (7.2, Mind.Intent.EAT)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_nearly_full_gopher_keeps_wandering:1 (7.2, Mind.Intent.EAT)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_thinks_only_when_its_turn_comes[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_thinks_only_when_its_turn_comes[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gophers_do_not_think_all_at_once[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gophers_do_not_think_all_at_once[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 10ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_rethinks_at_once_when_the_target_is_gone[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_rethinks_at_once_when_the_target_is_gone[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_wandering_gopher_still_eats_what_it_steps_on[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_wandering_gopher_still_eats_what_it_steps_on[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_with_a_target_walks_straight[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_with_a_target_walks_straight[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_colony_that_sees_food_survives_the_first_minutes[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_colony_that_sees_food_survives_the_first_minutes[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3s 163ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_gives_up_a_plant_that_left_its_sight[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_gives_up_a_plant_that_left_its_sight[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_on_its_way_does_not_waver:0 (9.0, Mind.Intent.EAT)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_on_its_way_does_not_waver:0 (9.0, Mind.Intent.EAT)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_on_its_way_does_not_waver:1 (9.6, Mind.Intent.WANDER)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_on_its_way_does_not_waver:1 (9.6, Mind.Intent.WANDER)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeker_tracks_its_partner_outside_sight_and_rethinks_on_invalidation[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeker_tracks_its_partner_outside_sight_and_rethinks_on_invalidation[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeker_waits_at_contact_and_switches_only_above_the_margin[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mind.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeker_waits_at_contact_and_switches_only_above_the_margin[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 21 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3s 283ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_palette.gd[0m
+  [38;2;250;235;215mres://tests/test_palette.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_palette_has_a_color_and_a_name_for_each_coat[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_palette.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_palette_has_a_color_and_a_name_for_each_coat[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_palette.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_no_coat_is_green[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_palette.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_no_coat_is_green[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 2 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 17ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_aging.gd[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_trait_is_drawn_evenly_and_independently[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_trait_is_drawn_evenly_and_independently[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 28ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_metabolism_multiplies_the_satiety_loss:0 (Gopher.Metabolism.SLOW, 0.8)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_metabolism_multiplies_the_satiety_loss:0 (Gopher.Metabolism.SLOW, 0.8)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_metabolism_multiplies_the_satiety_loss:1 (Gopher.Metabolism.NORMAL, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_metabolism_multiplies_the_satiety_loss:1 (Gopher.Metabolism.NORMAL, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_metabolism_multiplies_the_satiety_loss:2 (Gopher.Metabolism.FAST, 1.25)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_metabolism_multiplies_the_satiety_loss:2 (Gopher.Metabolism.FAST, 1.25)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_turns_elder_at_the_fraction_of_its_lifespan[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_turns_elder_at_the_fraction_of_its_lifespan[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_elder_walks_slower[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_elder_walks_slower[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_elder_step_is_shorter_in_the_colony[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_elder_step_is_shorter_in_the_colony[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_dies_of_old_age_at_its_lifespan[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_dies_of_old_age_at_its_lifespan[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_hunger_comes_before_old_age[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_hunger_comes_before_old_age[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_ages_go_up_to_half_of_each_lifespan[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_aging.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_initial_ages_go_up_to_half_of_each_lifespan[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 15ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 10 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 97ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_plant_look.gd[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_shape_is_built_once_with_a_single_surface[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_shape_is_built_once_with_a_single_surface[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 46ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_kind_has_its_own_sculpture[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_kind_has_its_own_sculpture[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_shapes_rise_from_the_ground_and_grow[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_shapes_rise_from_the_ground_and_grow[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_variation_comes_from_the_position[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_variation_comes_from_the_position[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_new_stage_grows_into_place[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_plant_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_new_stage_grows_into_place[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 78ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_diorama.gd[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_gopher_and_plant_is_drawn_where_it_is[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_gopher_and_plant_is_drawn_where_it_is[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 64ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_leaves_the_simulation_leaves_the_diorama[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_leaves_the_simulation_leaves_the_diorama[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 751ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_drawing_never_changes_the_simulation[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_drawing_never_changes_the_simulation[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 248ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_figurine_fits_the_hit_radius_and_stands_on_the_ground[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_figurine_fits_the_hit_radius_and_stands_on_the_ground[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_figurine_turns_gradually_by_the_shortest_way[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_figurine_turns_gradually_by_the_shortest_way[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_figurines_share_meshes_and_materials[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_figurines_share_meshes_and_materials[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plants_of_the_same_kind_and_stage_share_meshes[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_diorama.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plants_of_the_same_kind_and_stage_share_meshes[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 7ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 7 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1s 114ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_selection.gd[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pick_finds_the_gopher_under_the_mouse[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pick_finds_the_gopher_under_the_mouse[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pick_prefers_the_nearest_to_the_camera[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pick_prefers_the_nearest_to_the_camera[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_baby_is_a_small_target[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_baby_is_a_small_target[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clicking_selects_and_unselects[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clicking_selects_and_unselects[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_select_does_not_toggle[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_selection.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_select_does_not_toggle[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 38ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_mood.gd[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_with_nothing_going_on_is_neutral[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_with_nothing_going_on_is_neutral[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_eating_makes_it_happy_for_a_while[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_eating_makes_it_happy_for_a_while[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_first_true_line_wins[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_first_true_line_wins[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_newborn_is_not_happy_by_accident[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_newborn_is_not_happy_by_accident[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_mood_has_its_own_face_except_for_babies[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_mood_has_its_own_face_except_for_babies[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 9ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_diorama_shows_the_mood_on_the_face[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_diorama_shows_the_mood_on_the_face[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_elder_is_not_an_adult[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_elder_is_not_an_adult[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_mood_and_intent_has_a_name[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_mood_and_intent_has_a_name[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_in_love_uses_conversation_and_partner_proximity_in_priority_order[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_in_love_uses_conversation_and_partner_proximity_in_priority_order[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeking_and_wandering_have_distinct_labels[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_mood.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeking_and_wandering_have_distinct_labels[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 10 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 65ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_feeding.gd[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_eats_the_ready_plant_under_it[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_eats_the_ready_plant_under_it[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_reach_is_the_sum_of_the_two_radii[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_reach_is_the_sum_of_the_two_radii[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeds_are_ignored_and_growing_plants_are_trampled[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_seeds_are_ignored_and_growing_plants_are_trampled[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_full_gopher_leaves_ready_plants_but_still_tramples[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_full_gopher_leaves_ready_plants_but_still_tramples[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_stops_eating_when_full[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_feeding.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_stops_eating_when_full[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 31ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_food_sharing.gd[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_tip_leads_the_hungry_one_to_food_it_cannot_see[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_tip_leads_the_hungry_one_to_food_it_cannot_see[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_there_is_no_tip_for_who_is_not_hungry[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_there_is_no_tip_for_who_is_not_hungry[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_tip_ends_with_the_plant[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_tip_ends_with_the_plant[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_moves_satiety_and_brings_them_closer[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_moves_satiety_and_brings_them_closer[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_chance_follows_the_generosity:0 (Gopher.Generosity.LOW, 3, 40)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_chance_follows_the_generosity:0 (Gopher.Generosity.LOW, 3, 40)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 537ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_chance_follows_the_generosity:1 (Gopher.Generosity.MEDIUM, 50, 112)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_chance_follows_the_generosity:1 (Gopher.Generosity.MEDIUM, 50, 112)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 528ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_chance_follows_the_generosity:2 (Gopher.Generosity.HIGH, 160, 240)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_chance_follows_the_generosity:2 (Gopher.Generosity.HIGH, 160, 240)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m -644ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_conditions:0 (1500, 9.0, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_conditions:0 (1500, 9.0, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 89ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_conditions:1 (5001, 6.9, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_conditions:1 (5001, 6.9, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 86ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_conditions:2 (5001, 9.0, 3.5)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_conditions:2 (5001, 9.0, 3.5)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 82ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:0 (1.0, 0.0, true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:0 (1.0, 0.0, true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:1 (1.0, 0.999, true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:1 (1.0, 0.999, true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:2 (1.0, 1.0, true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:2 (1.0, 1.0, true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:3 (0.4, 0.399, true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:3 (0.4, 0.399, true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:4 (0.4, 0.4, false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:4 (0.4, 0.4, false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:5 (0.4, 1.0, false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gift_draw_respects_certainty_and_strict_threshold:5 (0.4, 1.0, false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_certain_gift_consumes_one_draw[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_certain_gift_consumes_one_draw[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ineligible_parent_gift_keeps_satiety_affinity_and_rng_state:0 (6.9, 3.0, Vector2.ZERO)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ineligible_parent_gift_keeps_satiety_affinity_and_rng_state:0 (6.9, 3.0, Vector2.ZERO)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ineligible_parent_gift_keeps_satiety_affinity_and_rng_state:1 (7.0, 3.1, Vector2.ZERO)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ineligible_parent_gift_keeps_satiety_affinity_and_rng_state:1 (7.0, 3.1, Vector2.ZERO)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ineligible_parent_gift_keeps_satiety_affinity_and_rng_state:2 (7.0, 3.0, Vector2(8, 0))[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ineligible_parent_gift_keeps_satiety_affinity_and_rng_state:2 (7.0, 3.0, Vector2(8, 0))[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parent_can_gift_again_at_the_cooldown_boundary[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parent_can_gift_again_at_the_cooldown_boundary[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gifts_happen_when_gophers_touch[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gifts_happen_when_gophers_touch[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 90ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_loses_the_plant_resents_who_ate_it[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_loses_the_plant_resents_who_ate_it[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_nobody_is_blamed_when_the_plant_just_vanishes[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_nobody_is_blamed_when_the_plant_just_vanishes[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_and_elder_parents_only_get_double_gift_chance_for_offspring:0 (0, 0.05)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_and_elder_parents_only_get_double_gift_chance_for_offspring:0 (0, 0.05)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_and_elder_parents_only_get_double_gift_chance_for_offspring:1 (1, 0.20)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_and_elder_parents_only_get_double_gift_chance_for_offspring:1 (1, 0.20)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_and_elder_parents_only_get_double_gift_chance_for_offspring:2 (2, 0.50)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_food_sharing.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_adult_and_elder_parents_only_get_double_gift_chance_for_offspring:2 (2, 0.50)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 27 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m -91ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_long_run.gd[0m
+  [38;2;250;235;215mres://tests/test_long_run.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_run_reports_the_population_once_per_minute[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_long_run.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_run_reports_the_population_once_per_minute[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1s 908ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_long_run.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_run_accepts_another_initial_population[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_long_run.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_run_accepts_another_initial_population[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_long_run.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_run_is_the_same_for_the_same_seed[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_long_run.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_run_is_the_same_for_the_same_seed[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3s 922ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 3 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5s 850ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_camera_rig.gd[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_camera_looks_down_at_the_fixed_angle[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_camera_looks_down_at_the_fixed_angle[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_opening_view_frames_the_whole_base[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_opening_view_frames_the_whole_base[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_opening_view_frames_the_whole_ground:0 (Vector2i(1600, 900))[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_opening_view_frames_the_whole_ground:0 (Vector2i(1600, 900))[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_opening_view_frames_the_whole_ground:1 (Vector2i(900, 900))[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_opening_view_frames_the_whole_ground:1 (Vector2i(900, 900))[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_zoom_stays_between_the_limits[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_zoom_stays_between_the_limits[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_view_center_never_leaves_the_ground[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_view_center_never_leaves_the_ground[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_dragging_moves_the_ground_with_the_mouse[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_dragging_moves_the_ground_with_the_mouse[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ground_point_is_the_inverse_of_the_projection[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_camera_rig.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ground_point_is_the_inverse_of_the_projection[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 49ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_stage_set.gd[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ground_top_is_at_zero_and_covers_the_whole_ground[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ground_top_is_at_zero_and_covers_the_whole_ground[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_base_rests_on_the_table_with_a_margin[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_base_rests_on_the_table_with_a_margin[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_decorations_stay_on_the_margin[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_decorations_stay_on_the_margin[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 62ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_environment_has_no_forbidden_effects[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_environment_has_no_forbidden_effects[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 50ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lens_keeps_the_focus_sharp[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_stage_set.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lens_keeps_the_focus_sharp[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 52ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 286ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_spec_table.gd[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_only_the_parameters_section[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_only_the_parameters_section[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_indexed_parameters_and_decimals[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_indexed_parameters_and_decimals[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_accepts_windows_line_endings[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_accepts_windows_line_endings[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_without_the_section_is_empty[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_without_the_section_is_empty[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_a_section_that_ends_the_file[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_a_section_that_ends_the_file[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:0 ('| Gopher.SEM_CRASE | 1 | x |')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:0 ('| Gopher.SEM_CRASE | 1 | x |')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:1 ('| `Gopher.VIRGULA` | 0,5 | x |')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:1 ('| `Gopher.VIRGULA` | 0,5 | x |')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:2 ('| `Gopher.TEXTO` | dez | x |')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:2 ('| `Gopher.TEXTO` | dez | x |')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:3 ('| `Gopher.SINAL` | +5 | x |')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:3 ('| `Gopher.SINAL` | +5 | x |')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:4 ('| `Gopher.VAZIO` |  | x |')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:4 ('| `Gopher.VAZIO` |  | x |')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:5 ('| `Gopher.CURTA` | 1 |')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_malformed_rows:5 ('| `Gopher.CURTA` | 1 |')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_a_repeated_name_and_keeps_the_first[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reports_a_repeated_name_and_keeps_the_first[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:0 ('Gopher.MAX_SATIETY', 10.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:0 ('Gopher.MAX_SATIETY', 10.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:1 ('Gopher.SPEED_STEP[Speed.SLOW]', 0.0125)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:1 ('Gopher.SPEED_STEP[Speed.SLOW]', 0.0125)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:2 ('Gopher.SPEED_STEP[Speed.FAST]', 0.05)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:2 ('Gopher.SPEED_STEP[Speed.FAST]', 0.05)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:3 ('Gopher.MATURITY[Stage.CHILD].min', 600.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:3 ('Gopher.MATURITY[Stage.CHILD].min', 600.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:4 ('Gopher.MATURITY[Stage.CHILD].max', 1200.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_finds_constants:4 ('Gopher.MATURITY[Stage.CHILD].max', 1200.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:0 ('Gopher.NADA')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:0 ('Gopher.NADA')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:1 ('Gopher.SPEED_STEP[Speed.TURBO]')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:1 ('Gopher.SPEED_STEP[Speed.TURBO]')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:2 ('Gopher.SPEED_STEP[Ritmo.SLOW]')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:2 ('Gopher.SPEED_STEP[Ritmo.SLOW]')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:3 ('Gopher.NADA[Speed.SLOW]')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:3 ('Gopher.NADA[Speed.SLOW]')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:4 ('Gopher.MATURITY[Stage.BABY].min')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:4 ('Gopher.MATURITY[Stage.BABY].min')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:5 ('Gopher.MATURITY[Stage.CHILD].meio')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:5 ('Gopher.MATURITY[Stage.CHILD].meio')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:6 ('Gopher.MAX_SATIETY[Speed.SLOW]')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:6 ('Gopher.MAX_SATIETY[Speed.SLOW]')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:7 ('Gopher')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_returns_null_when_any_part_is_missing:7 ('Gopher')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_reads_a_real_script_constant_map[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_table.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lookup_reads_a_real_script_constant_map[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 26 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 113ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_shapes.gd[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_rounded_box_has_the_asked_size_and_soft_edges[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_rounded_box_has_the_asked_size_and_soft_edges[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 24ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lathe_spins_the_profile_around_the_vertical_axis[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_lathe_spins_the_profile_around_the_vertical_axis[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 7ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pebble_is_the_same_for_the_same_seed[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pebble_is_the_same_for_the_same_seed[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_merge_makes_one_surface_with_a_color_per_part[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_merge_makes_one_surface_with_a_color_per_part[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 61ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_merge_keeps_mirrored_parts_facing_out[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_shapes.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_merge_keeps_mirrored_parts_facing_out[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 129ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_spec_parameters.gd[0m
+  [38;2;250;235;215mres://tests/test_spec_parameters.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_spec_table_is_well_formed[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_parameters.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_every_spec_table_is_well_formed[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 12ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spec_parameters.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_code_constants_match_the_spec[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+parâmetros à espera da Etapa deles: 7
+  [38;2;250;235;215mres://tests/test_spec_parameters.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_code_constants_match_the_spec[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 7ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 2 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 36ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_gopher.gd[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_family_links_are_writable_and_independent[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_family_links_are_writable_and_independent[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:0 (0, Gopher.Stage.BABY)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:0 (0, Gopher.Stage.BABY)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:1 (999, Gopher.Stage.BABY)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:1 (999, Gopher.Stage.BABY)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:2 (1000, Gopher.Stage.CHILD)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:2 (1000, Gopher.Stage.CHILD)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:3 (1999, Gopher.Stage.CHILD)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:3 (1999, Gopher.Stage.CHILD)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:4 (2000, Gopher.Stage.TEEN)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:4 (2000, Gopher.Stage.TEEN)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:5 (2999, Gopher.Stage.TEEN)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:5 (2999, Gopher.Stage.TEEN)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:6 (3000, Gopher.Stage.ADULT)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:6 (3000, Gopher.Stage.ADULT)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:7 (9000, Gopher.Stage.ADULT)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_follows_the_maturity:7 (9000, Gopher.Stage.ADULT)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:0 (0, 0.35)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:0 (0, 0.35)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:1 (500, 0.45)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:1 (500, 0.45)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:2 (1000, 0.55)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:2 (1000, 0.55)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:3 (1500, 0.675)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:3 (1500, 0.675)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:4 (2000, 0.8)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:4 (2000, 0.8)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:5 (2500, 0.9)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:5 (2500, 0.9)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:6 (3000, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:6 (3000, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:7 (8000, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_scale_grows_in_a_straight_line:7 (8000, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_growing_tick_by_tick_matches_setting_the_age[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_growing_tick_by_tick_matches_setting_the_age[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 12ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_falls_with_the_speed_cost:0 (Gopher.Speed.SLOW, 0.8)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_falls_with_the_speed_cost:0 (Gopher.Speed.SLOW, 0.8)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_falls_with_the_speed_cost:1 (Gopher.Speed.NORMAL, 1.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_falls_with_the_speed_cost:1 (Gopher.Speed.NORMAL, 1.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_falls_with_the_speed_cost:2 (Gopher.Speed.FAST, 1.3)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_falls_with_the_speed_cost:2 (Gopher.Speed.FAST, 1.3)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_never_goes_below_zero[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_satiety_never_goes_below_zero[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_eating_stops_at_the_ceiling[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_eating_stops_at_the_ceiling[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_hunger_includes_the_threshold[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_hunger_includes_the_threshold[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 24 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 115ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_follow.gd[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_camera_glides_to_the_selected_gopher[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_camera_glides_to_the_selected_gopher[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gliding_is_the_same_at_any_frame_rate[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gliding_is_the_same_at_any_frame_rate[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 46ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_dragging_stops_following_until_the_next_selection[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_dragging_stops_following_until_the_next_selection[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 46ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ring_shows_only_while_the_selected_gopher_lives[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_ring_shows_only_while_the_selected_gopher_lives[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 53ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_tag_shows_the_name_above_the_figurine[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_name_tag_shows_the_name_above_the_figurine[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 46ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_selecting_an_index_that_does_not_exist_does_nothing[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_selecting_an_index_that_does_not_exist_does_nothing[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 45ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_selected_gopher_stays_in_focus_after_the_camera_moves_away[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_follow.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_selected_gopher_stays_in_focus_after_the_camera_moves_away[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 50ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 7 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 362ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_event.gd[0m
+  [38;2;250;235;215mres://tests/test_event.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_event_has_its_severity[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_event.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_event_has_its_severity[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_event.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_messages_name_the_gopher[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_event.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_messages_name_the_gopher[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_event.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_family_events_append_info_types_and_name_every_participant[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_event.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_family_events_append_info_types_and_name_every_participant[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 3 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 29ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_social.gd[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_affinity_is_one_sided_and_limited[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_affinity_is_one_sided_and_limited[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_affinity_fades_toward_zero[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_affinity_fades_toward_zero[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 173ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_like_chance:0 (0.0, 0.6)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_like_chance:0 (0.0, 0.6)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_like_chance:1 (100.0, 0.8)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_like_chance:1 (100.0, 0.8)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_like_chance:2 (-100.0, 0.4)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_like_chance:2 (-100.0, 0.4)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_lonely_gopher_walks_to_someone_and_talks[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_lonely_gopher_walks_to_someone_and_talks[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 7ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_it_prefers_who_it_likes_and_then_who_is_near[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_it_prefers_who_it_likes_and_then_who_is_near[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_it_never_looks_for_who_it_hates_or_who_cannot_speak[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_it_never_looks_for_who_it_hates_or_who_cannot_speak[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_hates_the_visitor_refuses_the_conversation[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_hates_the_visitor_refuses_the_conversation[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_talkers_stand_still_facing_each_other_for_the_whole_conversation[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_talkers_stand_still_facing_each_other_for_the_whole_conversation[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 8ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_side_draws_its_own_result[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_side_draws_its_own_result[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 69ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_liking_a_conversation_makes_the_gopher_happy[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_liking_a_conversation_makes_the_gopher_happy[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_same_pair_waits_before_talking_again[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_same_pair_waits_before_talking_again[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 35ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_wanderers_that_bump_into_each_other_sometimes_talk[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_wanderers_that_bump_into_each_other_sometimes_talk[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 524ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_loneliness_grows_with_the_neediness:0 (Gopher.Neediness.LOW)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_loneliness_grows_with_the_neediness:0 (Gopher.Neediness.LOW)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_loneliness_grows_with_the_neediness:1 (Gopher.Neediness.MEDIUM)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_loneliness_grows_with_the_neediness:1 (Gopher.Neediness.MEDIUM)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 27ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_loneliness_grows_with_the_neediness:2 (Gopher.Neediness.HIGH)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_loneliness_grows_with_the_neediness:2 (Gopher.Neediness.HIGH)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 15ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_children_do_not_feel_lonely[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_children_do_not_feel_lonely[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 12ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_dies_of_loneliness[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_gopher_dies_of_loneliness[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_when_a_talker_dies_the_other_is_free_and_forgets_it[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_when_a_talker_dies_the_other_is_free_and_forgets_it[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_social_colony_tells_the_same_story_twice[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_social_colony_tells_the_same_story_twice[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3s 821ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_talk_prefers_the_mate_only_while_the_mate_is_eligible[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_talk_prefers_the_mate_only_while_the_mate_is_eligible[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 22 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4s 840ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_hud.gd[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_status_shows_time_speed_and_population[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_status_shows_time_speed_and_population[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 375ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_appears_only_with_a_selection[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_appears_only_with_a_selection[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 51ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_keeps_who_died_with_the_cause_and_the_age[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_keeps_who_died_with_the_cause_and_the_age[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_log_shows_the_last_events_with_the_newest_below[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_log_shows_the_last_events_with_the_newest_below[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 51ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clicking_a_name_selects_who_is_still_in_the_colony[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clicking_a_name_selects_who_is_still_in_the_colony[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_no_control_takes_the_keyboard[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_no_control_takes_the_keyboard[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_says_when_the_cause_was_old_age[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_says_when_the_cause_was_old_age[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_shows_the_mood_and_the_intent[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_shows_the_mood_and_the_intent[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_long_timeline_scrolls[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_hud.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_long_timeline_scrolls[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 89ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 9 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 841ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_harness.gd[0m
+  [38;2;250;235;215mres://tests/test_harness.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_options_have_defaults[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_harness.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_options_have_defaults[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_harness.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_options_are_converted_from_text[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_harness.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_options_are_converted_from_text[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 2 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 28ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_gopher_look.gd[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_stage_has_its_own_shape[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_stage_has_its_own_shape[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_coat_is_the_main_color_of_the_body[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_coat_is_the_main_color_of_the_body[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_shapes_are_built_once_with_a_single_surface[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_shapes_are_built_once_with_a_single_surface[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_pose_is_still_while_the_tick_is_still[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_pose_is_still_while_the_tick_is_still[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_walking_bobs_within_a_short_range[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_walking_bobs_within_a_short_range[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 13ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_standing_still_only_breathes[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_standing_still_only_breathes[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_dying_tips_over_and_sinks[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_dying_tips_over_and_sinks[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_dead_stay_in_sight_until_they_sink[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_dead_stay_in_sight_until_they_sink[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 15ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_new_simulation_starts_with_a_clean_diorama[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_gopher_look.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_new_simulation_starts_with_a_clean_diorama[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 11ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 9 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 95ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_world.gd[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plant_goes_through_its_stages_in_order[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plant_goes_through_its_stages_in_order[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plant_maturity_is_drawn_inside_the_ranges[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plant_maturity_is_drawn_inside_the_ranges[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 19ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_world_starts_with_plants_of_every_kind_and_some_ready[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_world_starts_with_plants_of_every_kind_and_some_ready[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 70ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_advance_ages_every_plant[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_advance_ages_every_plant[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_seed_is_born_near_a_ready_plant[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_seed_is_born_near_a_ready_plant[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 21ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_spreading_stops_at_the_capacity[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_spreading_stops_at_the_capacity[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 246ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_seed_without_room_is_not_born[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_seed_without_room_is_not_born[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_without_ready_plants_the_seed_is_born_anywhere[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_without_ready_plants_the_seed_is_born_anywhere[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_free_place_respects_the_edges_and_the_spacing[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_free_place_respects_the_edges_and_the_spacing[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plants_near_is_exact_and_forgets_removed_plants[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_plants_near_is_exact_and_forgets_removed_plants[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_grows_the_same_world[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_world.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_grows_the_same_world[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 104ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 11 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 517ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_social_view.gd[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_balloon_shows_the_talk_and_then_the_result[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_balloon_shows_the_talk_and_then_the_result[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 53ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_goes_over_the_edge_and_down[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_goes_over_the_edge_and_down[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 52ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_an_interrupted_talk_does_not_show_the_old_result_again[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_an_interrupted_talk_does_not_show_the_old_result_again[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 50ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_clears_the_base_even_at_an_angle[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_clears_the_base_even_at_an_angle[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 57ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_shows_loneliness_and_bonds[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_shows_loneliness_and_bonds[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 51ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_hides_loneliness_from_children[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_hides_loneliness_from_children[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 50ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_tells_how_the_gopher_left:0 ('exile', 'Expulso aos')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_tells_how_the_gopher_left:0 ('exile', 'Expulso aos')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 100ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_tells_how_the_gopher_left:1 ('lonely', 'Morreu de solidão aos')[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_social_view.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_panel_tells_how_the_gopher_left:1 ('lonely', 'Morreu de solidão aos')[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 51ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 8 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 504ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_game.gd[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_main_scene_is_the_one_the_project_opens[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_main_scene_is_the_one_the_project_opens[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_game_builds_the_simulation_it_was_asked_for[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_game_builds_the_simulation_it_was_asked_for[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_game_without_a_seed_draws_one[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_game_without_a_seed_draws_one[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 93ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:0 (0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:0 (0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:1 (1)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:1 (1)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 46ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:2 (2)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:2 (2)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 46ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:3 (4)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_time_scale_is_the_number_of_ticks_per_real_tick:3 (4)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_tick_samples_are_taken_only_while_measuring[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_tick_samples_are_taken_only_while_measuring[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_camera_looks_at_the_ground_point_from_the_asked_distance[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_camera_looks_at_the_ground_point_from_the_asked_distance[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 9 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 456ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_simulation.gd[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_advance_moves_the_tick_forward[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_advance_moves_the_tick_forward[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 21ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_simulation_starts_with_the_initial_gophers[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_simulation_starts_with_the_initial_gophers[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_hunger_is_reported_once_when_it_starts[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_hunger_is_reported_once_when_it_starts[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 9ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_starving_gopher_leaves_the_colony_at_the_end_of_the_tick[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_starving_gopher_leaves_the_colony_at_the_end_of_the_tick[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_starving_in_the_first_hungry_tick_reports_only_the_death[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_starving_in_the_first_hungry_tick_reports_only_the_death[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_changes_are_reported_with_the_new_stage[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_stage_changes_are_reported_with_the_new_stage[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 38ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_events_keep_the_order_in_which_they_happened[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_events_keep_the_order_in_which_they_happened[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_dies_in_the_tick_is_no_obstacle_for_the_next[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_who_dies_in_the_tick_is_no_obstacle_for_the_next[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_names_of_the_dead_are_released[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_names_of_the_dead_are_released[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 27ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_log_keeps_only_the_last_events[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_log_keeps_only_the_last_events[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 14ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_tells_the_same_story[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_same_seed_tells_the_same_story[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3s 97ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_batches_of_ticks_do_not_change_the_story[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_batches_of_ticks_do_not_change_the_story[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 930ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_chat_completion_pairs_then_birth_shares_events_before_the_child_acts[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_chat_completion_pairs_then_birth_shares_events_before_the_child_acts[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_love_without_a_completed_eligible_conversation_never_pairs[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_love_without_a_completed_eligible_conversation_never_pairs[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_one_birth_fills_the_last_slot_released_before_cleanup:0 (false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_one_birth_fills_the_last_slot_released_before_cleanup:0 (false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 9ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_one_birth_fills_the_last_slot_released_before_cleanup:1 (true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_simulation.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_one_birth_fills_the_last_slot_released_before_cleanup:1 (true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 9ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 16 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4s 242ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_family.gd[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_colony_owns_its_family_and_couple_stores_ids[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_colony_owns_its_family_and_couple_stores_ids[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pairing_requires_present_unpaired_adults_in_mutual_love[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_pairing_requires_present_unpaired_adults_in_mutual_love[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 6ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parents_and_siblings_cannot_pair[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parents_and_siblings_cannot_pair[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_couple_outlasts_love_and_age_but_ends_on_removal[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_couple_outlasts_love_and_age_but_ends_on_removal[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_breeding_checks_both_parents_and_the_couples_own_interval[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_breeding_checks_both_parents_and_the_couples_own_interval[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_contact_uses_the_larger_step_in_either_order:0 (false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_contact_uses_the_larger_step_in_either_order:0 (false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_contact_uses_the_larger_step_in_either_order:1 (true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_contact_uses_the_larger_step_in_either_order:1 (true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_blocked_birth_retries_without_spending_or_changing_family[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_blocked_birth_retries_without_spending_or_changing_family[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_make_child_returns_an_unadmitted_baby_of_the_next_generation[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_make_child_returns_an_unadmitted_baby_of_the_next_generation[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_birth_draws_unique_names_and_reuses_them_with_roman_suffixes[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_birth_draws_unique_names_and_reuses_them_with_roman_suffixes[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 17ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_birth_records_the_four_affinities_and_family_ids[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_birth_records_the_four_affinities_and_family_ids[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_elder_parent_gives_food_to_its_newborn[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_elder_parent_gives_food_to_its_newborn[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_inheritance_is_independent_and_lifespan_has_fresh_reproducible_jitter[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_inheritance_is_independent_and_lifespan_has_fresh_reproducible_jitter[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 350ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_level_has_its_expected_inheritance_and_mutation_frequency[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_each_level_has_its_expected_inheritance_and_mutation_frequency[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 120ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_later_birth_avoids_a_newborn_from_the_same_tick[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_family.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_later_birth_avoids_a_newborn_from_the_same_tick[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 15 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 593ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_clear_steps.gd[0m
+  [38;2;250;235;215mres://tests/test_clear_steps.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clear_steps_never_change_the_story[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_clear_steps.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_clear_steps_never_change_the_story[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4s 816ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 1 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4s 831ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_spatial_grid.gd[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_query_never_misses_an_item_within_the_radius[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_query_never_misses_an_item_within_the_radius[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 36ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_query_skips_distant_cells[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_query_skips_distant_cells[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 2ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_query_clears_the_previous_result[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_query_clears_the_previous_result[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_move_and_remove_keep_the_grid_in_step[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_move_and_remove_keep_the_grid_in_step[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_positions_on_or_past_the_edge_fall_in_the_edge_cell[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_spatial_grid.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_positions_on_or_past_the_edge_fall_in_the_edge_cell[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 66ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_cli_args.gd[0m
+  [38;2;250;235;215mres://tests/test_cli_args.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_names_values_and_flags[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_cli_args.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_reads_names_values_and_flags[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_cli_args.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_of_nothing_is_empty[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_cli_args.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_parse_of_nothing_is_empty[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 2 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 20ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_tick_cost.gd[0m
+  [38;2;250;235;215mres://tests/test_tick_cost.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_full_colony_tick_fits_the_budget[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+Tick médio com 200 Gophers: 1.449 ms
+  [38;2;250;235;215mres://tests/test_tick_cost.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_full_colony_tick_fits_the_budget[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 956ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 1 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 970ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_exile.gd[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:0 ([-90, -90, -90], false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:0 ([-90, -90, -90], false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 20ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:1 ([-90, -90, 0, 0], false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:1 ([-90, -90, 0, 0], false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 22ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:2 ([-90, -90, -90, 50], true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:2 ([-90, -90, -90, 50], true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 23ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:3 ([-90, -90, -90, 0, 0], true)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:3 ([-90, -90, -90, 0, 0], true)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 24ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:4 ([-20, -20, -20, -20], false)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_more_than_half_of_at_least_four_judges_must_hate:4 ([-20, -20, -20, -20], false)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 22ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_only_adults_judge_and_children_are_spared[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_only_adults_judge_and_children_are_spared[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 45ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_walks_straight_to_the_nearest_edge_and_leaves[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_walks_straight_to_the_nearest_edge_and_leaves[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 14ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_does_not_eat_on_the_way[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_does_not_eat_on_the_way[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_nobody_talks_to_the_exiled[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_nobody_talks_to_the_exiled[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_exile_is_told_once_as_a_loss[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_exile_is_told_once_as_a_loss[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 41ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_social_moods_follow_the_table[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_social_moods_follow_the_table[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_still_tramples_growing_plants[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_exiled_still_tramples_growing_plants[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_exile_does_not_erase_the_rivalry_of_the_same_tick[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_exile_does_not_erase_the_rivalry_of_the_same_tick[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 22ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_exile_breaks_a_couple_in_the_judgment_tick[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_exile.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_exile_breaks_a_couple_in_the_judgment_tick[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 14 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 301ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_game_controls.gd[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_number_keys_choose_the_speed[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_number_keys_choose_the_speed[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 48ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_space_pauses_and_resumes_at_the_last_speed[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_space_pauses_and_resumes_at_the_last_speed[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 49ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_held_key_does_not_repeat[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_a_held_key_does_not_repeat[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 49ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_escape_does_nothing[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_escape_does_nothing[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_window_size_does_not_touch_the_simulation[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_game_controls.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_window_size_does_not_touch_the_simulation[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 47ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 5 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 263ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;0;206;209mRun Test Suite: [0m[38;2;250;235;215mres://tests/test_movement.gd[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:0 (0.0, Vector2(0.05, 0))[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:0 (0.0, Vector2(0.05, 0))[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 5ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:1 (90.0, Vector2(0, 0.05))[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:1 (90.0, Vector2(0, 0.05))[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:2 (180.0, Vector2(-0.05, 0))[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:2 (180.0, Vector2(-0.05, 0))[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:3 (270.0, Vector2(0, -0.05))[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_step_follows_the_direction:3 (270.0, Vector2(0, -0.05))[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:0 (Vector2(98.4, 30), 30.0, 150.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:0 (Vector2(98.4, 30), 30.0, 150.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:1 (Vector2(1.6, 30), 150.0, 30.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:1 (Vector2(1.6, 30), 150.0, 30.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:2 (Vector2(50, 58.4), 30.0, -30.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:2 (Vector2(50, 58.4), 30.0, -30.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:3 (Vector2(50, 1.6), -30.0, 30.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:3 (Vector2(50, 1.6), -30.0, 30.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:4 (Vector2(98.4, 58.4), 45.0, 225.0)[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_gopher_bounces_on_the_edges:4 (Vector2(98.4, 58.4), 45.0, 225.0)[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_head_on_collision_turns_the_gopher_back[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_head_on_collision_turns_the_gopher_back[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_glancing_collision_keeps_the_other_component[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_glancing_collision_keeps_the_other_component[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_overlapping_gophers_may_step_apart[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_overlapping_gophers_may_step_apart[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 4ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_coincident_centers_do_not_collide[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_coincident_centers_do_not_collide[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_dead_are_not_obstacles[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_the_dead_are_not_obstacles[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 3ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_wandering_turns_now_and_then_by_whole_degrees[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_wandering_turns_now_and_then_by_whole_degrees[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 56ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_growing_against_the_edge_pushes_the_gopher_inside[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_growing_against_the_edge_pushes_the_gopher_inside[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 112ms[0m
+[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_grid_follows_the_gophers[0m[38;2;34;139;34m STARTED[0m[38;2;128;128;128m[0m
+  [38;2;250;235;215mres://tests/test_movement.gd[0m[38;2;128;128;128m > [0m[38;2;250;235;215mtest_grid_follows_the_gophers[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 915ms[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mStatistics:[0m[38;2;128;128;128m 17 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m[38;2;34;139;34m PASSED[0m[38;2;100;149;237m 1s 191ms[0m
+[38;2;128;128;128m[0m
+[38;2;128;128;128m[0m
+[38;2;30;144;255mOverall Summary:[0m[38;2;255;255;255m 372 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 0 orphans |[0m
+[38;2;233;150;122mExecuted test suites: (40/40)[0m
+[38;2;233;150;122mExecuted test cases : (372/372)[0m
+[38;2;233;150;122mTotal execution time: 31s 942ms[0m
+[38;2;255;255;255m [0m[38;2;100;149;237mOpen XML Report at: file:///home/leo/gopher-3d/.godot/relatorios/report_9/results.xml[0m
+[38;2;100;149;237mOpen HTML Report at: file:///home/leo/gopher-3d/.godot/relatorios/report_9/index.html[0m
+[38;2;233;150;122mExit code: 0[0m
+Run dispose test resources
+
+[exit 0]
