@@ -111,6 +111,11 @@ static func gift_chance(giver: Gopher, receiver: Gopher) -> float:
 	return chance
 
 
+static func gift_succeeds(chance: float, draw: float) -> bool:
+	# O sorteio pode chegar a 1,0, que também deve passar quando a Doação é certa.
+	return chance >= 1.0 or draw < chance
+
+
 func try_gift(giver: Gopher, receiver: Gopher) -> bool:
 	# SOC-10, SOC-14, SOC-01: confere condições, toque, intervalo direcionado e sorteia.
 	if giver == null or receiver == null or giver == receiver:
@@ -135,7 +140,8 @@ func try_gift(giver: Gopher, receiver: Gopher) -> bool:
 	):
 		return false
 	_set_gift_cooldown(giver.id, receiver.id)
-	if _rng.randf() >= gift_chance(giver, receiver):
+	var draw := _rng.randf()
+	if not gift_succeeds(gift_chance(giver, receiver), draw):
 		return false
 	giver.satiety = maxf(0.0, giver.satiety - GIFT_AMOUNT)
 	receiver.eat(GIFT_AMOUNT)

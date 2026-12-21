@@ -269,6 +269,31 @@ func test_birth_records_the_four_affinities_and_family_ids() -> void:
 		_check(child.affinity_for(parent.id) == 50, "Afinidade do Filhote incorreta")
 
 
+# REP-10, GOP-22, GOP-28, SOC-10, SOC-11
+func test_elder_parent_gives_food_to_its_newborn() -> void:
+	_pair()
+	_family.update()
+	var child := _colony.members[-1]
+	_check(child.stage == Gopher.Stage.BABY, "O Filhote não nasceu")
+	_a.lifespan = 10000
+	_a.set_age(7999)
+	_check(_a.stage == Gopher.Stage.ADULT, "O pai deveria ser adulto aos 7999 Ticks")
+	_a.grow()
+	_check(_a.stage == Gopher.Stage.ELDER, "O pai deveria ser idoso aos 8000 Ticks")
+	_a.generosity = Gopher.Generosity.HIGH
+	_a.satiety = 7.0
+	child.satiety = 3.0
+	child.position = _a.position
+	_check(_a.affinity_for(child.id) == 50.0, "Afinidade inicial do pai incorreta")
+	_check(child.affinity_for(_a.id) == 50.0, "Afinidade inicial do Filhote incorreta")
+	_check(_colony.social.try_gift(_a, child), "O pai idoso não doou ao Filhote")
+	_check(_a.satiety == 5.0 and child.satiety == 5.0, "Saciedade após a Doação incorreta")
+	_check(_a.affinity_for(child.id) == 55.0, "Afinidade do pai após a Doação incorreta")
+	_check(child.affinity_for(_a.id) == 70.0, "Afinidade do Filhote após a Doação incorreta")
+	_check(_a.mate == _b.id, "A Doação alterou o ID do parceiro")
+	_check(_a.child_ids == PackedInt32Array([child.id]), "A Doação alterou os IDs dos Filhotes")
+
+
 func _set_traits(gopher: Gopher, level: int) -> void:
 	gopher.coat = level
 	gopher.speed = level
